@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fizika mester - Nyomás és Hidrosztatikai nyomás</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-light: #3b82f6;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #16a34a;
+      --error: #dc2626;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      padding: 28px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      color: var(--primary);
+    }
+
+    .back-btn {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      transition: 0.2s;
+    }
+
+    .back-btn:hover {
+      color: var(--text);
+      background: #e2e8f0;
+    }
+
+    .mode-switch, .topic-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary-light);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .mode-btn.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 10px 16px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 0.92rem;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+
+    .task-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .task-text {
+      font-size: 1.15rem;
+      line-height: 1.6;
+      margin: 0 0 18px 0;
+    }
+
+    .note {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .input-row label {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    input[type="text"] {
+      padding: 10px 14px;
+      font-size: 1.05rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      width: 180px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary-light);
+    }
+
+    .unit {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      padding: 11px 20px;
+      border: none;
+      border-radius: 9px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-check { background: var(--success); color: white; }
+    .btn-check:hover { background: #15803d; }
+
+    .btn-new { background: var(--primary-light); color: white; }
+    .btn-new:hover { background: var(--primary); }
+
+    .btn-help { background: #e2e8f0; color: var(--text); }
+    .btn-help:hover { background: #cbd5e1; }
+
+    .feedback {
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .feedback.err {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .solution-box {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 18px;
+      line-height: 1.65;
+      color: #78350f;
+    }
+
+    .solution-box h3 {
+      margin-top: 0;
+      font-size: 1.05rem;
+      color: #92400e;
+    }
+
+    .formula {
+      font-family: 'Courier New', monospace;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    .exam-finish {
+      display: none;
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      border-radius: 12px;
+      padding: 22px;
+      text-align: center;
+    }
+
+    .exam-finish input {
+      width: 260px;
+      margin: 10px 0;
+    }
+
+    canvas { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="top-bar">
+    <h1>Nyomás Oktató</h1>
+    <a href="#" class="back-btn" onclick="alert('Itt térhetsz vissza a főoldalra.'); return false;">← Vissza a főoldalra</a>
+  </div>
+
+  <div class="mode-switch">
+    <button class="tab-btn mode-btn active" id="mode-practice" onclick="setMode('practice')">Gyakorlás</button>
+    <button class="tab-btn mode-btn" id="mode-exam" onclick="setMode('exam')">Felelés (JPG)</button>
+  </div>
+
+  <div class="topic-tabs">
+    <button class="tab-btn active" data-topic="nyomas" onclick="setTopic('nyomas')">Nyomás</button>
+    <button class="tab-btn" data-topic="hidrosztatikai" onclick="setTopic('hidrosztatikai')">Hidrosztatikai nyomás</button>
+    <button class="tab-btn" data-topic="vegyes" onclick="setTopic('vegyes')">Vegyes feladatok</button>
+  </div>
+
+  <div class="status-bar">
+    <span id="status-left">Mód: Gyakorlás | Témakör: Nyomás</span>
+    <span id="status-right">Helyes: 0 / 0</span>
+  </div>
+
+  <div class="task-box" id="task-card">
+    <div class="badge" id="param-badge">Keresett paraméter: Nyomás (p)</div>
+    <p class="task-text" id="task-text">Feladat betöltése...</p>
+    <p class="note">Vedd figyelembe: g = 10 m/s². Az eredményt két tizedesjegy pontossággal add meg (tizedesvessző vagy tizedespont is használható)!</p>
+
+    <div class="input-row">
+      <label for="user-answer" id="answer-label">p =</label>
+      <input type="text" id="user-answer" placeholder="Írd be az értéket..." onkeydown="if(event.key==='Enter') checkAnswer()" />
+      <span class="unit" id="answer-unit">Pa</span>
+    </div>
+  </div>
+
+  <div class="actions" id="action-buttons">
+    <button class="btn btn-check" onclick="checkAnswer()">Ellenőrzés</button>
+    <button class="btn btn-new" onclick="nextTask()">Új feladat</button>
+    <button class="btn btn-help" id="help-btn" onclick="toggleSolution()">Súgó / Megoldás</button>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+
+  <div class="solution-box" id="solution-box">
+    <h3>Lépésről lépésre megoldás</h3>
+    <div id="solution-content"></div>
+  </div>
+
+  <div class="exam-finish" id="exam-finish">
+    <h2>Felelés befejezve!</h2>
+    <p id="exam-summary" style="font-size: 1.15rem; font-weight: 600;"></p>
+    <p>Írd be a neved az igazolás (JPG) letöltéséhez:</p>
+    <input type="text" id="student-name" placeholder="Teljes neved..." /><br>
+    <button class="btn btn-check" onclick="downloadJPG()">Eredmény letöltése (JPG)</button>
+    <button class="btn btn-new" onclick="setMode('exam')">Új felelés indítása</button>
+  </div>
+</div>
+
+<canvas id="resultCanvas" width="800" height="450"></canvas>
+<script>
+  let currentMode = 'practice'; // 'practice' | 'exam'
+  let currentTopic = 'nyomas';  // 'nyomas' | 'hidrosztatikai' | 'vegyes'
+  let currentTask = null;
+  let answeredCurrent = false;
+
+  let totalQuestions = 0;
+  let correctAnswers = 0;
+  const EXAM_LENGTH = 5;
+
+  let rotationIndex = 0;
+
+  const liquids = [
+    { name: 'víz', rho: 1000 },
+    { name: 'étolaj', rho: 900 },
+    { name: 'benzin', rho: 700 },
+    { name: 'tengervíz', rho: 1030 },
+    { name: 'glicerin', rho: 1260 },
+    { name: 'higany', rho: 13600 }
+  ];
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function formatNum(num) {
+    return Number(num.toFixed(2)).toString().replace('.', ',');
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('mode-practice').classList.toggle('active', mode === 'practice');
+    document.getElementById('mode-exam').classList.toggle('active', mode === 'exam');
+
+    totalQuestions = 0;
+    correctAnswers = 0;
+
+    document.getElementById('exam-finish').style.display = 'none';
+    document.getElementById('task-card').style.display = 'block';
+    document.getElementById('action-buttons').style.display = 'flex';
+    document.getElementById('help-btn').style.display = (mode === 'practice') ? 'inline-block' : 'none';
+
+    nextTask();
+  }
+
+  function setTopic(topic) {
+    currentTopic = topic;
+    document.querySelectorAll('.topic-tabs .tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.topic === topic);
+    });
+    if (currentMode === 'exam') {
+      setMode('exam');
+    } else {
+      nextTask();
+    }
+  }
+
+  function updateStatus() {
+    const topicNames = {
+      nyomas: 'Nyomás',
+      hidrosztatikai: 'Hidrosztatikai nyomás',
+      vegyes: 'Vegyes feladatok'
+    };
+    const modeName = currentMode === 'practice' ? 'Gyakorlás' : `Felelés (${EXAM_LENGTH} kérdés)`;
+    document.getElementById('status-left').textContent = `Mód: ${modeName} | Témakör: ${topicNames[currentTopic]}`;
+
+    if (currentMode === 'practice') {
+      document.getElementById('status-right').textContent = `Helyes: ${correctAnswers} / ${totalQuestions}`;
+    } else {
+      const currentNum = Math.min(totalQuestions + (answeredCurrent ? 0 : 1), EXAM_LENGTH);
+      document.getElementById('status-right').textContent = `Kérdés: ${currentNum} / ${EXAM_LENGTH} | Pontszám: ${correctAnswers}`;
+    }
+  }
+
+  function generateTask() {
+    let activeType = currentTopic;
+    if (currentTopic === 'vegyes') {
+      activeType = (rotationIndex % 2 === 0) ? 'nyomas' : 'hidrosztatikai';
+    }
+
+    const subIndex = Math.floor(rotationIndex / (currentTopic === 'vegyes' ? 2 : 1)) % 3;
+    rotationIndex++;
+
+    if (activeType === 'nyomas') {
+      const F = randInt(2, 40) * 50;
+      const A_cm2 = randInt(5, 100) * 10;
+      const A_m2 = A_cm2 / 10000;
+      const p = F / A_m2;
+
+      if (subIndex === 0) {
+        const askKPa = p >= 10000 && Math.random() > 0.5;
+        const ans = askKPa ? p / 1000 : p;
+        const unit = askKPa ? 'kPa' : 'Pa';
+        return {
+          badge: 'Keresett paraméter: Nyomás (p)',
+          text: `Egy ${F} N nagyságú nyomóerő egyenletesen hat egy ${A_cm2} cm² területű felületre. Mekkora nyomás hat a felületre (${unit} mértékegységben)?`,
+          symbol: 'p =',
+          unit: unit,
+          answer: ans,
+          solution: `<p><strong>Adatok:</strong><br>F = ${F} N<br>A = ${A_cm2} cm² = ${formatNum(A_m2)} m²</p><p><strong>Képlet:</strong> <span class="formula">p = F / A</span></p><p><strong>Számítás:</strong><br>p = ${F} / ${formatNum(A_m2)} = ${formatNum(p)} Pa ${askKPa ? `= <strong>${formatNum(ans)} kPa</strong>` : ''}</p>`
+        };
+      } else if (subIndex === 1) {
+        const p_kpa = Number((p / 1000).toFixed(2));
+        const exactF = p_kpa * 1000 * A_m2;
+        return {
+          badge: 'Keresett paraméter: Nyomóerő (F)',
+          text: `Egy ${A_cm2} cm² nagyságú felületre ${formatNum(p_kpa)} kPa nyomás nehezedik. Mekkora nyomóerő (F) hat erre a felületre?`,
+          symbol: 'F =',
+          unit: 'N',
+          answer: exactF,
+          solution: `<p><strong>Adatok:</strong><br>p = ${formatNum(p_kpa)} kPa = ${formatNum(p_kpa * 1000)} Pa<br>A = ${A_cm2} cm² = ${formatNum(A_m2)} m²</p><p><strong>Képlet:</strong> <span class="formula">F = p · A</span></p><p><strong>Számítás:</strong><br>F = ${formatNum(p_kpa * 1000)} · ${formatNum(A_m2)} = <strong>${formatNum(exactF)} N</strong></p>`
+        };
+      } else {
+        const askCm2 = Math.random() > 0.4;
+        const unit = askCm2 ? 'cm²' : 'm²';
+        const ans = askCm2 ? A_cm2 : A_m2;
+        return {
+          badge: 'Keresett paraméter: Nyomott felület (A)',
+          text: `Egy tárgy ${F} N erővel nyomja az alátámasztást, miközben ${formatNum(p)} Pa nyomást fejt ki. Mekkora a nyomott felület területe (${unit}-ben)?`,
+          symbol: 'A =',
+          unit: unit,
+          answer: ans,
+          solution: `<p><strong>Adatok:</strong><br>F = ${F} N<br>p = ${formatNum(p)} Pa</p><p><strong>Képlet:</strong> <span class="formula">A = F / p</span></p><p><strong>Számítás:</strong><br>A = ${F} / ${formatNum(p)} = ${formatNum(A_m2)} m² ${askCm2 ? `= <strong>${formatNum(A_cm2)} cm²</strong>` : ''}</p>`
+        };
+      }
+    }
+    else {
+      const liq = liquids[randInt(0, liquids.length - 1)];
+      const h_cm = randInt(2, 40) * 10;
+      const h_m = h_cm / 100;
+      const g = 10;
+      const ph = liq.rho * g * h_m;
+
+      if (subIndex === 0) {
+        const askKPa = ph >= 5000 && Math.random() > 0.4;
+        const unit = askKPa ? 'kPa' : 'Pa';
+        const ans = askKPa ? ph / 1000 : ph;
+        return {
+          badge: 'Keresett paraméter: Hidrosztatikai nyomás (pₕ)',
+          text: `Egy tartályban ${liq.name} van (ρ = ${liq.rho} kg/m³). Mekkora a hidrosztatikai nyomás a felszíntől mérve ${h_cm} cm mélységben (${unit}-ban)?`,
+          symbol: 'pₕ =',
+          unit: unit,
+          answer: ans,
+          solution: `<p><strong>Adatok:</strong><br>ρ = ${liq.rho} kg/m³<br>h = ${h_cm} cm = ${formatNum(h_m)} m<br>g = 10 m/s²</p><p><strong>Képlet:</strong> <span class="formula">pₕ = ρ · g · h</span></p><p><strong>Számítás:</strong><br>pₕ = ${liq.rho} · 10 · ${formatNum(h_m)} = ${formatNum(ph)} Pa ${askKPa ? `= <strong>${formatNum(ans)} kPa</strong>` : ''}</p>`
+        };
+      } else if (subIndex === 1) {
+        const askCm = Math.random() > 0.5;
+        const unit = askCm ? 'cm' : 'm';
+        const ans = askCm ? h_cm : h_m;
+        const ph_kpa = ph / 1000;
+        return {
+          badge: 'Keresett paraméter: Folyadékoszlop magassága / mélység (h)',
+          text: `Egy ${liq.name} (ρ = ${liq.rho} kg/m³) belsejében egy adott ponton ${formatNum(ph_kpa)} kPa hidrosztatikai nyomást mérünk. Milyen mélyen van ez a pont a felszín alatt (${unit}-ben)?`,
+          symbol: 'h =',
+          unit: unit,
+          answer: ans,
+          solution: `<p><strong>Adatok:</strong><br>pₕ = ${formatNum(ph_kpa)} kPa = ${formatNum(ph)} Pa<br>ρ = ${liq.rho} kg/m³<br>g = 10 m/s²</p><p><strong>Képlet:</strong> <span class="formula">h = pₕ / (ρ · g)</span></p><p><strong>Számítás:</strong><br>h = ${formatNum(ph)} / (${liq.rho} · 10) = ${formatNum(h_m)} m ${askCm ? `= <strong>${formatNum(h_cm)} cm</strong>` : ''}</p>`
+        };
+      } else {
+        return {
+          badge: 'Keresett paraméter: Folyadék sűrűsége (ρ)',
+          text: `Egy ismeretlen folyadékban ${formatNum(h_m)} m mélységben a hidrosztatikai nyomás ${formatNum(ph)} Pa. Mekkora a folyadék sűrűsége?`,
+          symbol: 'ρ =',
+          unit: 'kg/m³',
+          answer: liq.rho,
+          solution: `<p><strong>Adatok:</strong><br>pₕ = ${formatNum(ph)} Pa<br>h = ${formatNum(h_m)} m<br>g = 10 m/s²</p><p><strong>Képlet:</strong> <span class="formula">ρ = pₕ / (g · h)</span></p><p><strong>Számítás:</strong><br>ρ = ${formatNum(ph)} / (10 · ${formatNum(h_m)}) = <strong>${liq.rho} kg/m³</strong> (ez egyébként ${liq.name})</p>`
+        };
+      }
+    }
+  }
+
+  function nextTask() {
+    if (currentMode === 'exam' && totalQuestions >= EXAM_LENGTH) {
+      finishExam();
+      return;
+    }
+
+    currentTask = generateTask();
+    answeredCurrent = false;
+
+    document.getElementById('param-badge').textContent = currentTask.badge;
+    document.getElementById('task-text').textContent = currentTask.text;
+    document.getElementById('answer-label').textContent = currentTask.symbol;
+    document.getElementById('answer-unit').textContent = currentTask.unit;
+
+    const input = document.getElementById('user-answer');
+    input.value = '';
+    input.disabled = false;
+    input.focus();
+
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback';
+    fb.textContent = '';
+
+    document.getElementById('solution-box').style.display = 'none';
+    document.getElementById('solution-content').innerHTML = currentTask.solution;
+
+    updateStatus();
+  }
+
+  function checkAnswer() {
+    if (answeredCurrent) return;
+
+    const rawVal = document.getElementById('user-answer').value.trim().replace(',', '.');
+    const userVal = parseFloat(rawVal);
+
+    if (isNaN(userVal)) {
+      alert('Kérlek, adj meg egy érvényes számot!');
+      return;
+    }
+
+    answeredCurrent = true;
+    totalQuestions++;
+
+    const tolerance = Math.max(0.05, Math.abs(currentTask.answer) * 0.02);
+    const isCorrect = Math.abs(userVal - currentTask.answer) <= tolerance;
+
+    const fb = document.getElementById('feedback');
+    if (isCorrect) {
+      correctAnswers++;
+      fb.className = 'feedback ok';
+      fb.textContent = `Helyes válasz! (${formatNum(currentTask.answer)} ${currentTask.unit})`;
+    } else {
+      fb.className = 'feedback err';
+      fb.textContent = `Sajnos nem jó. A helyes válasz: ${formatNum(currentTask.answer)} ${currentTask.unit}.`;
+      if (currentMode === 'practice') {
+        document.getElementById('solution-box').style.display = 'block';
+      }
+    }
+
+    document.getElementById('user-answer').disabled = true;
+    updateStatus();
+
+    if (currentMode === 'exam' && totalQuestions >= EXAM_LENGTH) {
+      setTimeout(finishExam, 1200);
+    }
+  }
+
+  function toggleSolution() {
+    const box = document.getElementById('solution-box');
+    box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+  }
+
+  function finishExam() {
+    document.getElementById('task-card').style.display = 'none';
+    document.getElementById('action-buttons').style.display = 'none';
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('solution-box').style.display = 'none';
+
+    const percent = Math.round((correctAnswers / EXAM_LENGTH) * 100);
+    let grade = 1;
+    if (percent >= 90) grade = 5;
+    else if (percent >= 75) grade = 4;
+    else if (percent >= 60) grade = 3;
+    else if (percent >= 40) grade = 2;
+
+    document.getElementById('exam-summary').textContent =
+      `Elért eredmény: ${correctAnswers} / ${EXAM_LENGTH} pont (${percent}%) – Érdemjegy: ${grade}`;
+    document.getElementById('exam-finish').style.display = 'block';
+  }
+
+  function downloadJPG() {
+    const name = document.getElementById('student-name').value.trim() || 'Névtelen tanuló';
+    const canvas = document.getElementById('resultCanvas');
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = '#1e40af';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(15, 15, canvas.width - 30, canvas.height - 30);
+
+    ctx.fillStyle = '#1e40af';
+    ctx.fillRect(15, 15, canvas.width - 30, 80);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 28px Segoe UI, sans-serif';
+    ctx.fillText('FIZIKA MESTER – NYOMÁS FELELÉS', 45, 65);
+
+    const percent = Math.round((correctAnswers / EXAM_LENGTH) * 100);
+    let grade = 1;
+    if (percent >= 90) grade = 5;
+    else if (percent >= 75) grade = 4;
+    else if (percent >= 60) grade = 3;
+    else if (percent >= 40) grade = 2;
+
+    const topicNames = {
+      nyomas: 'Nyomás (p = F / A)',
+      hidrosztatikai: 'Hidrosztatikai nyomás (pₕ = ρ · g · h)',
+      vegyes: 'Nyomás és Hidrosztatikai nyomás (Vegyes)'
+    };
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 24px Segoe UI, sans-serif';
+    ctx.fillText(`Tanuló neve: ${name}`, 50, 150);
+
+    ctx.font = '20px Segoe UI, sans-serif';
+    ctx.fillStyle = '#334155';
+    ctx.fillText(`Témakör: ${topicNames[currentTopic]}`, 50, 200);
+    ctx.fillText(`Dátum: ${new Date().toLocaleString('hu-HU')}`, 50, 240);
+
+    ctx.fillStyle = '#16a34a';
+    ctx.font = 'bold 26px Segoe UI, sans-serif';
+    ctx.fillText(`Eredmény: ${correctAnswers} / ${EXAM_LENGTH} (${percent}%)`, 50, 305);
+    ctx.fillText(`Javasolt érdemjegy: ${grade}`, 50, 350);
+
+    const link = document.createElement('a');
+    link.download = `nyomas_feleles_${name.replace(/\s+/g, '_')}.jpg`;
+    link.href = canvas.toDataURL('image/jpeg', 0.92);
+    link.click();
+  }
+
+  nextTask();
+</script>
+
+</body>
+</html>
