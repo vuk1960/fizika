@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rugós rezgés, körmozgás és harmonikus rezgőmozgás kapcsolata</title>
+    <style>
+        :root {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #cbd5e1;
+            --color-r: #2563eb;
+            --color-v: #16a34a;
+            --color-a: #dc2626;
+            --color-f: #9333ea;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 6px 10px;
+            gap: 6px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 5px 14px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            flex-shrink: 0;
+        }
+        h1 { font-size: 1.02rem; font-weight: 700; }
+        .top-btns { display: flex; gap: 8px; align-items: center; }
+        .phase-badge {
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 5px;
+            background: #e0f2fe;
+            color: #0369a1;
+            margin-right: 6px;
+        }
+        button {
+            padding: 5px 12px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: #334155;
+            color: white;
+        }
+        button:hover { background-color: #1e293b; }
+        button.primary { background-color: #0284c7; }
+        button.primary:hover { background-color: #0369a1; }
+        .main-layout { display: flex; flex: 1; gap: 8px; min-height: 0; }
+        .left-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+            min-height: 0;
+        }
+        .canvas-wrapper {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 4px 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 0;
+        }
+        canvas {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            background-color: #ffffff;
+        }
+        .formulas-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .formula-card {
+            background: var(--card-bg);
+            padding: 7px 11px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border-left: 5px solid #94a3b8;
+        }
+        .formula-card.card-y { border-left-color: var(--color-r); }
+        .formula-card.card-v { border-left-color: var(--color-v); }
+        .formula-card.card-a { border-left-color: var(--color-a); }
+        .formula-symbolic {
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+            font-size: 1.08rem;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+        .formula-numeric {
+            font-family: 'Segoe UI', Roboto, monospace;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #0f172a;
+            white-space: nowrap;
+        }
+        .card-y .formula-symbolic { color: var(--color-r); }
+        .card-v .formula-symbolic { color: var(--color-v); }
+        .card-a .formula-symbolic { color: var(--color-a); }
+        .sidebar {
+            width: 280px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            overflow-y: auto;
+        }
+        .control-group {
+            background: var(--card-bg);
+            padding: 7px 10px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .control-group h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #475569;
+            margin-bottom: 5px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 2px;
+        }
+        .slider-row { display: flex; flex-direction: column; margin-bottom: 4px; }
+        .slider-row:last-child { margin-bottom: 0; }
+        .slider-row label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.77rem;
+            font-weight: 500;
+            margin-bottom: 1px;
+        }
+        input[type="range"] { width: 100%; height: 12px; cursor: pointer; }
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 3px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            line-height: 1.2;
+        }
+        .checkbox-row:last-child { margin-bottom: 0; }
+        .checkbox-row input { margin-right: 6px; width: 13px; height: 13px; cursor: pointer; flex-shrink: 0; }
+        .badge {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            margin-right: 5px;
+            flex-shrink: 0;
+        }
+        .derived-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-size: 0.8rem;
+            font-family: 'Segoe UI', Roboto, monospace;
+        }
+        .derived-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1.5px 4px;
+            border-radius: 4px;
+            background: #f8fafc;
+        }
+        .derived-item span:first-child { color: #334155; font-weight: 600; }
+        .derived-item span:last-child { color: #0f172a; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Rugós rezgés, egyenletes körmozgás és harmonikus rezgőmozgás</h1>
+        <div class="top-btns">
+            <span class="phase-badge" id="stageText">1. Ráakasztás (megnyúlás)</span>
+            <button id="playPauseBtn" class="primary">Szünet</button>
+            <button id="resetBtn">Újraindítás (ráakasztástól)</button>
+        </div>
+    </header>
+
+    <div class="main-layout">
+        <div class="left-column">
+            <div class="canvas-wrapper">
+                <canvas id="simCanvas" width="1060" height="460"></canvas>
+            </div>
+
+            <div class="formulas-bar">
+                <div class="formula-card card-y">
+                    <div class="formula-symbolic">y(t) = A · sin(ω·t + φ₀)</div>
+                    <div class="formula-numeric" id="numY">y = 0,90 · sin(1,58·0,00 + 0,00) = 0,00 m</div>
+                </div>
+                <div class="formula-card card-v">
+                    <div class="formula-symbolic">vᵧ(t) = A·ω · cos(ω·t + φ₀)</div>
+                    <div class="formula-numeric" id="numV">vᵧ = 1,42 · cos(1,58·0,00 + 0,00) = 1,42 m/s</div>
+                </div>
+                <div class="formula-card card-a">
+                    <div class="formula-symbolic">aᵧ(t) = −A·ω² · sin(ω·t + φ₀)</div>
+                    <div class="formula-numeric" id="numA">aᵧ = −2,25 · sin(1,58·0,00 + 0,00) = 0,00 m/s²</div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="sidebar">
+            <div class="control-group">
+                <h3>Rugó és rezgés paraméterei</h3>
+                <div class="slider-row">
+                    <label><span>Rugóállandó (D):</span> <span id="springVal">5,0 N/m</span></label>
+                    <input type="range" id="springSlider" min="2.0" max="15.0" step="0.5" value="5.0">
+                </div>
+                <div class="slider-row">
+                    <label><span>Test tömege (m):</span> <span id="massVal">2,0 kg</span></label>
+                    <input type="range" id="massSlider" min="0.5" max="4.0" step="0.1" value="2.0">
+                </div>
+                <div class="slider-row">
+                    <label><span>Amplitúdó / Sugár (A):</span> <span id="ampVal">0,90 m</span></label>
+                    <input type="range" id="ampSlider" min="0.50" max="1.15" step="0.05" value="0.90">
+                </div>
+                <div class="slider-row">
+                    <label><span>Kezdő fázisszög (φ₀):</span> <span id="phaseVal">0° (0,00 rad)</span></label>
+                    <input type="range" id="phaseSlider" min="0" max="360" step="5" value="0">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>Jellemző adatok és képletek</h3>
+                <div class="derived-list">
+                    <div class="derived-item"><span>T = 2π·√(m/D) =</span> <span id="valT">3,97 s</span></div>
+                    <div class="derived-item"><span>f = 1 / T =</span> <span id="valF">0,25 Hz</span></div>
+                    <div class="derived-item"><span>ω = 2π/T = √(D/m) =</span> <span id="valOmega">1,58 rad/s</span></div>
+                    <div class="derived-item"><span style="color:var(--color-r)">yₘₐₓ = A =</span> <span id="valYmax">0,90 m</span></div>
+                    <div class="derived-item"><span style="color:var(--color-v)">vₘₐₓ = A·ω =</span> <span id="valVmax">1,42 m/s</span></div>
+                    <div class="derived-item"><span style="color:var(--color-a)">aₘₐₓ = A·ω² =</span> <span id="valAmax">2,25 m/s²</span></div>
+                    <div class="derived-item"><span style="color:var(--color-f)">Fₘₐₓ = D·A =</span> <span id="valFmax">4,50 N</span></div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>Vektorok és vetületeik</h3>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="showF" checked>
+                    <span class="badge" style="background: var(--color-f);"></span>
+                    Visszatérítő erővektor (F = −D·y)
+                </label>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="showR" checked>
+                    <span class="badge" style="background: var(--color-r);"></span>
+                    Helyvektor (r) és kitérés (y)
+                </label>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="showV" checked>
+                    <span class="badge" style="background: var(--color-v);"></span>
+                    Sebesség (v) és vetülete (vᵧ)
+                </label>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="showA" checked>
+                    <span class="badge" style="background: var(--color-a);"></span>
+                    Gyorsulás (a) és vetülete (aᵧ)
+                </label>
+            </div>
+
+            <div class="control-group">
+                <h3>Grafikonok (1 periódus)</h3>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="plotY" checked>
+                    <span class="badge" style="background: var(--color-r);"></span>
+                    Kitérés–idő: y(t)
+                </label>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="plotV" checked>
+                    <span class="badge" style="background: var(--color-v);"></span>
+                    Sebesség–idő: vᵧ(t)
+                </label>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="plotA" checked>
+                    <span class="badge" style="background: var(--color-a);"></span>
+                    Gyorsulás–idő: aᵧ(t)
+                </label>
+            </div>
+        </aside>
+    </div>
+    <script>
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let isPlaying = true;
+        let simStage = 'hang';
+        let stageTimer = 0;
+        let t = 0;
+        let lastTimestamp = null;
+
+        let D = 5.0;
+        let m = 2.0;
+        let A = 0.90;
+        let phi0Deg = 0;
+        let omega = Math.sqrt(D / m);
+        const pxPerMeter = 115;
+
+        const springX = 75;
+        const springTopY = 24;
+        const cx = 250;
+        const cy = 245;
+        const projX = 435;
+        const graphStartX = 495;
+        const graphWidth = 530;
+
+        const stageText = document.getElementById('stageText');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        const springSlider = document.getElementById('springSlider');
+        const massSlider = document.getElementById('massSlider');
+        const ampSlider = document.getElementById('ampSlider');
+        const phaseSlider = document.getElementById('phaseSlider');
+
+        const springVal = document.getElementById('springVal');
+        const massVal = document.getElementById('massVal');
+        const ampVal = document.getElementById('ampVal');
+        const phaseVal = document.getElementById('phaseVal');
+
+        const numY = document.getElementById('numY');
+        const numV = document.getElementById('numV');
+        const numA = document.getElementById('numA');
+
+        const valT = document.getElementById('valT');
+        const valF = document.getElementById('valF');
+        const valOmega = document.getElementById('valOmega');
+        const valYmax = document.getElementById('valYmax');
+        const valVmax = document.getElementById('valVmax');
+        const valAmax = document.getElementById('valAmax');
+        const valFmax = document.getElementById('valFmax');
+
+        const showF = document.getElementById('showF');
+        const showR = document.getElementById('showR');
+        const showV = document.getElementById('showV');
+        const showA = document.getElementById('showA');
+        const plotY = document.getElementById('plotY');
+        const plotV = document.getElementById('plotV');
+        const plotA = document.getElementById('plotA');
+
+        function fmt(num, digits = 2) {
+            const fixed = (Math.abs(num) < 1e-9 ? 0 : num).toFixed(digits);
+            return fixed.replace('.', ',');
+        }
+
+        function startSequence() {
+            simStage = 'hang';
+            stageTimer = 0;
+            t = 0;
+            drawScene();
+        }
+
+        function updateDerivedData() {
+            omega = Math.sqrt(D / m);
+            const T = 2 * Math.PI * Math.sqrt(m / D);
+            const f = 1 / T;
+            valT.textContent = `${fmt(T)} s`;
+            valF.textContent = `${fmt(f)} Hz`;
+            valOmega.textContent = `${fmt(omega)} rad/s`;
+            valYmax.textContent = `${fmt(A)} m`;
+            valVmax.textContent = `${fmt(A * omega)} m/s`;
+            valAmax.textContent = `${fmt(A * omega * omega)} m/s²`;
+            valFmax.textContent = `${fmt(D * A)} N`;
+        }
+
+        playPauseBtn.addEventListener('click', () => {
+            isPlaying = !isPlaying;
+            playPauseBtn.textContent = isPlaying ? 'Szünet' : 'Indítás';
+            if (isPlaying) lastTimestamp = performance.now();
+        });
+
+        resetBtn.addEventListener('click', startSequence);
+
+        springSlider.addEventListener('input', (e) => {
+            D = parseFloat(e.target.value);
+            springVal.textContent = `${fmt(D, 1)} N/m`;
+            updateDerivedData();
+            startSequence();
+        });
+
+        massSlider.addEventListener('input', (e) => {
+            m = parseFloat(e.target.value);
+            massVal.textContent = `${fmt(m, 1)} kg`;
+            updateDerivedData();
+            startSequence();
+        });
+
+        ampSlider.addEventListener('input', (e) => {
+            A = parseFloat(e.target.value);
+            ampVal.textContent = `${fmt(A)} m`;
+            updateDerivedData();
+            startSequence();
+        });
+
+        phaseSlider.addEventListener('input', (e) => {
+            phi0Deg = parseFloat(e.target.value);
+            const phiRad = (phi0Deg * Math.PI) / 180;
+            phaseVal.textContent = `${phi0Deg}° (${fmt(phiRad)} rad)`;
+            startSequence();
+        });
+
+        function updateFormulas(phi0, currentY, currentV, currentA) {
+            const vMax = A * omega;
+            const aMax = A * omega * omega;
+            const argStr = `(${fmt(omega)}·${fmt(t)} + ${fmt(phi0)})`;
+            numY.textContent = `y = ${fmt(A)}·sin${argStr} = ${fmt(currentY)} m`;
+            numV.textContent = `vᵧ = ${fmt(vMax)}·cos${argStr} = ${fmt(currentV)} m/s`;
+            numA.textContent = `aᵧ = −${fmt(aMax)}·sin${argStr} = ${fmt(currentA)} m/s²`;
+        }
+
+        function drawArrow(fromX, fromY, toX, toY, color, lineWidth = 4.5) {
+            const dx = toX - fromX;
+            const dy = toY - fromY;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+
+            const angle = Math.atan2(dy, dx);
+            const headLen = Math.min(20, Math.max(11, len * 0.25));
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.lineCap = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(fromX, fromY);
+            ctx.lineTo(toX - (headLen * 0.6) * Math.cos(angle), toY - (headLen * 0.6) * Math.sin(angle));
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawLabel(text, x, y, color) {
+            ctx.save();
+            ctx.font = 'bold 15px "Segoe UI", sans-serif';
+            const metrics = ctx.measureText(text);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.fillRect(x - 3, y - 14, metrics.width + 6, 18);
+            ctx.fillStyle = color;
+            ctx.fillText(text, x, y);
+            ctx.restore();
+        }
+
+        function drawSpringAndMass(massY, forcePx) {
+            ctx.save();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(springX - 35, springTopY);
+            ctx.lineTo(springX + 35, springTopY);
+            ctx.stroke();
+
+            ctx.lineWidth = 1.5;
+            for (let x = springX - 30; x <= springX + 30; x += 10) {
+                ctx.beginPath();
+                ctx.moveTo(x, springTopY);
+                ctx.lineTo(x + 6, springTopY - 8);
+                ctx.stroke();
+            }
+
+            const boxHalfH = 18 + m * 2.5;
+            const springBottomY = massY - boxHalfH;
+            const coils = 12;
+            const coilWidth = 14 + D * 0.5;
+
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = Math.min(4.5, 1.8 + D * 0.16);
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(springX, springTopY);
+            ctx.lineTo(springX, springTopY + 12);
+
+            const usableLen = Math.max(20, springBottomY - (springTopY + 24));
+            const stepY = usableLen / coils;
+
+            for (let i = 0; i < coils; i++) {
+                const y1 = springTopY + 12 + i * stepY + stepY * 0.25;
+                const y2 = springTopY + 12 + i * stepY + stepY * 0.75;
+                ctx.lineTo(springX - coilWidth, y1);
+                ctx.lineTo(springX + coilWidth, y2);
+            }
+            ctx.lineTo(springX, springBottomY - 12);
+            ctx.lineTo(springX, springBottomY);
+            ctx.stroke();
+
+            const boxW = 46 + m * 5;
+            const boxH = boxHalfH * 2;
+            ctx.fillStyle = '#3b82f6';
+            ctx.strokeStyle = '#1e3a8a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(springX - boxW / 2, massY - boxHalfH, boxW, boxH, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 13px "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${fmt(m, 1)} kg`, springX, massY + 5);
+            ctx.textAlign = 'left';
+
+            if (showF.checked && Math.abs(forcePx) > 3) {
+                const fX = springX + boxW / 2 + 12;
+                drawArrow(fX, massY, fX, massY + forcePx, '#9333ea', 4.5);
+                drawLabel('F', fX + 7, massY + forcePx / 2 + 5, '#9333ea');
+            }
+            ctx.restore();
+        }
+        function drawScene() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const R = A * pxPerMeter;
+            const T = (2 * Math.PI) / omega;
+            const phi0 = (phi0Deg * Math.PI) / 180;
+
+            const rawStretch = ((m * 9.81) / D) * 14;
+            const staticStretchPx = Math.min(85, Math.max(25, rawStretch));
+            const unloadedY = cy - staticStretchPx;
+
+            let massY = cy;
+            let theta = phi0;
+            let currentY = A * Math.sin(phi0);
+            let currentV = 0;
+            let currentA = 0;
+
+            if (simStage === 'hang') {
+                stageText.textContent = '1. Fázis: Test ráakasztása (rugó megnyúlása)';
+                const p = Math.min(1, stageTimer / 1.1);
+                const ease = 1 - Math.pow(1 - p, 3);
+                massY = unloadedY + staticStretchPx * ease;
+                theta = 0;
+                currentY = 0;
+            } else if (simStage === 'pull') {
+                stageText.textContent = '2. Fázis: Kitérítés az induló helyzetbe';
+                const p = Math.min(1, stageTimer / 0.9);
+                const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+                const targetY = cy - R * Math.sin(phi0);
+                massY = cy + (targetY - cy) * ease;
+                theta = phi0 * ease;
+                currentY = (cy - massY) / pxPerMeter;
+            } else {
+                stageText.textContent = '3. Fázis: Harmonikus rezgőmozgás';
+                theta = omega * t + phi0;
+                currentY = A * Math.sin(theta);
+                currentV = A * omega * Math.cos(theta);
+                currentA = -A * omega * omega * Math.sin(theta);
+                massY = cy - currentY * pxPerMeter;
+            }
+
+            updateFormulas(phi0, currentY, currentV, currentA);
+
+            const px = cx + R * Math.cos(theta);
+            const py = simStage === 'oscillate' ? (cy - R * Math.sin(theta)) : massY;
+
+            const fMax = D * A;
+            const fScale = (R * 1.15) / (fMax || 1);
+            const currentForce = -D * currentY;
+            const forcePx = -currentForce * fScale;
+
+            const vScale = (R * 1.15) / (R * omega);
+            const aScale = (R * 1.15) / (R * omega * omega);
+
+            const vx = -R * omega * Math.sin(theta) * vScale;
+            const vy = -R * omega * Math.cos(theta) * vScale;
+            const ax = -R * omega * omega * Math.cos(theta) * aScale;
+            const ay = R * omega * omega * Math.sin(theta) * aScale;
+
+            // Háttér és tengelyek
+            ctx.save();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(springX - 35, unloadedY);
+            ctx.lineTo(springX + 45, unloadedY);
+            ctx.stroke();
+            ctx.fillStyle = '#64748b';
+            ctx.font = '12px "Segoe UI", sans-serif';
+            ctx.fillText('l₀ (nyújtatlan)', springX - 38, unloadedY - 5);
+
+            ctx.strokeStyle = '#94a3b8';
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(20, cy);
+            ctx.lineTo(graphStartX + graphWidth + 15, cy);
+            ctx.stroke();
+            ctx.fillText('y = 0 (egyensúly)', 18, cy - 6);
+
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(springX, cy - R);
+            ctx.lineTo(graphStartX + graphWidth, cy - R);
+            ctx.moveTo(springX, cy + R);
+            ctx.lineTo(graphStartX + graphWidth, cy + R);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, 2 * Math.PI);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - R - 20);
+            ctx.lineTo(cx, cy + R + 20);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(projX, cy - R - 24);
+            ctx.lineTo(projX, cy + R + 24);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(graphStartX, 22);
+            ctx.lineTo(graphStartX, canvas.height - 22);
+            ctx.moveTo(graphStartX, cy);
+            ctx.lineTo(graphStartX + graphWidth + 15, cy);
+            ctx.stroke();
+
+            ctx.fillStyle = '#475569';
+            ctx.font = '13px "Segoe UI", sans-serif';
+            ctx.fillText('Rugós test', springX - 30, 18);
+            ctx.fillText('Körmozgás', cx - 35, 18);
+            ctx.fillText('Vetület', projX - 22, 18);
+            ctx.fillText('t = 0', graphStartX - 15, canvas.height - 7);
+            ctx.fillText(`t = T (${fmt(T)} s)`, graphStartX + graphWidth - 75, canvas.height - 7);
+            ctx.fillText('+A', projX - 26, cy - R - 5);
+            ctx.fillText('-A', projX - 23, cy + R + 16);
+            ctx.restore();
+
+            drawSpringAndMass(massY, forcePx);
+
+            const currentGraphX = graphStartX + (t / T) * graphWidth;
+            ctx.save();
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(springX, massY);
+            if (simStage === 'oscillate') {
+                ctx.lineTo(px, py);
+                ctx.lineTo(projX, py);
+                if (plotY.checked) ctx.lineTo(currentGraphX, py);
+            } else {
+                ctx.lineTo(projX, massY);
+            }
+            ctx.stroke();
+            ctx.restore();
+            // Grafikonok (3. fázis)
+            if (simStage === 'oscillate') {
+                function drawCurve(plotFn, color) {
+                    ctx.save();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    const steps = Math.max(2, Math.floor((t / T) * 200));
+                    for (let i = 0; i <= steps; i++) {
+                        const simT = (i / 200) * T;
+                        if (simT > t) break;
+                        const gx = graphStartX + (simT / T) * graphWidth;
+                        const gy = plotFn(simT);
+                        if (i === 0) ctx.moveTo(gx, gy);
+                        else ctx.lineTo(gx, gy);
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                if (plotY.checked) drawCurve((simT) => cy - R * Math.sin(omega * simT + phi0), '#2563eb');
+                if (plotV.checked) drawCurve((simT) => cy - (R * omega * Math.cos(omega * simT + phi0)) * vScale, '#16a34a');
+                if (plotA.checked) drawCurve((simT) => cy + (R * omega * omega * Math.sin(omega * simT + phi0)) * aScale, '#dc2626');
+
+                ctx.save();
+                ctx.strokeStyle = '#94a3b8';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(currentGraphX, 24);
+                ctx.lineTo(currentGraphX, canvas.height - 24);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Vektorok
+            if (showR.checked && simStage !== 'hang') {
+                drawArrow(cx, cy, px, py, '#2563eb', 4.5);
+                drawLabel('r', (cx + px) / 2 - 12, (cy + py) / 2 - 8, '#2563eb');
+                drawArrow(projX, cy, projX, py, '#2563eb', 4.5);
+                drawLabel('y', projX - 24, (cy + py) / 2 + 5, '#2563eb');
+            }
+
+            if (simStage === 'oscillate') {
+                if (showV.checked) {
+                    drawArrow(px, py, px + vx, py + vy, '#16a34a', 4.5);
+                    drawLabel('v', px + vx + 6, py + vy, '#16a34a');
+                    const vOffsetX = projX + 14;
+                    drawArrow(vOffsetX, py, vOffsetX, py + vy, '#16a34a', 4.5);
+                    drawLabel('vᵧ', vOffsetX + 8, py + vy / 2 + 5, '#16a34a');
+                }
+                if (showA.checked) {
+                    drawArrow(px, py, px + ax, py + ay, '#dc2626', 4.5);
+                    drawLabel('a', px + ax - 16, py + ay - 6, '#dc2626');
+                    const aOffsetX = projX + 28;
+                    drawArrow(aOffsetX, py, aOffsetX, py + ay, '#dc2626', 4.5);
+                    drawLabel('aᵧ', aOffsetX + 8, py + ay / 2 + 5, '#dc2626');
+                }
+            }
+
+            // Mozgó pontok
+            if (simStage !== 'hang') {
+                ctx.beginPath();
+                ctx.arc(px, py, 7, 0, 2 * Math.PI);
+                ctx.fillStyle = '#0f172a';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(projX, py, 7, 0, 2 * Math.PI);
+                ctx.fillStyle = '#2563eb';
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            if (simStage === 'oscillate') {
+                if (plotY.checked) {
+                    ctx.beginPath();
+                    ctx.arc(currentGraphX, py, 5, 0, 2 * Math.PI);
+                    ctx.fillStyle = '#2563eb';
+                    ctx.fill();
+                }
+                if (plotV.checked) {
+                    ctx.beginPath();
+                    ctx.arc(currentGraphX, py + vy, 5, 0, 2 * Math.PI);
+                    ctx.fillStyle = '#16a34a';
+                    ctx.fill();
+                }
+                if (plotA.checked) {
+                    ctx.beginPath();
+                    ctx.arc(currentGraphX, py + ay, 5, 0, 2 * Math.PI);
+                    ctx.fillStyle = '#dc2626';
+                    ctx.fill();
+                }
+            }
+        }
+
+        function loop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const dt = (timestamp - lastTimestamp) / 1000;
+            lastTimestamp = timestamp;
+
+            if (isPlaying) {
+                if (simStage === 'hang') {
+                    stageTimer += dt;
+                    if (stageTimer >= 1.1) {
+                        simStage = 'pull';
+                        stageTimer = 0;
+                    }
+                } else if (simStage === 'pull') {
+                    stageTimer += dt;
+                    if (stageTimer >= 0.9) {
+                        simStage = 'oscillate';
+                        t = 0;
+                    }
+                } else {
+                    const T = (2 * Math.PI) / omega;
+                    t += dt;
+                    if (t >= T) t = t % T;
+                }
+                drawScene();
+            }
+
+            requestAnimationFrame(loop);
+        }
+
+        updateDerivedData();
+        drawScene();
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matematikai inga harmonikus rezgőmozgásának bizonyítása</title>
+    <style>
+        :root {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --primary: #0284c7;
+            --color-r: #2563eb;
+            --color-v: #16a34a;
+            --color-a: #dc2626;
+            --color-f: #9333ea;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 6px 10px;
+            gap: 6px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 6px 14px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            flex-shrink: 0;
+        }
+        h1 { font-size: 1.02rem; font-weight: 700; }
+        .step-nav { display: flex; gap: 6px; align-items: center; }
+        .step-btn {
+            padding: 5px 10px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: #f8fafc;
+            color: #334155;
+        }
+        .step-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .nav-arrow {
+            padding: 5px 12px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: #334155;
+            color: white;
+        }
+        .nav-arrow:disabled { opacity: 0.4; cursor: not-allowed; }
+        .main-layout { display: flex; flex: 1; gap: 8px; min-height: 0; }
+        .left-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+            min-height: 0;
+        }
+        .canvas-wrapper {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 4px 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 0;
+        }
+        canvas {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            background-color: #ffffff;
+        }
+        .formulas-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .formula-card {
+            background: var(--card-bg);
+            padding: 7px 11px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border-left: 5px solid #94a3b8;
+        }
+        .formula-card.card-y { border-left-color: var(--color-r); }
+        .formula-card.card-v { border-left-color: var(--color-v); }
+        .formula-card.card-a { border-left-color: var(--color-a); }
+        .formula-symbolic {
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+        .formula-numeric {
+            font-family: 'Segoe UI', Roboto, monospace;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #0f172a;
+            white-space: nowrap;
+        }
+        .card-y .formula-symbolic { color: var(--color-r); }
+        .card-v .formula-symbolic { color: var(--color-v); }
+        .card-a .formula-symbolic { color: var(--color-a); }
+        .sidebar {
+            width: 310px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow-y: auto;
+        }
+        .control-group {
+            background: var(--card-bg);
+            padding: 9px 11px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .control-group h3 {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #475569;
+            margin-bottom: 6px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 3px;
+        }
+        .proof-text { font-size: 0.88rem; line-height: 1.45; color: #1e293b; }
+        .proof-box {
+            background: #f0f9ff;
+            border-left: 4px solid var(--primary);
+            padding: 8px 10px;
+            margin: 8px 0;
+            border-radius: 4px;
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #0c4a6e;
+        }
+        .slider-row { display: flex; flex-direction: column; margin-bottom: 5px; }
+        .slider-row label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            font-weight: 500;
+            margin-bottom: 1px;
+        }
+        input[type="range"] { width: 100%; height: 12px; cursor: pointer; }
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 4px;
+            font-size: 0.79rem;
+            cursor: pointer;
+        }
+        .checkbox-row input { margin-right: 6px; width: 13px; height: 13px; }
+        .badge {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        .derived-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-size: 0.8rem;
+            font-family: 'Segoe UI', Roboto, monospace;
+        }
+        .derived-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 4px;
+            border-radius: 4px;
+            background: #f8fafc;
+        }
+        .derived-item span:last-child { font-weight: 700; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>A matematikai inga harmonikus rezgőmozgásának bizonyítása</h1>
+        <div class="step-nav">
+            <button class="nav-arrow" id="prevBtn">◀ Előző</button>
+            <button class="step-btn active" data-step="1">1. Erőfelbontás</button>
+            <button class="step-btn" data-step="2">2. Kis szög közelítés</button>
+            <button class="step-btn" data-step="3">3. Rugós analógia</button>
+            <button class="step-btn" data-step="4">4. Periódusidő</button>
+            <button class="step-btn" data-step="5">5. Élő szimuláció</button>
+            <button class="nav-arrow" id="nextBtn">Következő ▶</button>
+        </div>
+    </header>
+
+    <div class="main-layout">
+        <div class="left-column">
+            <div class="canvas-wrapper">
+                <canvas id="simCanvas" width="1060" height="460"></canvas>
+            </div>
+
+            <div class="formulas-bar hidden" id="formulasBar">
+                <div class="formula-card card-y">
+                    <div class="formula-symbolic">s(t) = sₘₐₓ · sin(ω·t)</div>
+                    <div class="formula-numeric" id="numS">s = 0,21 · sin(3,13·0,00) = 0,00 m</div>
+                </div>
+                <div class="formula-card card-v">
+                    <div class="formula-symbolic">vₜ(t) = sₘₐₓ·ω · cos(ω·t)</div>
+                    <div class="formula-numeric" id="numV">vₜ = 0,66 · cos(3,13·0,00) = 0,66 m/s</div>
+                </div>
+                <div class="formula-card card-a">
+                    <div class="formula-symbolic">aₜ(t) = −sₘₐₓ·ω² · sin(ω·t)</div>
+                    <div class="formula-numeric" id="numA">aₜ = −2,06 · sin(3,13·0,00) = 0,00 m/s²</div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="sidebar">
+            <!-- 1-4. LÉPÉS MAGYARÁZÓ PANEL -->
+            <div class="control-group" id="proofPanel">
+                <h3 id="proofTitle">1. lépés: A visszatérítő erő meghatározása</h3>
+                <div class="proof-text" id="proofBody"></div>
+                <div class="proof-box" id="proofFormula"></div>
+                <div class="slider-row" id="proofAngleControl">
+                    <label><span>Vizsgált kitérési szög (φ):</span> <span id="proofAngleVal">15°</span></label>
+                    <input type="range" id="proofAngleSlider" min="2" max="60" step="1" value="15">
+                </div>
+            </div>
+
+            <!-- 5. LÉPÉS SZIMULÁCIÓS VEZÉRLŐK -->
+            <div class="control-group hidden" id="simControls">
+                <h3>Inga paraméterei <button id="playPauseBtn" style="float:right; padding:2px 8px; font-size:0.75rem; background:#0284c7; color:white; border:none; border-radius:4px; cursor:pointer;">Szünet</button></h3>
+                <div class="slider-row">
+                    <label><span>Fonál hossza (l):</span> <span id="lenVal">1,00 m</span></label>
+                    <input type="range" id="lenSlider" min="0.40" max="2.00" step="0.05" value="1.00">
+                </div>
+                <div class="slider-row">
+                    <label><span>Test tömege (m):</span> <span id="massVal">1,0 kg</span></label>
+                    <input type="range" id="massSlider" min="0.2" max="3.0" step="0.1" value="1.0">
+                </div>
+                <div class="slider-row">
+                    <label><span>Maximális szög (φₘₐₓ):</span> <span id="maxAngleVal">12° (0,21 rad)</span></label>
+                    <input type="range" id="maxAngleSlider" min="3" max="45" step="1" value="12">
+                </div>
+            </div>
+
+            <div class="control-group hidden" id="simDerived">
+                <h3>Jellemző adatok és képletek</h3>
+                <div class="derived-list">
+                    <div class="derived-item"><span>Dₑff = m·g / l =</span> <span id="valDeff">9,81 N/m</span></div>
+                    <div class="derived-item"><span>T = 2π·√(l/g) =</span> <span id="valT">2,01 s</span></div>
+                    <div class="derived-item"><span>f = 1 / T =</span> <span id="valF">0,50 Hz</span></div>
+                    <div class="derived-item"><span>ω = √(g/l) =</span> <span id="valOmega">3,13 rad/s</span></div>
+                    <div class="derived-item"><span style="color:var(--color-r)">sₘₐₓ = l·φₘₐₓ =</span> <span id="valSmax">0,21 m</span></div>
+                    <div class="derived-item"><span style="color:var(--color-v)">vₘₐₓ = sₘₐₓ·ω =</span> <span id="valVmax">0,66 m/s</span></div>
+                    <div class="derived-item"><span style="color:var(--color-a)">aₘₐₓ = sₘₐₓ·ω² =</span> <span id="valAmax">2,06 m/s²</span></div>
+                </div>
+            </div>
+
+            <div class="control-group hidden" id="simToggles">
+                <h3>Vektorok és grafikonok</h3>
+                <label class="checkbox-row"><input type="checkbox" id="showForces" checked><span class="badge" style="background:var(--color-f);"></span>Erővektorok (G, K, Fₜ)</label>
+                <label class="checkbox-row"><input type="checkbox" id="showVel" checked><span class="badge" style="background:var(--color-v);"></span>Sebességvektor (vₜ)</label>
+                <label class="checkbox-row"><input type="checkbox" id="plotS" checked><span class="badge" style="background:var(--color-r);"></span>Kitérés–idő grafikon: s(t)</label>
+                <label class="checkbox-row"><input type="checkbox" id="plotV" checked><span class="badge" style="background:var(--color-v);"></span>Sebesség–idő grafikon: vₜ(t)</label>
+                <label class="checkbox-row"><input type="checkbox" id="plotA" checked><span class="badge" style="background:var(--color-a);"></span>Gyorsulás–idő grafikon: aₜ(t)</label>
+            </div>
+        </aside>
+    </div>
+    <script>
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let currentStep = 1;
+        let proofAngleDeg = 15;
+        let isPlaying = true;
+        let t = 0;
+        let lastTimestamp = null;
+
+        const g = 9.81;
+        let l = 1.00;
+        let m = 1.0;
+        let maxAngleDeg = 12;
+
+        const proofData = {
+            1: {
+                title: "1. lépés: A visszatérítő erő felbontása",
+                body: "A fonál végén lévő testre két erő hat: a függőleges nehézségi erő (<b>G = m·g</b>) és a fonálerő (<b>K</b>). A nehézségi erőt felbontjuk fonálirányú (Gₙ) és pályaérintő irányú (<b>Fₜ</b>) komponensre. A Gₙ-t kiegyenlíti a fonálerő, így a mozgást kizárólag az érintőleges erő okozza:",
+                formula: "Fₜ = −m · g · sin(φ)"
+            },
+            2: {
+                title: "2. lépés: Kis szögek közelítése",
+                body: "Az Fₜ = −m·g·sin(φ) egyenlet még nem lineáris a kitéréssel. Azonban <b>kis kitérési szögek esetén</b> (φ < 10°–15°) a radiánban mért szög jó közelítéssel megegyezik a szinuszával (sin φ ≈ φ), az ívhossz (s = l·φ) pedig a vízszintes kitéréssel (x = l·sin φ). Állítsd a csúszkát és figyeld az eltérést!",
+                formula: "sin(φ) ≈ φ = s / l   (ha φ ≪ 1 rad)"
+            },
+            3: {
+                title: "3. lépés: Analógia a rugóerővel",
+                body: "Helyettesítsük be a sin(φ) ≈ s / l közelítést az érintőleges erő képletébe! A kapott összefüggés szerkezetileg pontosan megegyezik a Hooke-törvénnyel (<b>F = −D·s</b>), ahol a helyettesítő rugóállandó Dₑff = m·g / l. Mivel az erő egyenesen arányos a kitéréssel és ellentétes irányú, a mozgás <b>harmonikus rezgőmozgás</b>!",
+                formula: "Fₜ ≈ −(m·g / l) · s  ⇒  Dₑff = m·g / l"
+            },
+            4: {
+                title: "4. lépés: A periódusidő levezetése",
+                body: "A harmonikus rezgőmozgás általános periódusidő-képletébe (T = 2π·√(m / D)) írjuk be a matematikai inga helyettesítő rugóállandóját (Dₑff = m·g / l). A test <b>m tömege kiesik</b> az egyenletből, így a lengésidő csak a fonál hosszától és a nehézségi gyorsulástól függ:",
+                formula: "T = 2π · √(m / (m·g/l)) = 2π · √(l / g)"
+            }
+        };
+
+        function fmt(num, digits = 2) {
+            return (Math.abs(num) < 1e-9 ? 0 : num).toFixed(digits).replace('.', ',');
+        }
+
+        function setStep(step) {
+            currentStep = step;
+            document.querySelectorAll('.step-btn').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.step) === step);
+            });
+            document.getElementById('prevBtn').disabled = (step === 1);
+            document.getElementById('nextBtn').disabled = (step === 5);
+
+            const isSim = (step === 5);
+            document.getElementById('proofPanel').classList.toggle('hidden', isSim);
+            document.getElementById('formulasBar').classList.toggle('hidden', !isSim);
+            document.getElementById('simControls').classList.toggle('hidden', !isSim);
+            document.getElementById('simDerived').classList.toggle('hidden', !isSim);
+            document.getElementById('simToggles').classList.toggle('hidden', !isSim);
+
+            if (!isSim) {
+                document.getElementById('proofTitle').textContent = proofData[step].title;
+                document.getElementById('proofBody').innerHTML = proofData[step].body;
+                document.getElementById('proofFormula').textContent = proofData[step].formula;
+                document.getElementById('proofAngleControl').classList.toggle('hidden', step === 4);
+            } else {
+                t = 0;
+                updateSimDerived();
+            }
+            draw();
+        }
+
+        document.querySelectorAll('.step-btn').forEach(btn => {
+            btn.addEventListener('click', () => setStep(parseInt(btn.dataset.step)));
+        });
+        document.getElementById('prevBtn').addEventListener('click', () => { if (currentStep > 1) setStep(currentStep - 1); });
+        document.getElementById('nextBtn').addEventListener('click', () => { if (currentStep < 5) setStep(currentStep + 1); });
+
+        document.getElementById('proofAngleSlider').addEventListener('input', (e) => {
+            proofAngleDeg = parseFloat(e.target.value);
+            document.getElementById('proofAngleVal').textContent = `${proofAngleDeg}°`;
+            draw();
+        });
+
+        document.getElementById('playPauseBtn').addEventListener('click', (e) => {
+            isPlaying = !isPlaying;
+            e.target.textContent = isPlaying ? 'Szünet' : 'Indítás';
+            if (isPlaying) lastTimestamp = performance.now();
+        });
+
+        document.getElementById('lenSlider').addEventListener('input', (e) => {
+            l = parseFloat(e.target.value);
+            document.getElementById('lenVal').textContent = `${fmt(l)} m`;
+            updateSimDerived();
+        });
+
+        document.getElementById('massSlider').addEventListener('input', (e) => {
+            m = parseFloat(e.target.value);
+            document.getElementById('massVal').textContent = `${fmt(m, 1)} kg`;
+            updateSimDerived();
+        });
+
+        document.getElementById('maxAngleSlider').addEventListener('input', (e) => {
+            maxAngleDeg = parseFloat(e.target.value);
+            const rad = (maxAngleDeg * Math.PI) / 180;
+            document.getElementById('maxAngleVal').textContent = `${maxAngleDeg}° (${fmt(rad)} rad)`;
+            updateSimDerived();
+        });
+
+        function updateSimDerived() {
+            const omega = Math.sqrt(g / l);
+            const T = 2 * Math.PI * Math.sqrt(l / g);
+            const phiMax = (maxAngleDeg * Math.PI) / 180;
+            const sMax = l * phiMax;
+            document.getElementById('valDeff').textContent = `${fmt((m * g) / l)} N/m`;
+            document.getElementById('valT').textContent = `${fmt(T)} s`;
+            document.getElementById('valF').textContent = `${fmt(1 / T)} Hz`;
+            document.getElementById('valOmega').textContent = `${fmt(omega)} rad/s`;
+            document.getElementById('valSmax').textContent = `${fmt(sMax)} m`;
+            document.getElementById('valVmax').textContent = `${fmt(sMax * omega)} m/s`;
+            document.getElementById('valAmax').textContent = `${fmt(sMax * omega * omega)} m/s²`;
+        }
+
+        function drawArrow(x1, y1, x2, y2, color, lw = 4) {
+            const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+            if (len < 3) return;
+            const ang = Math.atan2(dy, dx);
+            const hl = Math.min(18, Math.max(10, len * 0.25));
+            ctx.save();
+            ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(x1, y1);
+            ctx.lineTo(x2 - hl * 0.6 * Math.cos(ang), y2 - hl * 0.6 * Math.sin(ang));
+            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - hl * Math.cos(ang - Math.PI / 6), y2 - hl * Math.sin(ang - Math.PI / 6));
+            ctx.lineTo(x2 - hl * Math.cos(ang + Math.PI / 6), y2 - hl * Math.sin(ang + Math.PI / 6));
+            ctx.closePath(); ctx.fill();
+            ctx.restore();
+        }
+
+        function drawLabel(text, x, y, color) {
+            ctx.save();
+            ctx.font = 'bold 15px "Segoe UI", sans-serif';
+            const w = ctx.measureText(text).width;
+            ctx.fillStyle = 'rgba(255,255,255,0.88)';
+            ctx.fillRect(x - 3, y - 14, w + 6, 18);
+            ctx.fillStyle = color;
+            ctx.fillText(text, x, y);
+            ctx.restore();
+        }
+        function drawProofStep() {
+            const ox = 360, oy = 40, L = 270;
+            const phi = (proofAngleDeg * Math.PI) / 180;
+            const bx = ox + L * Math.sin(phi);
+            const by = oy + L * Math.cos(phi);
+
+            // Tartó és függőleges egyensúlyi vonal
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(ox - 50, oy); ctx.lineTo(ox + 50, oy); ctx.stroke();
+
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]);
+            ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy + L + 60); ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Körív pálya
+            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(ox, oy, L, Math.PI / 2 - 1.1, Math.PI / 2 + 0.3); ctx.stroke();
+
+            // Fonál
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(bx, by); ctx.stroke();
+
+            // Szög ív
+            ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(ox, oy, 55, Math.PI / 2 - phi, Math.PI / 2); ctx.stroke();
+            drawLabel(`φ = ${proofAngleDeg}°`, ox + 15, oy + 78, '#0284c7');
+
+            // Golyó
+            ctx.beginPath(); ctx.arc(bx, by, 14, 0, 2 * Math.PI);
+            ctx.fillStyle = '#3b82f6'; ctx.fill();
+            ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 2; ctx.stroke();
+
+            if (currentStep === 1) {
+                const G = 120;
+                const Gn = G * Math.cos(phi);
+                const Ft = G * Math.sin(phi);
+                const gnx = bx + Gn * Math.sin(phi), gny = by + Gn * Math.cos(phi);
+                const ftx = bx - Ft * Math.cos(phi), fty = by + Ft * Math.sin(phi);
+
+                // G vektor
+                drawArrow(bx, by, bx, by + G, '#334155', 4);
+                drawLabel('G = m·g', bx + 8, by + G, '#334155');
+                // Gn és K
+                drawArrow(bx, by, gnx, gny, '#64748b', 3.5);
+                drawLabel('Gₙ = m·g·cos(φ)', gnx + 8, gny, '#64748b');
+                drawArrow(bx, by, bx - Gn * Math.sin(phi), by - Gn * Math.cos(phi), '#0284c7', 3.5);
+                drawLabel('K (fonálerő)', bx - Gn * Math.sin(phi) - 95, by - Gn * Math.cos(phi), '#0284c7');
+                // Ft visszatérítő erő
+                drawArrow(bx, by, ftx, fty, '#9333ea', 4.5);
+                drawLabel('Fₜ = −m·g·sin(φ)', ftx - 145, fty + 18, '#9333ea');
+
+                ctx.setLineDash([4, 4]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(gnx, gny); ctx.lineTo(bx, by + G); ctx.lineTo(ftx, fty); ctx.stroke();
+                ctx.setLineDash([]);
+            } else if (currentStep === 2) {
+                // Ívhossz (s) vs vízszintes vetület (x)
+                ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 5;
+                ctx.beginPath(); ctx.arc(ox, oy, L, Math.PI / 2 - phi, Math.PI / 2); ctx.stroke();
+                drawLabel('Ívhossz: s = l · φ', ox + (bx - ox) / 2 - 20, oy + L + 24, '#2563eb');
+
+                drawArrow(ox, by, bx, by, '#16a34a', 3.5);
+                drawLabel('x = l · sin(φ)', ox + (bx - ox) / 2 - 35, by - 10, '#16a34a');
+
+                // Összehasonlító tábla a vásznon
+                const sinVal = Math.sin(phi);
+                const err = ((phi - sinVal) / phi) * 100;
+                ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
+                ctx.fillRect(640, 80, 360, 210); ctx.strokeRect(640, 80, 360, 210);
+                ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px "Segoe UI", sans-serif';
+                ctx.fillText('Közelítés pontossága:', 660, 112);
+                ctx.font = '15px "Segoe UI", monospace';
+                ctx.fillText(`Szög (fokban):   ${proofAngleDeg}°`, 660, 148);
+                ctx.fillText(`φ (radiánban):   ${fmt(phi, 4)} rad`, 660, 178);
+                ctx.fillText(`sin(φ) értéke:   ${fmt(sinVal, 4)}`, 660, 208);
+                ctx.fillStyle = err < 2 ? '#16a34a' : '#dc2626';
+                ctx.font = 'bold 15px "Segoe UI", sans-serif';
+                ctx.fillText(`Relatív eltérés: ${fmt(err, 2)}% ${err < 2 ? '(Kiváló közelítés!)' : '(Túl nagy szög!)'}`, 660, 248);
+            } else if (currentStep === 3 || currentStep === 4) {
+                // Inga és rugós oszcillátor párhuzamba állítása
+                const Ft = 110 * Math.sin(phi);
+                drawArrow(bx, by, bx - Ft * Math.cos(phi), by + Ft * Math.sin(phi), '#9333ea', 4.5);
+                drawLabel('Fₜ ≈ −(m·g/l)·s', bx - 140, by + 25, '#9333ea');
+
+                // Helyettesítő rugós rendszer jobbra
+                const sx = 760, sy = 220;
+                ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px "Segoe UI", sans-serif';
+                ctx.fillText('Helyettesítő rugós oszcillátor:', 650, 90);
+                ctx.strokeStyle = '#334155'; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(660, sy - 30); ctx.lineTo(660, sy + 30); ctx.stroke();
+
+                const stretch = 90 + proofAngleDeg * 1.4;
+                ctx.strokeStyle = '#475569'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(660, sy);
+                for (let i = 1; i <= 10; i++) {
+                    ctx.lineTo(660 + (i / 10) * stretch, sy + (i % 2 === 0 ? -12 : 12));
+                }
+                ctx.lineTo(660 + stretch, sy); ctx.stroke();
+
+                ctx.fillStyle = '#3b82f6'; ctx.fillRect(660 + stretch, sy - 20, 44, 40);
+                ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px sans-serif';
+                ctx.fillText('m', 660 + stretch + 16, sy + 5);
+
+                drawArrow(660 + stretch, sy + 35, 660 + stretch - 70, sy + 35, '#9333ea', 4);
+                drawLabel('F = −Dₑff · s', 660 + stretch - 85, sy + 58, '#9333ea');
+
+                ctx.fillStyle = '#0369a1'; ctx.font = 'bold 16px "Cambria Math", serif';
+                ctx.fillText('Dₑff = m·g / l', 680, 145);
+                if (currentStep === 4) {
+                    ctx.fillStyle = '#16a34a'; ctx.font = 'bold 18px "Cambria Math", serif';
+                    ctx.fillText('T = 2π·√(m / Dₑff) = 2π·√(l / g)', 650, 330);
+                }
+            }
+        }
+
+        function drawSimStep() {
+            const omega = Math.sqrt(g / l);
+            const T = 2 * Math.PI * Math.sqrt(l / g);
+            const phiMax = (maxAngleDeg * Math.PI) / 180;
+            const sMax = l * phiMax;
+
+            const theta = omega * t;
+            const phi = phiMax * Math.sin(theta);
+            const s = sMax * Math.sin(theta);
+            const vt = sMax * omega * Math.cos(theta);
+            const at = -sMax * omega * omega * Math.sin(theta);
+
+            // Élő képletek frissítése
+            const arg = `(${fmt(omega)}·${fmt(t)})`;
+            document.getElementById('numS').textContent = `s = ${fmt(sMax)}·sin${arg} = ${fmt(s)} m`;
+            document.getElementById('numV').textContent = `vₜ = ${fmt(sMax * omega)}·cos${arg} = ${fmt(vt)} m/s`;
+            document.getElementById('numA').textContent = `aₜ = −${fmt(sMax * omega * omega)}·sin${arg} = ${fmt(at)} m/s²`;
+
+            const ox = 210, oy = 35;
+            const lenPx = 150 + l * 95;
+            const bx = ox + lenPx * Math.sin(phi);
+            const by = oy + lenPx * Math.cos(phi);
+
+            // Tartó és függőleges egyensúlyi vonal
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(ox - 45, oy); ctx.lineTo(ox + 45, oy); ctx.stroke();
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]);
+            ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy + lenPx + 35); ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Pályaív és fonál
+            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(ox, oy, lenPx, Math.PI / 2 - phiMax - 0.1, Math.PI / 2 + phiMax + 0.1); ctx.stroke();
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(bx, by); ctx.stroke();
+
+            // Golyó
+            const rBall = 11 + m * 2.5;
+            ctx.beginPath(); ctx.arc(bx, by, rBall, 0, 2 * Math.PI);
+            ctx.fillStyle = '#2563eb'; ctx.fill();
+            ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 2; ctx.stroke();
+
+            // Vektorok az ingán
+            if (document.getElementById('showForces').checked) {
+                const Gpx = 65 + m * 12;
+                drawArrow(bx, by, bx, by + Gpx, '#475569', 3.5);
+                drawLabel('G', bx + 8, by + Gpx, '#475569');
+                const ftPx = -Math.sin(phi) * Gpx * 1.4;
+                drawArrow(bx, by, bx + ftPx * Math.cos(phi), by - ftPx * Math.sin(phi), '#9333ea', 4.5);
+                drawLabel('Fₜ', bx + ftPx * Math.cos(phi) - 10, by - ftPx * Math.sin(phi) - 10, '#9333ea');
+            }
+            if (document.getElementById('showVel').checked) {
+                const vPx = (vt / (sMax * omega || 1)) * 85;
+                drawArrow(bx, by, bx + vPx * Math.cos(phi), by - vPx * Math.sin(phi), '#16a34a', 4.5);
+                drawLabel('vₜ', bx + vPx * Math.cos(phi) + 6, by - vPx * Math.sin(phi), '#16a34a');
+            }
+
+            // Jobb oldali grafikon (1 periódus)
+            const gx0 = 450, gw = 570, gy0 = 230, ampPx = 155;
+            ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(gx0, 25); ctx.lineTo(gx0, canvas.height - 25);
+            ctx.moveTo(gx0, gy0); ctx.lineTo(gx0 + gw + 15, gy0);
+            ctx.stroke();
+
+            ctx.fillStyle = '#475569'; ctx.font = '13px sans-serif';
+            ctx.fillText('t = 0', gx0 - 15, canvas.height - 8);
+            ctx.fillText(`t = T (${fmt(T)} s)`, gx0 + gw - 70, canvas.height - 8);
+            ctx.fillText('+max', gx0 - 38, gy0 - ampPx + 5);
+            ctx.fillText('−max', gx0 - 38, gy0 + ampPx + 5);
+
+            function drawCurve(fn, color) {
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                const steps = Math.max(2, Math.floor((t / T) * 200));
+                for (let i = 0; i <= steps; i++) {
+                    const st = (i / 200) * T;
+                    if (st > t) break;
+                    const x = gx0 + (st / T) * gw;
+                    const y = gy0 - fn(st) * ampPx;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            if (document.getElementById('plotS').checked) drawCurve(st => Math.sin(omega * st), '#2563eb');
+            if (document.getElementById('plotV').checked) drawCurve(st => Math.cos(omega * st), '#16a34a');
+            if (document.getElementById('plotA').checked) drawCurve(st => -Math.sin(omega * st), '#dc2626');
+
+            const curX = gx0 + (t / T) * gw;
+            ctx.save();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(curX, 25);
+            ctx.lineTo(curX, canvas.height - 25);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (currentStep < 5) drawProofStep();
+            else drawSimStep();
+        }
+
+        function loop(ts) {
+            if (!lastTimestamp) lastTimestamp = ts;
+            const dt = (ts - lastTimestamp) / 1000;
+            lastTimestamp = ts;
+            if (currentStep === 5 && isPlaying) {
+                const T = 2 * Math.PI * Math.sqrt(l / g);
+                t = (t + dt) % T;
+                draw();
+            }
+            requestAnimationFrame(loop);
+        }
+
+        setStep(1);
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
