@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>A fizika tananyag - Irányítópult</title>
     <style>
+        * { box-sizing: border-box; }
         body { font-family: sans-serif; line-height: 1.6; margin: 0; padding: 0; background-color: #eceff1; color: #333; }
 
         /* MODERNEBB, INTEGRÁLT FEJLÉC ÉS NAVIGÁCIÓ */
@@ -23,7 +24,7 @@
         .header-text p { margin: 0; font-size: 1rem; opacity: 0.9; }
         .header-logo { height: 64px; width: auto; display: block; object-fit: contain; }
 
-        /* LEEGYSZERŰSÍTETT, GYORS NAVIGÁCIÓS SÁV (NINCS DROPDOWN) */
+        /* NAVIGÁCIÓS SÁV */
         nav { 
             background: #37474f; 
             padding: 5px 0; 
@@ -48,6 +49,8 @@
         
         .welcome-box { background: #e8eaf6; padding: 15px 20px; border-left: 6px solid #1a237e; border-radius: 4px; margin-bottom: 25px; }
         .highlight-box { background: #fff3e0; padding: 15px 20px; border-left: 6px solid #ff9800; border-radius: 4px; margin-bottom: 30px; }
+        .highlight-box ul { margin: 10px 0 0 0; padding-left: 20px; }
+        .highlight-box li { margin-bottom: 8px; }
         
         /* Kártya rácsrendszer */
         .topics-grid {
@@ -76,6 +79,7 @@
         .card-mechanika { border-top-color: #0288d1; }
         .card-hotan { border-top-color: #e65100; }
         .card-elektro { border-top-color: #fbc02d; }
+        .card-rezgesek { border-top-color: #00897b; }
         .card-optika { border-top-color: #4caf50; }
         .card-8a { border-top-color: #9c27b0; }
         .card-atom { border-top-color: #e91e63; }
@@ -114,6 +118,7 @@
     <a href="#kiemelt">📌 Aktuális anyagok</a>
     <a href="#temakorok">📚 Összes témakör</a>
 </nav>
+
 <div class="container">
     <div class="welcome-box">
         <h2>Üdvözöllek a fizika portálon!</h2>
@@ -124,8 +129,8 @@
         <h3>📌 Aktuális kiemelt tananyagok</h3>
         <ul>
             <li><strong>8. A osztály:</strong> <a href="melegites.html" style="color: #d32f2f; font-weight: bold; text-decoration: none;">🔥 ÚJ: Melegítés gyakorló és felelő oldal elérhető!</a></li>
-            <a href="vizplusszviz_keverese.html">
-            <li><strong>AI segítség!</strong> Itt még nem érhető el ez a funkció csak az egyes feladatok súgóiban!</li>
+            <li><strong>Keverési feladatok:</strong> <a href="vizplusszviz_keverese.html" style="color: #00796b; font-weight: bold; text-decoration: none;">💧 Víz + víz keverése gyakorló</a></li>
+            <li><strong>AI segítség:</strong> Itt még nem érhető el ez a funkció, csak az egyes feladatok súgóiban!</li>
         </ul>
     </div>
 
@@ -135,7 +140,7 @@
         
         <!-- MECHANIKA KÁRTYA -->
         <div class="topic-card card-mechanika">
-            <h3 style="color: #0288d1; margin-top: 0;">⚙️ Mechanika</h3>
+            <h3 style="color: #0288d1;">⚙️ Mechanika</h3>
             <ul class="links-list">
                 <li><a href="kinematika.html">🔹 Kinematika</a></li>
                 <li><a href="periodikus.html">🔹 Periódikus mozgás</a></li>
@@ -151,7 +156,7 @@
 
         <!-- HŐTAN KÁRTYA -->
         <div class="topic-card card-hotan">
-            <h3 style="color: #e65100; margin-top: 0;">🔥 Hőtan</h3>
+            <h3 style="color: #e65100;">🔥 Hőtan</h3>
             <ul class="links-list">
                 <li><a href="gaztorvenyek.html">🔹 Gáztörvények</a></li>
                 <li><a href="diagramok.html">🔹 Gáztörvények: p,V, T diagramok</a></li>
@@ -164,32 +169,32 @@
                 <li><a href="projekt_vegso.html">🏠 Végső ház projekt</a></li>
                 <li><a href="projekt2.html">🏠 Ház projekt</a></li>
                 <li><a href="https://streamlit.app" target="_blank">🎬 Gáztörvények animáció</a></li>
-                <li><a href="nyomas.html">Nyomás</a></li>
+                <li><a href="nyomas.html">🔹 Nyomás</a></li>
             </ul>
         </div>
 
         <!-- ELEKTROMOSSÁG KÁRTYA -->
         <div class="topic-card card-elektro">
-            <h3 style="color: #f57f17; margin-top: 0;">⚡ Elektromosság</h3>
+            <h3 style="color: #f57f17;">⚡ Elektromosság</h3>
             <ul class="links-list">
-                <li><a href="AC_generator.html">🔹 AC generártor</a></li>
-                <li><a href="AC_3Dben_hagyomanyos.html">🔹 AC 3D-ben</a></li>
+                <li><a href="AC_generator.html">🔹 AC generátor</a></li>
+                <li><a href="AC_3Dben_hagyomanyos.html">🔹 AC 3D-ben (hagyományos)</a></li>
                 <li><a href="AC_3Dben.html">🔹 AC 3D-ben</a></li>
                 <li><a href="Lenz_torvenye.html">🔹 Lenz törvénye</a></li>
                 <li><a href="effektiv.html">🔹 Effektív érték</a></li>
             </ul>
         </div>
-<!-- Rezgések hullámok kártya -->
-        <div class="topic-card card-elektro">
-            <h3 style="color: #f57f17; margin-top: 0;">⚡ Rezgések, hullámok</h3>
+
+        <!-- REZGÉSEK, HULLÁMOK KÁRTYA -->
+        <div class="topic-card card-rezgesek">
+            <h3 style="color: #00897b;">〰️ Rezgések, hullámok</h3>
             <ul class="links-list">
-                <li><a href="hamonikus.html">🔹 Harmonikus</a></li>
-                <li><a href="inga.html">🔹Inga</a></li>
+                <li><a href="hamonikus.html">🔹 Harmonikus rezgőmozgás</a></li>
+                <li><a href="inga.html">🔹 Inga</a></li>
             </ul>
         </div>
 
-
-        <!-- OPTIKA KÁRTYA -->
+          <!-- OPTIKA KÁRTYA -->
         <div class="topic-card card-optika">
             <h3 style="color: #4caf50; margin-top: 0;">👁️ Optika</h3>
             <ul class="links-list">
