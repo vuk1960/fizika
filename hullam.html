@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hullámtan – Interaktív Szemléltetés</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 25px 20px;
+            margin: 0;
+        }
+        h1 {
+            color: #38bdf8;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            background-color: #1e293b;
+            padding: 8px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+        .tab-btn {
+            background-color: transparent;
+            color: #94a3b8;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover {
+            color: #f8fafc;
+            background-color: #334155;
+        }
+        .tab-btn.active {
+            background-color: #38bdf8;
+            color: #0f172a;
+        }
+        .controls {
+            background-color: #1e293b;
+            padding: 15px 25px;
+            border-radius: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            width: 100%;
+            max-width: 800px;
+            box-sizing: border-box;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        label {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+        input[type="range"] {
+            accent-color: #38bdf8;
+            cursor: pointer;
+        }
+        .action-btn {
+            background-color: #38bdf8;
+            color: #0f172a;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .action-btn:hover {
+            background-color: #7dd3fc;
+        }
+        .wave-container {
+            background-color: #1e293b;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 800px;
+            box-sizing: border-box;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+        .wave-container.hidden {
+            display: none;
+        }
+        .wave-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #f8fafc;
+            margin-bottom: 6px;
+        }
+        .wave-desc {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        canvas {
+            background-color: #0f172a;
+            border-radius: 8px;
+            width: 100%;
+            height: 210px;
+            display: block;
+        }
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-size: 0.85rem;
+            margin-top: 12px;
+            color: #cbd5e1;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .physics-box {
+            background-color: #1e293b;
+            border-left: 4px solid #38bdf8;
+            border-radius: 8px;
+            padding: 20px 25px;
+            width: 100%;
+            max-width: 800px;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+        .formula-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 1rem;
+            color: #38bdf8;
+        }
+        .formula {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #0f172a;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: #f8fafc;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        .formula-card p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            line-height: 1.4;
+        }
+        .live-speed {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #38bdf8;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Hullámtípusok és Fizikai Jellemzőik</h1>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="setView('transverse', this)">1. Transzverzális hullám</button>
+        <button class="tab-btn" onclick="setView('longitudinal', this)">2. Longitudinális hullám</button>
+        <button class="tab-btn" onclick="setView('both', this)">Összehasonlítás (Mindkettő)</button>
+    </div>
+
+    <div class="controls">
+        <div class="control-group">
+            <label for="ampSlider">Amplitúdó (A): <span id="ampVal">45</span> px</label>
+            <input type="range" id="ampSlider" min="15" max="75" value="45">
+        </div>
+        <div class="control-group">
+            <label for="freqSlider">Frekvencia (f): <span id="freqVal">1.5</span> Hz</label>
+            <input type="range" id="freqSlider" min="0.5" max="4" step="0.1" value="1.5">
+        </div>
+        <div class="control-group">
+            <label for="waveLenSlider">Hullámhossz (λ): <span id="waveLenVal">220</span> px</label>
+            <input type="range" id="waveLenSlider" min="100" max="400" step="10" value="220">
+        </div>
+        <button class="action-btn" id="toggleBtn">Szünet / Indítás</button>
+    </div>
+
+    <div class="wave-container" id="transverseCard">
+        <div class="wave-title">Transzverzális (haránt) hullám</div>
+        <div class="wave-desc">A részecskék rezgésének iránya <strong>merőleges</strong> a terjedés irányára (pl. vízhullám, fény, gitárhúr). Csak szilárd testekben és folyadékok felszínén alakul ki mechanikai hullámként.</div>
+        <canvas id="transverseCanvas" width="800" height="210"></canvas>
+        <div class="legend">
+            <div class="legend-item"><span class="dot" style="background: #ef4444;"></span> Megfigyelt részecske (függőleges rezgés)</div>
+            <div class="legend-item"><span class="dot" style="background: #38bdf8;"></span> Közeg részecskéi</div>
+        </div>
+    </div>
+
+    <div class="wave-container hidden" id="longitudinalCard">
+        <div class="wave-title">Longitudinális (hosszanti) hullám</div>
+        <div class="wave-desc">A részecskék rezgésének iránya <strong>párhuzamos</strong> a terjedés irányával (pl. hanghullám, rugó). Szilárd testekben, folyadékokban és gázokban is terjed.</div>
+        <canvas id="longitudinalCanvas" width="800" height="210"></canvas>
+        <div class="legend">
+            <div class="legend-item"><span class="dot" style="background: #ef4444;"></span> Megfigyelt részecske (vízszintes rezgés)</div>
+            <div class="legend-item"><span class="dot" style="background: #38bdf8;"></span> Sűrűsödések és ritkulások</div>
+        </div>
+    </div>
+
+    <div class="physics-box">
+        <div class="formula-card">
+            <h3>Terjedési sebesség</h3>
+            <div class="formula">c = λ · f</div>
+            <p>A hullám terjedési sebessége (<strong>c</strong>) a hullámhossz (<strong>λ</strong>) és a frekvencia (<strong>f</strong>) szorzata.</p>
+            <div class="live-speed">Aktuális sebesség: <span id="speedVal">330</span> px/s</div>
+        </div>
+        <div class="formula-card">
+            <h3>Periódusidő és Frekvencia</h3>
+            <div class="formula">T = 1 / f</div>
+            <p>A periódusidő (<strong>T</strong>) egyetlen teljes rezgés időtartama. Jelenleg: <strong><span id="periodVal">0.67</span> s</strong>.</p>
+        </div>
+        <div class="formula-card">
+            <h3>Hullámegyenlet (kitérés)</h3>
+            <div class="formula">y = A · sin(2π·f·t - 2π·x/λ)</div>
+            <p>Megadja egy <strong>x</strong> helyen lévő részecske kitérését a <strong>t</strong> időpillanatban (<strong>A</strong>: amplitúdó).</p>
+        </div>
+    </div>
+    <script>
+        const tCanvas = document.getElementById('transverseCanvas');
+        const tCtx = tCanvas.getContext('2d');
+        const lCanvas = document.getElementById('longitudinalCanvas');
+        const lCtx = lCanvas.getContext('2d');
+
+        const tCard = document.getElementById('transverseCard');
+        const lCard = document.getElementById('longitudinalCard');
+
+        const ampSlider = document.getElementById('ampSlider');
+        const freqSlider = document.getElementById('freqSlider');
+        const waveLenSlider = document.getElementById('waveLenSlider');
+        const toggleBtn = document.getElementById('toggleBtn');
+
+        const ampVal = document.getElementById('ampVal');
+        const freqVal = document.getElementById('freqVal');
+        const waveLenVal = document.getElementById('waveLenVal');
+        const speedVal = document.getElementById('speedVal');
+        const periodVal = document.getElementById('periodVal');
+
+        let amplitude = parseFloat(ampSlider.value);
+        let frequency = parseFloat(freqSlider.value);
+        let wavelength = parseFloat(waveLenSlider.value);
+        let isRunning = true;
+        let time = 0;
+        let lastTimestamp = 0;
+
+        // Nézetváltás (1., 2. vagy mindkettő)
+        function setView(view, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            if (view === 'transverse') {
+                tCard.classList.remove('hidden');
+                lCard.classList.add('hidden');
+            } else if (view === 'longitudinal') {
+                tCard.classList.add('hidden');
+                lCard.classList.remove('hidden');
+            } else {
+                tCard.classList.remove('hidden');
+                lCard.classList.remove('hidden');
+            }
+            drawTransverse();
+            drawLongitudinal();
+        }
+
+        function updatePhysicsStats() {
+            const speed = Math.round(wavelength * frequency);
+            const period = (1 / frequency).toFixed(2);
+            speedVal.textContent = speed;
+            periodVal.textContent = period;
+        }
+
+        ampSlider.addEventListener('input', (e) => {
+            amplitude = parseFloat(e.target.value);
+            ampVal.textContent = amplitude;
+            if (!isRunning) { drawTransverse(); drawLongitudinal(); }
+        });
+
+        freqSlider.addEventListener('input', (e) => {
+            frequency = parseFloat(e.target.value);
+            freqVal.textContent = frequency.toFixed(1);
+            updatePhysicsStats();
+            if (!isRunning) { drawTransverse(); drawLongitudinal(); }
+        });
+
+        waveLenSlider.addEventListener('input', (e) => {
+            wavelength = parseFloat(e.target.value);
+            waveLenVal.textContent = wavelength;
+            updatePhysicsStats();
+            if (!isRunning) { drawTransverse(); drawLongitudinal(); }
+        });
+
+        toggleBtn.addEventListener('click', () => {
+            isRunning = !isRunning;
+            if (isRunning) {
+                lastTimestamp = performance.now();
+                requestAnimationFrame(animate);
+            }
+        });
+
+        function drawDirectionArrow(ctx, width) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
+            ctx.lineWidth = 2;
+            ctx.font = '12px sans-serif';
+            ctx.fillText('Terjedés iránya (c)', width / 2 - 52, 20);
+
+            ctx.beginPath();
+            ctx.moveTo(width / 2 - 70, 29);
+            ctx.lineTo(width / 2 + 70, 29);
+            ctx.lineTo(width / 2 + 61, 24);
+            ctx.moveTo(width / 2 + 70, 29);
+            ctx.lineTo(width / 2 + 61, 34);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawTransverse() {
+            if (tCard.classList.contains('hidden')) return;
+            const w = tCanvas.width;
+            const h = tCanvas.height;
+            const centerY = h / 2 + 12;
+
+            tCtx.clearRect(0, 0, w, h);
+            drawDirectionArrow(tCtx, w);
+
+            // Egyensúlyi vonal
+            tCtx.beginPath();
+            tCtx.strokeStyle = '#334155';
+            tCtx.setLineDash([5, 5]);
+            tCtx.moveTo(0, centerY);
+            tCtx.lineTo(w, centerY);
+            tCtx.stroke();
+            tCtx.setLineDash([]);
+
+            const spacing = 16;
+            const numParticles = Math.floor(w / spacing);
+            const highlightIndex = Math.floor(numParticles * 0.35);
+
+            // Hullámgörbe
+            tCtx.beginPath();
+            tCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+            tCtx.lineWidth = 2;
+
+            for (let i = 0; i <= numParticles; i++) {
+                const x = i * spacing + 10;
+                const phase = (2 * Math.PI / wavelength) * x - (2 * Math.PI * frequency * time);
+                const y = centerY + amplitude * Math.sin(phase);
+
+                if (i === 0) tCtx.moveTo(x, y);
+                else tCtx.lineTo(x, y);
+            }
+            tCtx.stroke();
+
+            // Részecskék
+            for (let i = 0; i <= numParticles; i++) {
+                const x = i * spacing + 10;
+                const phase = (2 * Math.PI / wavelength) * x - (2 * Math.PI * frequency * time);
+                const y = centerY + amplitude * Math.sin(phase);
+
+                if (i === highlightIndex) {
+                    tCtx.beginPath();
+                    tCtx.strokeStyle = 'rgba(239, 68, 68, 0.6)';
+                    tCtx.lineWidth = 2.5;
+                    tCtx.moveTo(x, centerY - amplitude);
+                    tCtx.lineTo(x, centerY + amplitude);
+                    tCtx.stroke();
+                }
+
+                tCtx.beginPath();
+                tCtx.arc(x, y, i === highlightIndex ? 7 : 4.5, 0, Math.PI * 2);
+                tCtx.fillStyle = i === highlightIndex ? '#ef4444' : '#38bdf8';
+                tCtx.fill();
+            }
+        }
+
+        function drawLongitudinal() {
+            if (lCard.classList.contains('hidden')) return;
+            const w = lCanvas.width;
+            const h = lCanvas.height;
+            const centerY = h / 2 + 12;
+
+            lCtx.clearRect(0, 0, w, h);
+            drawDirectionArrow(lCtx, w);
+
+            const cols = 48;
+            const rows = 5;
+            const spacingX = (w - 80) / cols;
+            const spacingY = 20;
+            const startY = centerY - ((rows - 1) * spacingY) / 2;
+
+            const highlightCol = Math.floor(cols * 0.35);
+            const highlightRow = 2;
+
+            const maxShift = Math.min(amplitude * 0.55, spacingX * 1.7);
+
+            // Kiemelt részecske mozgáspályája
+            const refEqX = 40 + highlightCol * spacingX;
+            const refY = startY + highlightRow * spacingY;
+            lCtx.beginPath();
+            lCtx.strokeStyle = 'rgba(239, 68, 68, 0.6)';
+            lCtx.lineWidth = 3;
+            lCtx.moveTo(refEqX - maxShift, refY);
+            lCtx.lineTo(refEqX + maxShift, refY);
+            lCtx.stroke();
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c <= cols; c++) {
+                    const eqX = 40 + c * spacingX;
+                    const y = startY + r * spacingY;
+
+                    const phase = (2 * Math.PI / wavelength) * eqX - (2 * Math.PI * frequency * time);
+                    const shiftX = maxShift * Math.sin(phase);
+                    const x = eqX + shiftX;
+
+                    const isHighlighted = (c === highlightCol && r === highlightRow);
+
+                    lCtx.beginPath();
+                    lCtx.arc(x, y, isHighlighted ? 7 : 4, 0, Math.PI * 2);
+                    lCtx.fillStyle = isHighlighted ? '#ef4444' : '#38bdf8';
+                    lCtx.fill();
+                }
+            }
+        }
+
+        function animate(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const deltaTime = (timestamp - lastTimestamp) / 1000;
+            lastTimestamp = timestamp;
+
+            if (isRunning) {
+                time += deltaTime;
+                drawTransverse();
+                drawLongitudinal();
+                requestAnimationFrame(animate);
+            }
+        }
+
+        updatePhysicsStats();
+        requestAnimationFrame(animate);
+    </script>
+</body>
+</html>
