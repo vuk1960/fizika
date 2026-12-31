@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hullámtörés és Hullámvisszaverődés – Hullámfrontokkal (Huygens-elv)</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --card: #0b1120; --border: #334155;
+    --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --green: #22c55e;
+    --amber: #fbbf24; --red: #ef4444; --purple: #c084fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+  .wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; gap: 10px; }
+  h1 { font-size: 1.38rem; color: var(--accent); }
+  .sub { font-size: 0.88rem; color: var(--muted); }
+  .tabs { display: flex; gap: 8px; }
+  .tab { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+  .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 14px; }
+  @media (max-width: 940px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  canvas { width: 100%; height: 480px; background: #020617; border: 1px solid var(--border); border-radius: 9px; display: block; }
+  .ctrls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  button.btn { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px; font-weight: 700; cursor: pointer; font-size: 0.88rem; }
+  button.btn:hover { border-color: var(--accent); }
+  button.btn.pri { background: var(--accent); color: #0f172a; border: none; }
+  .slider-grp { display: flex; flex-direction: column; gap: 4px; background: var(--card); padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); }
+  .slider-grp label { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; }
+  .slider-grp span.v { color: var(--accent); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .chk-row { display: flex; flex-wrap: wrap; gap: 12px; background: var(--card); padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.84rem; }
+  .chk-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; }
+  .chk-row input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+  .readout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+  .r-box { background: #0f1a30; border: 1px solid var(--border); border-radius: 8px; padding: 7px 4px; }
+  .r-box small { display: block; font-size: 0.72rem; color: var(--muted); }
+  .r-box strong { font-size: 0.98rem; color: var(--green); }
+  .status-alert { padding: 8px 10px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; text-align: center; background: rgba(56,189,248,0.14); border: 1px solid var(--accent); color: #bae6fd; }
+  .status-tir { background: rgba(239,68,68,0.18); border-color: var(--red); color: #fca5a5; }
+  .card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 9px 11px; font-size: 0.82rem; color: #cbd5e1; }
+  .card h3 { font-size: 0.88rem; color: var(--accent); margin-bottom: 3px; }
+  .formula { background: #020617; border: 1px solid var(--border); border-radius: 6px; padding: 5px; margin-top: 5px; text-align: center; font-family: "Cambria Math", Georgia, serif; font-size: 0.96rem; color: #f8fafc; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8rem; color: var(--muted); justify-content: center; }
+  .sw { width: 12px; height: 4px; display: inline-block; margin-right: 5px; vertical-align: middle; border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Hullámtörés és Hullámvisszaverődés – Hullámfrontokkal</h1>
+      <div class="sub">Huygens–Fresnel-elv: hogyan fordul el a hullámfront a közegváltáskor és a visszaverő felületen?</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="modeRefract">1. Hullámtörés (Refrakció)</button>
+      <button class="tab" id="modeReflect">2. Hullámvisszaverődés (Reflexió)</button>
+      <button class="tab" id="modeBoth">3. Egyszerre (Törés + Részleges visszaverődés)</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="panel">
+      <canvas id="cv" width="760" height="480"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="background:#38bdf8;"></i>Beeső hullámfrontok</span>
+        <span><i class="sw" style="background:#22c55e;"></i>Megtört hullámfrontok</span>
+        <span><i class="sw" style="background:#fbbf24;"></i>Visszavert hullámfrontok</span>
+        <span><i class="sw" style="background:#c084fc;"></i>Huygens elemi gömbhullámok</span>
+      </div>
+      <div class="ctrls">
+        <button class="btn pri" id="playBtn">Szünet</button>
+        <button class="btn" id="stepBtn">Léptetés (+1)</button>
+        <button class="btn" id="resetBtn">Alaphelyzet</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="readout">
+        <div class="r-box"><small>Beesési szög (&alpha;)</small><strong id="outAlpha">35.0°</strong></div>
+        <div class="r-box"><small>Visszaverődési (&alpha;')</small><strong id="outRefl" style="color:var(--amber)">35.0°</strong></div>
+        <div class="r-box"><small>Törési szög (&beta;)</small><strong id="outBeta">22.6°</strong></div>
+      </div>
+
+      <div id="statusBox" class="status-alert">
+        Optikailag sűrűbb közegbe lép: a hullám lelassul, a hullámhossz megrövidül (&lambda;₂ &lt; &lambda;₁).
+      </div>
+
+      <div class="slider-grp">
+        <label>Beesési szög (&alpha;) <span class="v" id="valAlpha">35°</span></label>
+        <input type="range" id="slAlpha" min="0" max="75" step="1" value="35">
+      </div>
+
+      <div class="slider-grp" id="grpN1">
+        <label>1. közeg törésmutatója (n₁) <span class="v" id="valN1">1.00 (Levegő)</span></label>
+        <input type="range" id="slN1" min="1.00" max="2.00" step="0.05" value="1.00">
+      </div>
+
+      <div class="slider-grp" id="grpN2">
+        <label>2. közeg törésmutatója (n₂) <span class="v" id="valN2">1.50 (Üveg)</span></label>
+        <input type="range" id="slN2" min="1.00" max="2.00" step="0.05" value="1.50">
+      </div>
+
+      <div class="slider-grp">
+        <label>Hullámhossz az 1. közegben (&lambda;₁) <span class="v" id="valLam">42 px</span></label>
+        <input type="range" id="slLam" min="26" max="64" step="2" value="42">
+      </div>
+
+      <div class="chk-row">
+        <label><input type="checkbox" id="chkHuygens" checked> Huygens elemi körök</label>
+        <label><input type="checkbox" id="chkRays" checked> Terjedési sugarak</label>
+        <label><input type="checkbox" id="chkNormals" checked> Beesési merőlegesek</label>
+      </div>
+
+      <div class="card" id="explainCard">
+        <h3>Miért törik meg a hullámfront? (Snellius–Descartes-törvény)</h3>
+        <p>Amikor a ferde hullámfront eléri a határfelületet, az egyik széle már belép a 2. közegbe (és <strong>v₂ = c / n₂</strong> sebességgel terjed tovább), miközben a másik széle még az 1. közegben halad (<strong>v₁ = c / n₁</strong>). A Huygens-féle elemi gömbhullámok burkolója ezért új irányba fordul:</p>
+        <div class="formula">sin(&alpha;) / sin(&beta;) = v₁ / v₂ = &lambda;₁ / &lambda;₂ = n₂ / n₁</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const cv = document.getElementById("cv");
+  const ctx = cv.getContext("2d");
+
+  let mode = "refract"; // "refract" | "reflect" | "both"
+  let playing = true;
+  let time = 0;
+
+  const slAlpha = document.getElementById("slAlpha");
+  const slN1 = document.getElementById("slN1");
+  const slN2 = document.getElementById("slN2");
+  const slLam = document.getElementById("slLam");
+  const chkHuygens = document.getElementById("chkHuygens");
+  const chkRays = document.getElementById("chkRays");
+  const chkNormals = document.getElementById("chkNormals");
+
+  const tabs = {
+    refract: document.getElementById("modeRefract"),
+    reflect: document.getElementById("modeReflect"),
+    both: document.getElementById("modeBoth")
+  };
+
+  function setMode(m) {
+    mode = m;
+    Object.keys(tabs).forEach(k => tabs[k].classList.toggle("active", k === m));
+    const showN = (m !== "reflect");
+    document.getElementById("grpN1").style.display = showN ? "flex" : "none";
+    document.getElementById("grpN2").style.display = showN ? "flex" : "none";
+    updateExplanation();
+  }
+
+  tabs.refract.onclick = () => setMode("refract");
+  tabs.reflect.onclick = () => setMode("reflect");
+  tabs.both.onclick = () => setMode("both");
+
+  document.getElementById("playBtn").onclick = () => {
+    playing = !playing;
+    document.getElementById("playBtn").textContent = playing ? "Szünet" : "Indítás";
+  };
+  document.getElementById("stepBtn").onclick = () => {
+    playing = false;
+    document.getElementById("playBtn").textContent = "Indítás";
+    time += 0.22;
+    render();
+  };
+  document.getElementById("resetBtn").onclick = () => {
+    slAlpha.value = 35; slN1.value = 1.00; slN2.value = 1.50; slLam.value = 42;
+    chkHuygens.checked = true; chkRays.checked = true; chkNormals.checked = true;
+    time = 0;
+    updateExplanation();
+    render();
+  };
+
+  function mediumLabel(n) {
+    if (Math.abs(n - 1.0) < 0.03) return `${n.toFixed(2)} (Levegő)`;
+    if (Math.abs(n - 1.33) < 0.04) return `${n.toFixed(2)} (Víz)`;
+    if (Math.abs(n - 1.5) < 0.04) return `${n.toFixed(2)} (Üveg)`;
+    return n.toFixed(2);
+  }
+
+  function updateExplanation() {
+    const alphaDeg = parseFloat(slAlpha.value);
+    const n1 = parseFloat(slN1.value);
+    const n2 = parseFloat(slN2.value);
+    const lam1 = parseFloat(slLam.value);
+
+    document.getElementById("valAlpha").textContent = alphaDeg + "°";
+    document.getElementById("valN1").textContent = mediumLabel(n1);
+    document.getElementById("valN2").textContent = mediumLabel(n2);
+    document.getElementById("valLam").textContent = lam1 + " px";
+
+    document.getElementById("outAlpha").textContent = alphaDeg.toFixed(1) + "°";
+    document.getElementById("outRefl").textContent = alphaDeg.toFixed(1) + "°";
+
+    const statusBox = document.getElementById("statusBox");
+    const card = document.getElementById("explainCard");
+
+    if (mode === "reflect") {
+      document.getElementById("outBeta").textContent = "—";
+      statusBox.className = "status-alert";
+      statusBox.textContent = `Visszaverődés törvénye: a visszaverődési szög megegyezik a beesési szöggel (α' = α = ${alphaDeg}°).`;
+      card.innerHTML = `
+        <h3>Hogyan verődik vissza a hullámfront? (Reflexió)</h3>
+        <p>A hullámfront pontjai egymás után érik el a visszaverő felületet, és mindegyik pontból ugyanazzal a <strong>v₁</strong> sebességgel indulnak ki elemi gömbhullámok. Ezek közös érintősíkja adja a visszavert hullámfrontot, amelynek hajlásszöge megegyezik a beesőével:</p>
+        <div class="formula">&alpha;' = &alpha; &nbsp;&nbsp;és&nbsp;&nbsp; &lambda;<sub>vissza</sub> = &lambda;<sub>1</sub></div>
+      `;
+      return;
+    }
+
+    const alphaRad = (alphaDeg * Math.PI) / 180;
+    const sinBeta = (n1 / n2) * Math.sin(alphaRad);
+
+    if (sinBeta >= 1.0) {
+      const critDeg = (Math.asin(n2 / n1) * 180) / Math.PI;
+      document.getElementById("outBeta").textContent = "Teljes visszav.";
+      statusBox.className = "status-alert status-tir";
+      statusBox.textContent = `TELJES VISSZAVERŐDÉS! (n₁ > n₂ és α = ${alphaDeg}° > α_határ = ${critDeg.toFixed(1)}°) – A hullám nem lép ki a 2. közegbe!`;
+    } else {
+      const betaDeg = (Math.asin(sinBeta) * 180) / Math.PI;
+      document.getElementById("outBeta").textContent = betaDeg.toFixed(1) + "°";
+      statusBox.className = "status-alert";
+      if (Math.abs(n1 - n2) < 0.01) {
+        statusBox.textContent = "Azonos törésmutató (n₁ = n₂): a hullámfront irányváltoztatás nélkül halad tovább.";
+      } else if (n2 > n1) {
+        statusBox.textContent = `Sűrűbb közegbe lép (n₂ > n₁): a hullám lelassul, a hullámfront a beesési merőleges felé törik (β = ${betaDeg.toFixed(1)}° < α).`;
+      } else {
+        statusBox.textContent = `Ritkább közegbe lép (n₂ < n₁): a hullám felgyorsul, a hullámfront a merőlegestől elfelé törik (β = ${betaDeg.toFixed(1)}° > α).`;
+      }
+    }
+
+    card.innerHTML = `
+      <h3>Miért törik meg a hullámfront? (Snellius–Descartes-törvény)</h3>
+      <p>Amikor a ferde hullámfront eléri a határfelületet, az egyik széle már belép a 2. közegbe (és <strong>v₂ = v₁ &middot; n₁/n₂</strong> sebességgel terjed), miközben a másik széle még az 1. közegben halad. A Huygens-körök közös érintője ezért megtörik:</p>
+      <div class="formula">sin(&alpha;) / sin(&beta;) = v₁ / v₂ = &lambda;₁ / &lambda;₂ = n₂ / n₁</div>
+    `;
+  }
+
+  [slAlpha, slN1, slN2, slLam].forEach(el => el.addEventListener("input", updateExplanation));
+
+  // Segédfüggvény: egyenes szakasz vágása egy téglalapra (Liang-Barsky)
+  function clipLineToBox(x0, y0, dx, dy, xmin, ymin, xmax, ymax) {
+    let t0 = -1e5, t1 = 1e5;
+    const p = [-dx, dx, -dy, dy];
+    const q = [x0 - xmin, xmax - x0, y0 - ymin, ymax - y0];
+    for (let i = 0; i < 4; i++) {
+      if (Math.abs(p[i]) < 1e-8) {
+        if (q[i] < 0) return null;
+      } else {
+        const t = q[i] / p[i];
+        if (p[i] < 0) { if (t > t0) t0 = t; }
+        else { if (t < t1) t1 = t; }
+      }
+    }
+    if (t0 > t1) return null;
+    return [x0 + t0 * dx, y0 + t0 * dy, x0 + t1 * dx, y0 + t1 * dy];
+  }
+
+  function drawAngleArc(cx, cy, startAng, endAng, radius, color, label) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, startAng, endAng, startAng > endAng);
+    ctx.stroke();
+
+    const mid = (startAng + endAng) / 2;
+    ctx.fillStyle = color;
+    ctx.font = "bold 13px sans-serif";
+    ctx.fillText(label, cx + Math.cos(mid) * (radius + 14) - 6, cy + Math.sin(mid) * (radius + 14) + 4);
+    ctx.restore();
+  }
+
+  function render() {
+    const W = cv.width, H = cv.height;
+    const boundY = Math.round(H * 0.52); // Vízszintes közeg-határfelület
+    const centerX = Math.round(W * 0.5);
+
+    const alphaDeg = parseFloat(slAlpha.value);
+    const alpha = (alphaDeg * Math.PI) / 180;
+    const n1 = (mode === "reflect") ? 1.0 : parseFloat(slN1.value);
+    const n2 = (mode === "reflect") ? 1.0 : parseFloat(slN2.value);
+    const lam1 = parseFloat(slLam.value);
+
+    const sinBeta = (n1 / n2) * Math.sin(alpha);
+    const isTIR = (mode !== "reflect") && (sinBeta >= 1.0);
+    const beta = isTIR ? Math.PI / 2 : Math.asin(sinBeta);
+    const lam2 = lam1 * (n1 / n2);
+
+    ctx.clearRect(0, 0, W, H);
+
+    // 1. Közeg hátterek színezése törésmutató alapján
+    const alpha1 = 0.08 + (n1 - 1.0) * 0.16;
+    ctx.fillStyle = `rgba(56, 189, 248, ${alpha1.toFixed(2)})`;
+    ctx.fillRect(0, 0, W, boundY);
+
+    if (mode === "reflect") {
+      // Tükör / fal alul
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, boundY, W, H - boundY);
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 2;
+      for (let hx = 10; hx < W; hx += 18) {
+        ctx.beginPath();
+        ctx.moveTo(hx, boundY);
+        ctx.lineTo(hx - 12, boundY + 14);
+        ctx.stroke();
+      }
+    } else {
+      const alpha2 = 0.08 + (n2 - 1.0) * 0.18;
+      ctx.fillStyle = `rgba(34, 197, 94, ${alpha2.toFixed(2)})`;
+      ctx.fillRect(0, boundY, W, H - boundY);
+    }
+
+    // Közeg feliratok
+    ctx.fillStyle = "rgba(248, 250, 252, 0.75)";
+    ctx.font = "bold 13px sans-serif";
+    ctx.fillText(mode === "reflect" ? "1. közeg (terjedési tér)" : `1. közeg: n₁ = ${n1.toFixed(2)}  (λ₁ = ${lam1} px)`, 16, 24);
+    if (mode !== "reflect") {
+      ctx.fillText(`2. közeg: n₂ = ${n2.toFixed(2)}  (λ₂ = ${lam2.toFixed(1)} px)`, 16, boundY + 24);
+    } else {
+      ctx.fillText("Visszaverő akadály / tükörfelület", 16, boundY + 28);
+    }
+
+    // Fázis léptetése (hullámhegyek mozgása)
+    const phaseShift = (time * 38) % lam1;
+
+    // 2. BEESŐ HULLÁMFRONTOK (felső féltér: 0 <= y <= boundY)
+    // Terjedési egységvektor: u_in = (sin(alpha), cos(alpha))
+    // Hullámfront irányvektor: t_in = (cos(alpha), -sin(alpha))
+    const uInX = Math.sin(alpha), uInY = Math.cos(alpha);
+    const tInX = Math.cos(alpha), tInY = -Math.sin(alpha);
+
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.6;
+    for (let k = -18; k <= 18; k++) {
+      const s = k * lam1 + phaseShift;
+      // Referenciapont (centerX, boundY)-hez képest eltolva
+      const px = centerX + uInX * s;
+      const py = boundY + uInY * s;
+      const seg = clipLineToBox(px, py, tInX, tInY, 0, 0, W, boundY);
+      if (seg) {
+        ctx.beginPath();
+        ctx.moveTo(seg[0], seg[1]);
+        ctx.lineTo(seg[2], seg[3]);
+        ctx.stroke();
+      }
+    }
+
+    // 3. VISSZAVERT HULLÁMFRONTOK (ha mode === "reflect" vagy "both" vagy teljes visszaverődés)
+    // Terjedési egységvektor: u_ref = (sin(alpha), -cos(alpha))
+    // Hullámfront irányvektor: t_ref = (cos(alpha), sin(alpha))
+    // A határfelületen (y = boundY) pontosan ott metszik a határt, ahol a beeső hullámfrontok!
+    if (mode === "reflect" || mode === "both" || isTIR) {
+      const uRefX = Math.sin(alpha), uRefY = -Math.cos(alpha);
+      const tRefX = Math.cos(alpha), tRefY = Math.sin(alpha);
+
+      ctx.save();
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = (mode === "both" && !isTIR) ? 2.0 : 2.6;
+      if (mode === "both" && !isTIR) ctx.setLineDash([7, 5]);
+
+      for (let k = -18; k <= 18; k++) {
+        const s = k * lam1 + phaseShift;
+        const px = centerX + uRefX * s;
+        const py = boundY + uRefY * s;
+        const seg = clipLineToBox(px, py, tRefX, tRefY, 0, 0, W, boundY);
+        if (seg) {
+          ctx.beginPath();
+          ctx.moveTo(seg[0], seg[1]);
+          ctx.lineTo(seg[2], seg[3]);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // 4. MEGTÖRT HULLÁMFRONTOK (alsó féltér: boundY <= y <= H)
+    // Terjedési egységvektor: u_tr = (sin(beta), cos(beta))
+    // Hullámfront irányvektor: t_tr = (cos(beta), -sin(beta))
+    // Mivel sin(alpha)/lam1 == sin(beta)/lam2, a s_tr = k * lam2 + phaseShift * (lam2 / lam1)
+    // garantálja, hogy minden egyes megtört hullámfront pontosan a határfelületen csatlakozik a beesőhöz!
+    if ((mode === "refract" || mode === "both") && !isTIR) {
+      const uTrX = Math.sin(beta), uTrY = Math.cos(beta);
+      const tTrX = Math.cos(beta), tTrY = -Math.sin(beta);
+      const phaseShift2 = phaseShift * (lam2 / lam1);
+
+      ctx.strokeStyle = "#22c55e";
+      ctx.lineWidth = 2.6;
+      for (let k = -24; k <= 24; k++) {
+        const s2 = k * lam2 + phaseShift2;
+        const px = centerX + uTrX * s2;
+        const py = boundY + uTrY * s2;
+        const seg = clipLineToBox(px, py, tTrX, tTrY, 0, boundY, W, H);
+        if (seg) {
+          ctx.beginPath();
+          ctx.moveTo(seg[0], seg[1]);
+          ctx.lineTo(seg[2], seg[3]);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 5. HUYGENS-FÉLE ELEMI GÖMBHULLÁMOK A HATÁRFELÜLETEN
+    // A határfelületen a hullámfrontok metszéspontjai között d_bound = lam1 / sin(alpha) távolság van (ha alpha > 0)
+    if (chkHuygens.checked) {
+      ctx.save();
+      const numPts = 9;
+      const spacing = (W - 140) / (numPts - 1);
+      for (let i = 0; i < numPts; i++) {
+        const hx = 70 + i * spacing;
+        // Kiszámítjuk, mikor érte el a beeső hullámfront ezt a hx pontot
+        // A (hx, boundY) pont fáziseltolódása a centerX-hez képest: dx * sin(alpha)
+        const dx = hx - centerX;
+        const localPhase = ((phaseShift - dx * Math.sin(alpha)) % lam1 + lam1) % lam1;
+
+        // Pont a határfelületen
+        ctx.fillStyle = "#c084fc";
+        ctx.beginPath();
+        ctx.arc(hx, boundY, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Félkör a felső térben (visszaverődő elemi hullám, sugár: localPhase és localPhase + lam1)
+        if (mode === "reflect" || mode === "both" || isTIR) {
+          ctx.strokeStyle = "rgba(192, 132, 252, 0.55)";
+          ctx.lineWidth = 1.4;
+          [localPhase, localPhase + lam1].forEach(r => {
+            if (r > 2 && r < lam1 * 1.8) {
+              ctx.beginPath();
+              ctx.arc(hx, boundY, r, Math.PI, 2 * Math.PI);
+              ctx.stroke();
+            }
+          });
+        }
+
+        // Félkör az alsó térben (megtört elemi hullám, sugár: r2 = r1 * (lam2 / lam1))
+        if ((mode === "refract" || mode === "both") && !isTIR) {
+          ctx.strokeStyle = "rgba(192, 132, 252, 0.65)";
+          ctx.lineWidth = 1.5;
+          const r2a = localPhase * (lam2 / lam1);
+          const r2b = (localPhase + lam1) * (lam2 / lam1);
+          [r2a, r2b].forEach(r => {
+            if (r > 2 && r < lam2 * 1.8) {
+              ctx.beginPath();
+              ctx.arc(hx, boundY, r, 0, Math.PI);
+              ctx.stroke();
+            }
+          });
+        }
+      }
+      ctx.restore();
+    }
+
+    // 6. HATÁRFELÜLET VONALA
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, boundY);
+    ctx.lineTo(W, boundY);
+    ctx.stroke();
+
+    // 7. BEESÉSI MERŐLEGES ÉS TERJEDÉSI SUGÁRNYALÁB (középen)
+    if (chkNormals.checked) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(248, 250, 252, 0.65)";
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(centerX, boundY - 195);
+      ctx.lineTo(centerX, boundY + 195);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (chkRays.checked) {
+      const rayLen = 195;
+      // Beeső sugár (bal fentről középre)
+      const inStartX = centerX - Math.sin(alpha) * rayLen;
+      const inStartY = boundY - Math.cos(alpha) * rayLen;
+      drawArrow(inStartX, inStartY, centerX, boundY, "#38bdf8", 3);
+
+      if (alphaDeg > 4) {
+        drawAngleArc(centerX, boundY, -Math.PI / 2 - alpha, -Math.PI / 2, 52, "#38bdf8", "α");
+      }
+
+      // Visszavert sugár (középről jobb fel)
+      if (mode === "reflect" || mode === "both" || isTIR) {
+        const refEndX = centerX + Math.sin(alpha) * rayLen;
+        const refEndY = boundY - Math.cos(alpha) * rayLen;
+        drawArrow(centerX, boundY, refEndX, refEndY, "#fbbf24", 3);
+        if (alphaDeg > 4) {
+          drawAngleArc(centerX, boundY, -Math.PI / 2, -Math.PI / 2 + alpha, 66, "#fbbf24", "α'");
+        }
+      }
+
+      // Megtört sugár (középről jobb le)
+      if ((mode === "refract" || mode === "both") && !isTIR) {
+        const trEndX = centerX + Math.sin(beta) * rayLen;
+        const trEndY = boundY + Math.cos(beta) * rayLen;
+        drawArrow(centerX, boundY, trEndX, trEndY, "#22c55e", 3);
+        const betaDeg = (beta * 180) / Math.PI;
+        if (betaDeg > 4) {
+          drawAngleArc(centerX, boundY, Math.PI / 2 - beta, Math.PI / 2, 56, "#22c55e", "β");
+        }
+      }
+    }
+  }
+
+  function drawArrow(x1, y1, x2, y2, color, width) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    // Nyílhegy a szakasz közepén
+    const mx = (x1 + x2) / 2;
+    const my = (y1 + y2) / 2;
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    const headLen = 11;
+    ctx.beginPath();
+    ctx.moveTo(mx, my);
+    ctx.lineTo(mx - headLen * Math.cos(ang - 0.4), my - headLen * Math.sin(ang - 0.4));
+    ctx.lineTo(mx - headLen * Math.cos(ang + 0.4), my - headLen * Math.sin(ang + 0.4));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = (now - lastT) / 1000;
+    lastT = now;
+    if (playing) {
+      time += dt;
+      render();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  updateExplanation();
+  render();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

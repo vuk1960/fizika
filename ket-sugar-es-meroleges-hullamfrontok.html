@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hullámtörés és Visszaverődés – Két Sugár és Merőleges Hullámfrontok</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --card: #0b1120; --border: #334155;
+    --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --green: #22c55e;
+    --amber: #fbbf24; --red: #ef4444; --purple: #c084fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+  .wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; gap: 10px; }
+  h1 { font-size: 1.32rem; color: var(--accent); }
+  .sub { font-size: 0.86rem; color: var(--muted); }
+  .tabs { display: flex; gap: 8px; }
+  .tab { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.88rem; }
+  .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 1.22fr 0.78fr; gap: 14px; }
+  @media (max-width: 940px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 11px; }
+  canvas { width: 100%; height: 500px; background: #020617; border: 1px solid var(--border); border-radius: 9px; display: block; }
+  .ctrls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  button.btn { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px; font-weight: 700; cursor: pointer; font-size: 0.88rem; }
+  button.btn:hover { border-color: var(--accent); }
+  button.btn.pri { background: var(--accent); color: #0f172a; border: none; }
+  .slider-grp { display: flex; flex-direction: column; gap: 4px; background: var(--card); padding: 8px 11px; border-radius: 8px; border: 1px solid var(--border); }
+  .slider-grp label { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; }
+  .slider-grp span.v { color: var(--accent); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .chk-row { display: flex; flex-wrap: wrap; gap: 12px; background: var(--card); padding: 8px 11px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.82rem; }
+  .chk-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; }
+  .chk-row input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+  .readout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+  .r-box { background: #0f1a30; border: 1px solid var(--border); border-radius: 8px; padding: 7px 4px; }
+  .r-box small { display: block; font-size: 0.72rem; color: var(--muted); }
+  .r-box strong { font-size: 0.98rem; color: var(--green); }
+  .card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 9px 11px; font-size: 0.82rem; color: #cbd5e1; }
+  .card h3 { font-size: 0.88rem; color: var(--accent); margin-bottom: 4px; }
+  .formula { background: #020617; border: 1px solid var(--border); border-radius: 6px; padding: 5px; margin-top: 5px; text-align: center; font-family: "Cambria Math", Georgia, serif; font-size: 0.95rem; color: #f8fafc; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8rem; color: var(--muted); justify-content: center; }
+  .sw { width: 14px; height: 4px; display: inline-block; margin-right: 5px; vertical-align: middle; border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Két Párhuzamos Sugár és a Merőleges Hullámfrontok</h1>
+      <div class="sub">Tankönyvi Huygens-szerkesztés: a két sugár közötti hullámfrontszakaszok mindig 90°-os derékszöget zárnak be a sugarakkal!</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="modeRefract">Hullámtörés (Refrakció)</button>
+      <button class="tab" id="modeReflect">Hullámvisszaverődés (Reflexió)</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="panel">
+      <canvas id="cv" width="780" height="500"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="background:#38bdf8;"></i>1. és 2. beeső sugár + hullámfront (90°)</span>
+        <span><i class="sw" style="background:#22c55e;"></i>Megtört sugarak + hullámfront (90°)</span>
+        <span><i class="sw" style="background:#fbbf24;"></i>Visszavert sugarak + hullámfront (90°)</span>
+        <span><i class="sw" style="background:#c084fc;"></i>Huygens elemi gömbhullám (A pontból)</span>
+      </div>
+      <div class="ctrls">
+        <button class="btn pri" id="playBtn">Szünet</button>
+        <button class="btn" id="stepBtn">Léptetés (+1)</button>
+        <button class="btn" id="resetBtn">Alaphelyzet</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="readout">
+        <div class="r-box"><small>Beesési szög (&alpha;)</small><strong id="outAlpha">38.0°</strong></div>
+        <div class="r-box"><small>Visszaverődési (&alpha;')</small><strong id="outRefl" style="color:var(--amber)">38.0°</strong></div>
+        <div class="r-box"><small>Törési szög (&beta;)</small><strong id="outBeta">24.2°</strong></div>
+      </div>
+
+      <div class="slider-grp">
+        <label>Beesési szög (&alpha;) <span class="v" id="valAlpha">38°</span></label>
+        <input type="range" id="slAlpha" min="15" max="68" step="1" value="38">
+      </div>
+
+      <div class="slider-grp" id="grpN1">
+        <label>1. közeg törésmutatója (n₁) <span class="v" id="valN1">1.00 (Levegő)</span></label>
+        <input type="range" id="slN1" min="1.00" max="1.80" step="0.05" value="1.00">
+      </div>
+
+      <div class="slider-grp" id="grpN2">
+        <label>2. közeg törésmutatója (n₂) <span class="v" id="valN2">1.50 (Üveg)</span></label>
+        <input type="range" id="slN2" min="1.00" max="1.80" step="0.05" value="1.50">
+      </div>
+
+      <div class="slider-grp">
+        <label>Két sugár távolsága (nyaláb szélessége) <span class="v" id="valBeam">160 px</span></label>
+        <input type="range" id="slBeam" min="110" max="220" step="10" value="160">
+      </div>
+
+      <div class="chk-row">
+        <label><input type="checkbox" id="chkRightAngles" checked> 90°-os derékszög-jelek</label>
+        <label><input type="checkbox" id="chkHuygens" checked> Huygens-kör az A pontból</label>
+        <label><input type="checkbox" id="chkWavefronts" checked> Mozgó hullámfrontok</label>
+      </div>
+
+      <div class="card" id="explainCard">
+        <h3>Miért fordul el a hullámfront? (A-B-B'-A' szerkesztés)</h3>
+        <p>Figyeld az <strong>AB</strong> hullámfrontot, amely <strong>merőleges</strong> a két párhuzamos sugárra! Amikor a bal oldali 1. sugár eléri az <strong>A</strong> pontot, a jobb oldali 2. sugár még a <strong>B</strong> pontban van, és <em>BB' = v₁ &middot; &Delta;t</em> utat tesz meg a határfelületig. Ezalatt az <strong>A</strong> pontból induló elemi gömbhullám <em>AA' = v₂ &middot; &Delta;t</em> sugarú kört ír le. Az új <strong>A'B'</strong> hullámfront erre a körre érintőleges, ezért <strong>merőleges</strong> a megtört sugarakra!</p>
+        <div class="formula">sin(&alpha;) = BB' / AB &nbsp;&nbsp;|&nbsp;&nbsp; sin(&beta;) = AA' / AB &nbsp;&nbsp;&rArr;&nbsp;&nbsp; sin(&alpha;)/sin(&beta;) = v₁/v₂ = n₂/n₁</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const cv = document.getElementById("cv");
+  const ctx = cv.getContext("2d");
+
+  let mode = "refract"; // "refract" | "reflect"
+  let playing = true;
+  let phase = 0;
+
+  const slAlpha = document.getElementById("slAlpha");
+  const slN1 = document.getElementById("slN1");
+  const slN2 = document.getElementById("slN2");
+  const slBeam = document.getElementById("slBeam");
+  const chkRightAngles = document.getElementById("chkRightAngles");
+  const chkHuygens = document.getElementById("chkHuygens");
+  const chkWavefronts = document.getElementById("chkWavefronts");
+
+  const btnRefract = document.getElementById("modeRefract");
+  const btnReflect = document.getElementById("modeReflect");
+
+  function setMode(m) {
+    mode = m;
+    btnRefract.classList.toggle("active", m === "refract");
+    btnReflect.classList.toggle("active", m === "reflect");
+    const showN = (m === "refract");
+    document.getElementById("grpN1").style.display = showN ? "flex" : "none";
+    document.getElementById("grpN2").style.display = showN ? "flex" : "none";
+    updateLabels();
+    render();
+  }
+
+  btnRefract.onclick = () => setMode("refract");
+  btnReflect.onclick = () => setMode("reflect");
+
+  document.getElementById("playBtn").onclick = () => {
+    playing = !playing;
+    document.getElementById("playBtn").textContent = playing ? "Szünet" : "Indítás";
+  };
+  document.getElementById("stepBtn").onclick = () => {
+    playing = false;
+    document.getElementById("playBtn").textContent = "Indítás";
+    phase += 6;
+    render();
+  };
+  document.getElementById("resetBtn").onclick = () => {
+    slAlpha.value = 38; slN1.value = 1.00; slN2.value = 1.50; slBeam.value = 160;
+    chkRightAngles.checked = true; chkHuygens.checked = true; chkWavefronts.checked = true;
+    phase = 0;
+    updateLabels();
+    render();
+  };
+
+  function medText(n) {
+    if (Math.abs(n - 1.0) < 0.03) return `${n.toFixed(2)} (Levegő)`;
+    if (Math.abs(n - 1.33) < 0.04) return `${n.toFixed(2)} (Víz)`;
+    if (Math.abs(n - 1.5) < 0.04) return `${n.toFixed(2)} (Üveg)`;
+    return n.toFixed(2);
+  }
+
+  function updateLabels() {
+    const aDeg = parseFloat(slAlpha.value);
+    const n1 = parseFloat(slN1.value);
+    const n2 = parseFloat(slN2.value);
+    const beam = parseFloat(slBeam.value);
+
+    document.getElementById("valAlpha").textContent = aDeg + "°";
+    document.getElementById("valN1").textContent = medText(n1);
+    document.getElementById("valN2").textContent = medText(n2);
+    document.getElementById("valBeam").textContent = beam + " px";
+
+    document.getElementById("outAlpha").textContent = aDeg.toFixed(1) + "°";
+    document.getElementById("outRefl").textContent = aDeg.toFixed(1) + "°";
+
+    const card = document.getElementById("explainCard");
+    if (mode === "reflect") {
+      document.getElementById("outBeta").textContent = "—";
+      card.innerHTML = `
+        <h3>Hogyan verődik vissza a két sugár? (A-B-B'-A' szerkesztés)</h3>
+        <p>Az <strong>AB</strong> hullámfront <strong>90°-os derékszöget</strong> zár be mindkét beeső sugárral. Amíg a 2. sugár megteszi a <em>BB' = v₁ &middot; &Delta;t</em> utat a felületig, az <strong>A</strong> pontból visszaverődő elemi hullám ugyanakkora <em>AA' = v₁ &middot; &Delta;t</em> sugarú kört ír le. A két derékszögű háromszög (<em>ABB'</em> és <em>AA'B'</em>) egybevágó, ezért <strong>&alpha;' = &alpha;</strong>, és az <strong>A'B'</strong> hullámfront merőleges a visszavert sugarakra!</p>
+        <div class="formula">AA' = BB' = v₁ &middot; &Delta;t &nbsp;&nbsp;&rArr;&nbsp;&nbsp; &alpha;' = &alpha;</div>
+      `;
+    } else {
+      const aRad = (aDeg * Math.PI) / 180;
+      const sinB = (n1 / n2) * Math.sin(aRad);
+      if (sinB >= 1.0) {
+        document.getElementById("outBeta").textContent = "Teljes visszav.";
+      } else {
+        const bDeg = (Math.asin(sinB) * 180) / Math.PI;
+        document.getElementById("outBeta").textContent = bDeg.toFixed(1) + "°";
+      }
+      card.innerHTML = `
+        <h3>Miért fordul el a hullámfront? (A-B-B'-A' szerkesztés)</h3>
+        <p>Figyeld az <strong>AB</strong> hullámfrontot, amely <strong>90°-ban merőleges</strong> a két beeső sugárra! Amikor az 1. sugár eléri az <strong>A</strong> pontot, a 2. sugár még <em>BB' = v₁ &middot; &Delta;t</em> utat tesz meg a <strong>B'</strong> pontig. Ezalatt az <strong>A</strong> pontból induló elemi hullám <em>AA' = v₂ &middot; &Delta;t</em> sugarú kört ír le a 2. közegben. Az érintőként meghúzott <strong>A'B'</strong> hullámfront így pontosan <strong>90°-ban merőleges</strong> a megtört sugarakra!</p>
+        <div class="formula">sin(&alpha;) = BB' / AB &nbsp;&nbsp;|&nbsp;&nbsp; sin(&beta;) = AA' / AB &nbsp;&nbsp;&rArr;&nbsp;&nbsp; sin(&alpha;)/sin(&beta;) = v₁/v₂ = n₂/n₁</div>
+      `;
+    }
+  }
+
+  [slAlpha, slN1, slN2, slBeam, chkRightAngles, chkHuygens, chkWavefronts].forEach(el => {
+    el.addEventListener("input", () => { updateLabels(); render(); });
+  });
+
+  // 90 fokos derékszög-jel rajzolása (P csúcsban, u1 és u2 egységvektorok között)
+  function drawRightAngle(px, py, u1x, u1y, u2x, u2y, color) {
+    if (!chkRightAngles.checked) return;
+    const sz = 11;
+    const p1x = px + u1x * sz, p1y = py + u1y * sz;
+    const p2x = p1x + u2x * sz, p2y = p1y + u2y * sz;
+    const p3x = px + u2x * sz, p3y = py + u2y * sz;
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(p1x, p1y);
+    ctx.lineTo(p2x, p2y);
+    ctx.lineTo(p3x, p3y);
+    ctx.stroke();
+
+    // Kis pötty a derékszög belsejében
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(px + (u1x + u2x) * (sz * 0.45), py + (u1y + u2y) * (sz * 0.45), 1.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawArrowHead(x1, y1, x2, y2, color, tPos = 0.52) {
+    const mx = x1 + (x2 - x1) * tPos;
+    const my = y1 + (y2 - y1) * tPos;
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    const L = 11;
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(mx, my);
+    ctx.lineTo(mx - L * Math.cos(ang - 0.38), my - L * Math.sin(ang - 0.38));
+    ctx.lineTo(mx - L * Math.cos(ang + 0.38), my - L * Math.sin(ang + 0.38));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPoint(x, y, label, color, dx = -16, dy = -8) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = "bold 14px sans-serif";
+    ctx.fillText(label, x + dx, y + dy);
+    ctx.restore();
+  }
+
+  function render() {
+    const W = cv.width, H = cv.height;
+    const boundY = Math.round(H * 0.50);
+
+    const aDeg = parseFloat(slAlpha.value);
+    const alpha = (aDeg * Math.PI) / 180;
+    const n1 = (mode === "reflect") ? 1.0 : parseFloat(slN1.value);
+    const n2 = (mode === "reflect") ? 1.0 : parseFloat(slN2.value);
+    const beamW = parseFloat(slBeam.value); // Merőleges távolság az 1. és 2. sugár között (= AB!)
+
+    const sinB = (n1 / n2) * Math.sin(alpha);
+    const isTIR = (mode === "refract") && (sinB >= 1.0);
+    const beta = isTIR ? alpha : Math.asin(sinB);
+
+    ctx.clearRect(0, 0, W, H);
+
+    // 1. Közeg hátterek
+    ctx.fillStyle = `rgba(56, 189, 248, ${(0.07 + (n1 - 1.0) * 0.16).toFixed(2)})`;
+    ctx.fillRect(0, 0, W, boundY);
+
+    if (mode === "reflect") {
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, boundY, W, H - boundY);
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 2;
+      for (let hx = 10; hx < W; hx += 18) {
+        ctx.beginPath(); ctx.moveTo(hx, boundY); ctx.lineTo(hx - 12, boundY + 14); ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = `rgba(34, 197, 94, ${(0.07 + (n2 - 1.0) * 0.18).toFixed(2)})`;
+      ctx.fillRect(0, boundY, W, H - boundY);
+    }
+
+    // Közeg feliratok
+    ctx.fillStyle = "rgba(248, 250, 252, 0.8)";
+    ctx.font = "bold 13px sans-serif";
+    ctx.fillText(mode === "reflect" ? "1. közeg (beeső és visszavert nyaláb)" : `1. közeg (n₁ = ${n1.toFixed(2)})`, 16, 24);
+    ctx.fillText(mode === "reflect" ? "Tükör / visszaverő felület" : `2. közeg (n₂ = ${n2.toFixed(2)})`, 16, boundY + 24);
+
+    // Határfelület vonala
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, boundY); ctx.lineTo(W, boundY); ctx.stroke();
+
+    // =========================================================
+    // GEOMETRIA: KÉT PÁRHUZAMOS SUGÁR ÉS A MERŐLEGES HULLÁMFRONTOK
+    // =========================================================
+    // 1. sugár beesési pontja a határfelületen: A(Ax, boundY)
+    // A határfelületen a két beesési pont távolsága: AB' = beamW / cos(alpha)
+    const distABp = beamW / Math.cos(alpha);
+    const Ax = Math.round(W * 0.44 - distABp * 0.35);
+    const Ay = boundY;
+    const Bpx = Ax + distABp; // 2. sugár beesési pontja: B'(Bpx, boundY)
+    const Bpy = boundY;
+
+    // Beeső irány egységvektora: uIn = (sin(alpha), cos(alpha))
+    // Beeső hullámfront egységvektora (uIn-re merőleges, jobbra-felfelé): tIn = (cos(alpha), -sin(alpha))
+    const uInX = Math.sin(alpha), uInY = Math.cos(alpha);
+    const tInX = Math.cos(alpha), tInY = -Math.sin(alpha);
+
+    // B pont: az A-n átmenő beeső hullámfront metszéspontja a 2. sugárral!
+    // Mivel AB merőleges a sugarakra, B = A + beamW * tIn
+    const Bx = Ax + beamW * tInX;
+    const By = Ay + beamW * tInY;
+
+    // Beesési merőlegesek A-ban és B'-ben
+    ctx.save();
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 1.5;
+    [Ax, Bpx].forEach(nx => {
+      ctx.beginPath(); ctx.moveTo(nx, boundY - 150); ctx.lineTo(nx, boundY + 150); ctx.stroke();
+    });
+    ctx.restore();
+
+    // 1. és 2. beeső sugár megrajzolása
+    const rayLenIn = 260;
+    const r1StartX = Ax - uInX * rayLenIn, r1StartY = Ay - uInY * rayLenIn;
+    const r2StartX = Bpx - uInX * (rayLenIn + beamW * Math.tan(alpha));
+    const r2StartY = Bpy - uInY * (rayLenIn + beamW * Math.tan(alpha));
+
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(r1StartX, r1StartY); ctx.lineTo(Ax, Ay); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(r2StartX, r2StartY); ctx.lineTo(Bpx, Bpy); ctx.stroke();
+    drawArrowHead(r1StartX, r1StartY, Ax, Ay, "#38bdf8", 0.45);
+    drawArrowHead(r2StartX, r2StartY, Bpx, Bpy, "#38bdf8", 0.45);
+
+    // Sugarak számozása
+    ctx.fillStyle = "#7dd3fc";
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText("1. sugár", r1StartX - 18, r1StartY + 18);
+    ctx.fillText("2. sugár", r2StartX + 10, r2StartY + 18);
+
+    // Beesési szög ív A-nál
+    ctx.save();
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(Ax, Ay, 42, -Math.PI / 2 - alpha, -Math.PI / 2); ctx.stroke();
+    ctx.fillStyle = "#38bdf8"; ctx.font = "bold 13px sans-serif";
+    ctx.fillText("α", Ax - 22, Ay - 46);
+    ctx.restore();
+
+    // =========================================================
+    // KITÜNTETETT AB HULLÁMFRONT (90°-os derékszögekkel!)
+    // =========================================================
+    ctx.save();
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(Ax, Ay); ctx.lineTo(Bx, By); ctx.stroke();
+    ctx.restore();
+
+    // 90°-os derékszögek A-ban és B-ben a beeső sugarak és az AB hullámfront között!
+    drawRightAngle(Ax, Ay, -uInX, -uInY, tInX, tInY, "#38bdf8");
+    drawRightAngle(Bx, By, -uInX, -uInY, -tInX, -tInY, "#38bdf8");
+
+    // BB' szakasz kiemelése (amit a 2. sugár még megtesz v1 * dt alatt)
+    ctx.save();
+    ctx.strokeStyle = "#f472b6";
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(Bx, By); ctx.lineTo(Bpx, Bpy); ctx.stroke();
+    ctx.restore();
+
+    // =========================================================
+    // KILÉPŐ (VISSZAVERT VAGY MEGTÖRT) SUGARAK ÉS A'B' HULLÁMFRONT
+    // =========================================================
+    const effectiveReflect = (mode === "reflect") || isTIR;
+    const outColor = effectiveReflect ? "#fbbf24" : "#22c55e";
+
+    // Kilépő egységvektor uOut:
+    // Visszaverődésnél: (sin(alpha), -cos(alpha))
+    // Törésnél: (sin(beta), cos(beta))
+    const uOutX = effectiveReflect ? Math.sin(alpha) : Math.sin(beta);
+    const uOutY = effectiveReflect ? -Math.cos(alpha) : Math.cos(beta);
+
+    // A' pont: az A pontból induló elemi hullám sugara rAAp = distABp * sin(beta) (vagy sin(alpha))
+    // És A'B' merőleges uOut-ra, ezért A' = A + rAAp * uOut!
+    const rAAp = effectiveReflect ? (distABp * Math.sin(alpha)) : (distABp * Math.sin(beta));
+    const Apx = Ax + rAAp * uOutX;
+    const Apy = Ay + rAAp * uOutY;
+
+    // 1. és 2. kilépő sugár megrajzolása
+    const rayLenOut = 260;
+    const r1EndX = Ax + uOutX * rayLenOut, r1EndY = Ay + uOutY * rayLenOut;
+    const r2EndX = Bpx + uOutX * (rayLenOut - rAAp), r2EndY = Bpy + uOutY * (rayLenOut - rAAp);
+
+    ctx.strokeStyle = outColor;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(Ax, Ay); ctx.lineTo(r1EndX, r1EndY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(Bpx, Bpy); ctx.lineTo(r2EndX, r2EndY); ctx.stroke();
+    drawArrowHead(Ax, Ay, r1EndX, r1EndY, outColor, 0.55);
+    drawArrowHead(Bpx, Bpy, r2EndX, r2EndY, outColor, 0.55);
+
+    // Kilépő szög ív A-nál
+    ctx.save();
+    ctx.strokeStyle = outColor; ctx.lineWidth = 1.8;
+    if (effectiveReflect) {
+      ctx.beginPath(); ctx.arc(Ax, Ay, 48, -Math.PI / 2, -Math.PI / 2 + alpha); ctx.stroke();
+      ctx.fillStyle = outColor; ctx.font = "bold 13px sans-serif";
+      ctx.fillText("α'", Ax + 14, Ay - 52);
+    } else {
+      ctx.beginPath(); ctx.arc(Ax, Ay, 48, Math.PI / 2 - beta, Math.PI / 2); ctx.stroke();
+      ctx.fillStyle = outColor; ctx.font = "bold 13px sans-serif";
+      ctx.fillText("β", Ax + 10, Ay + 62);
+    }
+    ctx.restore();
+
+    // HUYGENS ELEMI GÖMBHULLÁM AZ A PONTBÓL (r = AA' sugárral, érintve az A'B' hullámfrontot!)
+    if (chkHuygens.checked) {
+      ctx.save();
+      ctx.strokeStyle = "#c084fc";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      if (effectiveReflect) {
+        ctx.arc(Ax, Ay, rAAp, Math.PI, 2 * Math.PI);
+      } else {
+        ctx.arc(Ax, Ay, rAAp, 0, Math.PI);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // KITÜNTETETT A'B' HULLÁMFRONT (érintő a Huygens-körhöz, 90°-os derékszöggel!)
+    ctx.save();
+    ctx.strokeStyle = outColor;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(Apx, Apy); ctx.lineTo(Bpx, Bpy); ctx.stroke();
+    ctx.restore();
+
+    // Irányvektor A'-ből B' felé
+    const lenApBp = Math.hypot(Bpx - Apx, Bpy - Apy);
+    if (lenApBp > 1) {
+      const tOutX = (Bpx - Apx) / lenApBp;
+      const tOutY = (Bpy - Apy) / lenApBp;
+      // 90°-os derékszög A'-ben és B'-ben!
+      drawRightAngle(Apx, Apy, -uOutX, -uOutY, tOutX, tOutY, outColor);
+      drawRightAngle(Bpx, Bpy, uOutX, uOutY, -tOutX, -tOutY, outColor);
+    }
+
+    // =========================================================
+    // MOZGÓ HULLÁMFRONTOK A KÉT SUGÁR KÖZÖTT (mindig 90°-ban!)
+    // =========================================================
+    if (chkWavefronts.checked) {
+      const lam1 = 36;
+      const lam2 = effectiveReflect ? lam1 : lam1 * (n1 / n2);
+      const shift1 = phase % lam1;
+      const shift2 = shift1 * (lam2 / lam1);
+
+      // Beeső hullámfrontszakaszok az 1. és 2. sugár között (párhuzamosak AB-vel)
+      ctx.save();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+      ctx.lineWidth = 2;
+      for (let d = -240 + shift1; d < 0; d += lam1) {
+        const p1x = Ax + uInX * d, p1y = Ay + uInY * d;
+        const p2x = p1x + beamW * tInX, p2y = p1y + beamW * tInY;
+        if (p1y > 10 && p2y > 10) {
+          ctx.beginPath(); ctx.moveTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.stroke();
+          drawRightAngle(p1x, p1y, -uInX, -uInY, tInX, tInY, "rgba(56,189,248,0.55)");
+        }
+      }
+
+      // Kilépő hullámfrontszakaszok az 1. és 2. sugár között (párhuzamosak A'B'-vel)
+      ctx.strokeStyle = effectiveReflect ? "rgba(251, 191, 36, 0.55)" : "rgba(34, 197, 94, 0.55)";
+      const beamOutW = lenApBp;
+      const tOutX = (Bpx - Apx) / lenApBp;
+      const tOutY = (Bpy - Apy) / lenApBp;
+
+      for (let d = shift2; d < 230; d += lam2) {
+        // Csak akkor rajzoljuk, ha már mindkét sugár kilépett (d >= rAAp)
+        if (d >= rAAp) {
+          const p1x = Ax + uOutX * d, p1y = Ay + uOutY * d;
+          const p2x = p1x + beamOutW * tOutX, p2y = p1y + beamOutW * tOutY;
+          if (p1y > 10 && p1y < H - 10 && p2y > 10 && p2y < H - 10) {
+            ctx.beginPath(); ctx.moveTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.stroke();
+            drawRightAngle(p1x, p1y, -uOutX, -uOutY, tOutX, tOutY, ctx.strokeStyle);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    // Pontok feliratozása (A, B, A', B')
+    drawPoint(Ax, Ay, "A", "#f8fafc", -18, 16);
+    drawPoint(Bx, By, "B", "#38bdf8", 8, -8);
+    drawPoint(Bpx, Bpy, "B'", "#f8fafc", 10, 16);
+    drawPoint(Apx, Apy, "A'", outColor, -22, effectiveReflect ? -8 : 16);
+  }
+
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = (now - lastT) / 1000;
+    lastT = now;
+    if (playing) {
+      phase += dt * 32;
+      render();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  updateLabels();
+  render();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
