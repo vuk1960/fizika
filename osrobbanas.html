@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Az Ősrobbanás és a kozmikus háttérsugárzás - Kozmológia</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: sans-serif; line-height: 1.6; margin: 0; padding: 0; background-color: #eceff1; color: #333; }
+        header {
+            background: #1a237e; color: #fff; padding: 1.5rem;
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .header-text h1 { margin: 0 0 0.25rem 0; font-size: 1.8rem; }
+        .header-text p { margin: 0; font-size: 1rem; opacity: 0.9; }
+        .header-logo { height: 60px; width: auto; object-fit: contain; }
+        nav {
+            background: #37474f; padding: 6px 10px; display: flex; flex-wrap: wrap;
+            justify-content: center; gap: 10px;
+        }
+        nav a {
+            color: white; padding: 8px 14px; text-decoration: none;
+            font-weight: bold; font-size: 14px; border-radius: 4px; transition: 0.2s;
+        }
+        nav a:hover { background-color: #263238; color: #ff9900; }
+        nav a.active { background-color: #1a237e; border: 1px solid #7986cb; }
+        .container {
+            padding: 25px; max-width: 1000px; margin: 20px auto; background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-radius: 8px; border-top: 5px solid #1a237e;
+        }
+        .theory-box {
+            background: #e8eaf6; padding: 16px 20px; border-left: 6px solid #1a237e;
+            border-radius: 4px; margin-bottom: 24px;
+        }
+        .ev-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 24px;
+        }
+        .ev-card {
+            background: #fff; border: 1px solid #cfd8dc; border-radius: 6px; padding: 15px; border-top: 4px solid #3949ab;
+        }
+        .ev-card h3 { margin-top: 0; color: #1a237e; font-size: 1.05rem; }
+        .sim-box {
+            background: #f8f9fa; border: 1px solid #cfd8dc; border-radius: 8px; padding: 20px; margin-bottom: 26px;
+        }
+        .era-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .era-btn {
+            background: #37474f; color: white; border: none; padding: 9px 13px;
+            border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.9rem;
+        }
+        .era-btn.active, .era-btn:hover { background: #1a237e; }
+        canvas {
+            width: 100%; height: 260px; background: #0d1321; border-radius: 6px; display: block;
+        }
+        .era-panel {
+            background: #263238; color: #fff; padding: 14px 18px; border-radius: 6px; margin-top: 12px;
+        }
+        .quiz-box {
+            background: #e8eaf6; padding: 18px 20px; border-radius: 8px; border-left: 6px solid #1a237e;
+        }
+        .q-row { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #c5cae9; }
+        .q-row:last-child { border-bottom: none; margin-bottom: 0; }
+        .q-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .q-btn {
+            background: white; border: 1px solid #9fa8da; padding: 6px 12px;
+            border-radius: 4px; cursor: pointer; font-weight: bold;
+        }
+        .q-btn.ok { background: #c8e6c9; border-color: #2e7d32; color: #1b5e20; }
+        .q-btn.err { background: #ffcdd2; border-color: #c62828; color: #b71c1c; }
+        footer { text-align: center; padding: 25px 20px; font-size: 0.85rem; background: #37474f; color: #fff; margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-text">
+        <h1>🌌 Kozmológia: Az Ősrobbanás (Big Bang) és a háttérsugárzás</h1>
+        <p>Az univerzum keletkezése 13,8 milliárd évvel ezelőtt és a három fő bizonyíték</p>
+    </div>
+    <img class="header-logo" src="fejlec.jpg" alt="Fizika logó">
+</header>
+
+<nav>
+    <a href="index.html">🏠 Főoldal</a>
+    <a href="naprendszer_csillagok.html">1. Csillagok, HR-diagram</a>
+    <a href="galaxisok_tagulo_univerzum.html">2. Hubble-törvény</a>
+    <a href="osrobbanas.html" class="active">3. Ősrobbanás</a>
+    <a href="sotet_anyag_energia.html">4. Sötét anyag/energia</a>
+</nav>
+
+<div class="container">
+    <div class="theory-box">
+        <h2 style="margin-top:0; color:#1a237e;">Elméleti összefoglaló</h2>
+        <p>Az <strong>Ősrobbanás-elmélet</strong> szerint a megfigyelhető világegyetem mintegy <strong>13,8 milliárd évvel ezelőtt</strong> egy rendkívül forró, végtelenül sűrű állapotból indult ki, és azóta folyamatosan tágul és hűl. Az Ősrobbanás nem egy meglévő üres térben történt robbanás volt, hanem maga a <strong>téridő és az anyag</strong> kezdett el tágulni.</p>
+    </div>
+
+    <h2>📌 Az Ősrobbanás három legfontosabb megfigyelési bizonyítéka</h2>
+    <div class="ev-grid">
+        <div class="ev-card">
+            <h3>1. A galaxisok távolodása</h3>
+            <p>A Hubble-törvény szerinti kozmológiai vöröseltolódás bizonyítja, hogy az univerzum tágul — visszafelé pörgetve az időt egy közös, sűrű kezdeti állapotba jutunk.</p>
+        </div>
+        <div class="ev-card">
+            <h3>2. Kozmikus mikrohullámú háttérsugárzás (CMB)</h3>
+            <p>1964-ben Penzias és Wilson fedezte fel az egész égboltról egyenletesen érkező, <strong>2,725 K</strong> hőmérsékletű mikrohullámú sugárzást: az Ősrobbanás 380 000 éves korából származó „első fényt”.</p>
+        </div>
+        <div class="ev-card">
+            <h3>3. A könnyű elemek aránya</h3>
+            <p>Az első 3 percben lezajlott ősi nukleoszintézis pontosan megmagyarázza, miért áll a világegyetem látható anyaga ~75% hidrogénből és ~25% héliumból.</p>
+        </div>
+    </div>
+
+    <h2>⏳ Interaktív kozmikus időutazás (t = 0-tól napjainkig)</h2>
+    <div class="sim-box">
+        <div class="era-btns">
+            <button class="era-btn active" onclick="setEra(0, this)">1. Kvark-korszak (10⁻⁶ s)</button>
+            <button class="era-btn" onclick="setEra(1, this)">2. Ősi magszintézis (3 perc)</button>
+            <button class="era-btn" onclick="setEra(2, this)">3. Rekombináció / CMB (380 000 év)</button>
+            <button class="era-btn" onclick="setEra(3, this)">4. Mai univerzum (13,8 Mrd év)</button>
+        </div>
+        <canvas id="bbCanvas" width="900" height="260"></canvas>
+        <div class="era-panel">
+            <strong id="eraTitle" style="color:#ffca28; font-size:1.05rem;">1. Kvark-gluon plazma (t = 10⁻⁶ s | T ≈ 10¹³ K)</strong>
+            <p id="eraDesc" style="margin:6px 0 0 0;">Olyan forró a világegyetem, hogy még a protonok és neutronok sem állnak össze: szabad kvarkok, gluonok, elektronok és fotonok sűrű, átlátszatlan levese tölti ki a teret.</p>
+        </div>
+    </div>
+
+    <div class="quiz-box">
+        <h3 style="margin-top:0; color:#1a237e;">🎯 Gyors ellenőrző kérdések (Felelő mód)</h3>
+        <div class="q-row">
+            <strong>1. Mi a kozmikus mikrohullámú háttérsugárzás (CMB) mai hőmérséklete?</strong>
+            <div class="q-opts">
+                <button class="q-btn" onclick="checkQ(this, false)">Kb. 6000 K (mint a Nap felszíne)</button>
+                <button class="q-btn" onclick="checkQ(this, true)">Kb. 2,725 K (az abszolút nulla fok felett alig 2,7 fokkal)</button>
+                <button class="q-btn" onclick="checkQ(this, false)">Kb. 300 K (szobahőmérséklet)</button>
+            </div>
+        </div>
+        <div class="q-row">
+            <strong>2. Mikor vált az univerzum először átlátszóvá a fény számára (ekkor indult útjára a háttérsugárzás)?</strong>
+            <div class="q-opts">
+                <button class="q-btn" onclick="checkQ(this, true)">Kb. 380 000 évvel az Ősrobbanás után, amikor az elektronok és atommagok semleges atomokká álltak össze</button>
+                <button class="q-btn" onclick="checkQ(this, false)">Az első másodperc milliomod részében</button>
+                <button class="q-btn" onclick="checkQ(this, false)">Csak a Föld kialakulásakor</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 Fizika világa — Kozmológia modul | <a href="index.html" style="color:#ff9900;">Vissza a főoldalra</a></p>
+</footer>
+
+<script>
+const canvas = document.getElementById('bbCanvas');
+const ctx = canvas.getContext('2d');
+let era = 0;
+
+const eras = [
+    {
+        title: "1. Kvark-gluon plazma (t = 10⁻⁶ s | T ≈ 10¹³ K)",
+        desc: "Olyan forró a világegyetem, hogy még a protonok és neutronok sem állnak össze: szabad kvarkok, gluonok, elektronok és fotonok sűrű, átlátszatlan levese tölti ki a teret."
+    },
+    {
+        title: "2. Ősi nukleoszintézis (t = 3 perc | T ≈ 10⁹ K)",
+        desc: "A lehűlő térben a protonok és neutronok deutériummá és hélium-4 atommagokká egyesülnek (~75% hidrogén, ~25% hélium arányban), de az elektronok még szabadon száguldanak."
+    },
+    {
+        title: "3. Rekombináció és a háttérsugárzás kiszabadulása (t = 380 000 év | T ≈ 3000 K)",
+        desc: "A hőmérséklet 3000 K alá csökken: az elektronok befogódnak az atommagok köré, semleges atomok jönnek létre, és a fotonok akadálytalanul útnak indulnak — ezt látjuk ma kozmikus háttérsugárzásként!"
+    },
+    {
+        title: "4. Mai univerzum (t = 13,8 milliárd év | T = 2,725 K)",
+        desc: "A gravitáció összegyűjtötte az anyagot csillagokká, galaxisokká és galaxishalmazokká, miközben az ősi 3000 K-es fény a tér tágulása miatt mikrohullámúvá (2,725 K) hűlt."
+    }
+];
+
+function setEra(idx, btn) {
+    era = idx;
+    document.querySelectorAll('.era-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('eraTitle').textContent = eras[idx].title;
+    document.getElementById('eraDesc').textContent = eras[idx].desc;
+}
+
+function checkQ(btn, isOk) {
+    btn.parentElement.querySelectorAll('.q-btn').forEach(b => b.disabled = true);
+    btn.classList.add(isOk ? 'ok' : 'err');
+}
+
+const dots = Array.from({ length: 55 }, (_, i) => ({
+    x: (i * 173) % 900,
+    y: (i * 97) % 260,
+    vx: ((i % 7) - 3) * 0.6,
+    vy: ((i % 5) - 2) * 0.6,
+    type: i % 3
+}));
+
+function loop(ts) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (era === 0) {
+        ctx.fillStyle = 'rgba(255, 87, 34, 0.25)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        dots.forEach(d => {
+            d.x = (d.x + d.vx * 3 + 900) % 900;
+            d.y = (d.y + d.vy * 3 + 260) % 260;
+            ctx.fillStyle = d.type === 0 ? '#ff5252' : (d.type === 1 ? '#40c4ff' : '#ffee58');
+            ctx.beginPath(); ctx.arc(d.x, d.y, 5, 0, Math.PI*2); ctx.fill();
+        });
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif';
+        ctx.fillText('Forró, átlátszatlan kvark-leves (fotonok állandóan szóródnak)', 24, 30);
+    } else if (era === 1) {
+        ctx.fillStyle = 'rgba(255, 167, 38, 0.16)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        dots.forEach((d, idx) => {
+            d.x = (d.x + d.vx * 1.6 + 900) % 900;
+            d.y = (d.y + d.vy * 1.6 + 260) % 260;
+            if (idx % 4 === 0) {
+                // He-4 nucleus cluster
+                ctx.fillStyle = '#ef5350'; ctx.beginPath(); ctx.arc(d.x - 4, d.y, 5, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#29b6f6'; ctx.beginPath(); ctx.arc(d.x + 4, d.y, 5, 0, Math.PI*2); ctx.fill();
+            } else {
+                // Proton (H nucleus)
+                ctx.fillStyle = '#ef5350'; ctx.beginPath(); ctx.arc(d.x, d.y, 5, 0, Math.PI*2); ctx.fill();
+            }
+        });
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif';
+        ctx.fillText('Kialakul a ~75% Hidrogén és ~25% Hélium atommag-arány', 24, 30);
+    } else if (era === 2) {
+        // Neutral atoms + escaping photons
+        dots.slice(0, 28).forEach(d => {
+            ctx.fillStyle = '#90caf9';
+            ctx.beginPath(); ctx.arc(d.x, d.y, 6, 0, Math.PI*2); ctx.fill();
+            ctx.strokeStyle = 'rgba(144, 202, 249, 0.45)';
+            ctx.beginPath(); ctx.arc(d.x, d.y, 13, 0, Math.PI*2); ctx.stroke();
+        });
+        // Free CMB photons streaming across
+        ctx.strokeStyle = '#ffca28'; ctx.lineWidth = 2;
+        for (let row = 40; row <= 220; row += 45) {
+            ctx.beginPath();
+            for (let x = 0; x <= 900; x += 4) {
+                const y = row + Math.sin((x - ts * 0.25) * 0.12) * 5;
+                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+        ctx.fillStyle = '#ffca28'; ctx.font = 'bold 14px sans-serif';
+        ctx.fillText('A világegyetem átlátszóvá válik: kiszabadul a kozmikus háttérsugárzás!', 24, 24);
+    } else {
+        // Galaxies & stars
+        dots.forEach((d, idx) => {
+            if (idx % 3 === 0) {
+                ctx.fillStyle = '#ce93d8';
+                ctx.beginPath(); ctx.ellipse(d.x, d.y, 14, 6, 0.4, 0, Math.PI*2); ctx.fill();
+            }
+            ctx.fillStyle = '#fff';
+            ctx.beginPath(); ctx.arc((d.x * 1.3) % 900, (d.y * 1.7) % 260, 1.5, 0, Math.PI*2); ctx.fill();
+        });
+        ctx.fillStyle = '#81d4fa'; ctx.font = 'bold 14px sans-serif';
+        ctx.fillText('Galaxisok, csillagok és 2,725 K-es mikrohullámú háttérsugárzás', 24, 30);
+    }
+
+    requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

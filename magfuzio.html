@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magfúzió és a csillagok energiája - Magfizika</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: sans-serif; line-height: 1.6; margin: 0; padding: 0; background-color: #eceff1; color: #333; }
+        header {
+            background: #1a237e; color: #fff; padding: 1.5rem;
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .header-text h1 { margin: 0 0 0.25rem 0; font-size: 1.8rem; }
+        .header-text p { margin: 0; font-size: 1rem; opacity: 0.9; }
+        .header-logo { height: 60px; width: auto; object-fit: contain; }
+        nav {
+            background: #37474f; padding: 6px 10px; display: flex; flex-wrap: wrap;
+            justify-content: center; gap: 10px;
+        }
+        nav a {
+            color: white; padding: 8px 14px; text-decoration: none;
+            font-weight: bold; font-size: 14px; border-radius: 4px; transition: 0.2s;
+        }
+        nav a:hover { background-color: #263238; color: #ff9900; }
+        nav a.active { background-color: #d32f2f; }
+        .container {
+            padding: 25px; max-width: 1000px; margin: 20px auto; background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-radius: 8px; border-top: 5px solid #d32f2f;
+        }
+        .theory-box {
+            background: #fff3e0; padding: 16px 20px; border-left: 6px solid #e65100;
+            border-radius: 4px; margin-bottom: 24px;
+        }
+        .formula {
+            background: #263238; color: #fff; padding: 10px 16px; border-radius: 6px;
+            font-family: monospace; font-size: 1.02rem; display: inline-block; margin: 6px 6px 6px 0;
+        }
+        .sim-box {
+            background: #f8f9fa; border: 1px solid #cfd8dc; border-radius: 8px; padding: 20px; margin-bottom: 26px;
+        }
+        .ctrl-row {
+            display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 14px;
+        }
+        button.act-btn {
+            background: #e65100; color: white; border: none; padding: 10px 16px;
+            border-radius: 5px; cursor: pointer; font-weight: bold;
+        }
+        canvas {
+            width: 100%; height: 280px; background: #101622; border-radius: 6px; display: block;
+        }
+        .quiz-box {
+            background: #e8eaf6; padding: 18px 20px; border-radius: 8px; border-left: 6px solid #1a237e;
+        }
+        .q-row { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #c5cae9; }
+        .q-row:last-child { border-bottom: none; margin-bottom: 0; }
+        .q-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .q-btn {
+            background: white; border: 1px solid #9fa8da; padding: 6px 12px;
+            border-radius: 4px; cursor: pointer; font-weight: bold;
+        }
+        .q-btn.ok { background: #c8e6c9; border-color: #2e7d32; color: #1b5e20; }
+        .q-btn.err { background: #ffcdd2; border-color: #c62828; color: #b71c1c; }
+        footer { text-align: center; padding: 25px 20px; font-size: 0.85rem; background: #37474f; color: #fff; margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-text">
+        <h1>☢️ Magfizika: Magfúzió és a csillagok energiája</h1>
+        <p>Könnyű atommagok egyesülése, a Coulomb-gát legyőzése és a fúziós erőművek</p>
+    </div>
+    <img class="header-logo" src="fejlec.jpg" alt="Fizika logó">
+</header>
+
+<nav>
+    <a href="index.html">🏠 Főoldal</a>
+    <a href="atommag_felepitese.html">1. Atommag felépítése</a>
+    <a href="radioaktivitas.html">2. Radioaktivitás</a>
+    <a href="felezesi_ido.html">3. Felezési idő</a>
+    <a href="maghasadas.html">4. Maghasadás</a>
+    <a href="magfuzio.html" class="active">5. Magfúzió</a>
+</nav>
+
+<div class="container">
+    <div class="theory-box">
+        <h2 style="margin-top:0; color:#e65100;">Elméleti összefoglaló</h2>
+        <p><strong>Magfúziónak (magösszeolvadásnak)</strong> nevezzük, amikor két könnyű atommag (például hidrogénizotópok: deutérium és trícium) egy nehezebb atommaggá (héliummá) olvad össze. Mivel a héliummagban erősebben kötődnek a nukleonok, hatalmas tömeghiány keletkezik, és reakciónként <strong>17,6 MeV</strong> energia szabadul fel:</p>
+        <div class="formula">²₁H (deutérium) + ³₁H (trícium) → ⁴₂He + ¹₀n + 17,6 MeV</div>
+        <p><strong>Miért kell hozzá rendkívüli hőmérséklet?</strong> Mindkét atommag pozitív töltésű, ezért közeledéskor erős elektromos taszítás (<em>Coulomb-gát</em>) lép fel közöttük. Csak akkor tudnak a rövid hatótávolságú vonzó magerő tartományába kerülni, ha a plazma hőmérséklete eléri a <strong>15–150 millió Kelvin</strong> értéket.</p>
+    </div>
+
+    <h2>☀️ Interaktív deutérium–trícium fúzió és hőmérséklet-szimulátor</h2>
+    <div class="sim-box">
+        <div class="ctrl-row">
+            <label style="font-weight:bold;">
+                Plazma hőmérséklete: <span id="tempLabel">20 millió K (Túl alacsony — visszapattanás)</span>
+                <input type="range" id="tempSlider" min="10" max="150" value="20" oninput="updateTempLabel()">
+            </label>
+            <button class="act-btn" onclick="launchFusion()">⚡ Ütköztetés indítása</button>
+        </div>
+        <canvas id="fuzCanvas" width="900" height="280"></canvas>
+        <p id="fuzMsg" style="margin-top:10px; font-weight:bold; color:#37474f;">
+            Állítsd a hőmérsékletet legalább 100 millió Kelvinre, hogy a részecskék nagy mozgási energiája legyőzze a Coulomb-taszítást!
+        </p>
+    </div>
+
+    <div class="quiz-box">
+        <h3 style="margin-top:0; color:#1a237e;">🎯 Gyors ellenőrző kérdések (Felelő mód)</h3>
+        <div class="q-row">
+            <strong>1. Miért van szükség több tízmillió fokos plazmára a magfúzió beindításához?</strong>
+            <div class="q-opts">
+                <button class="q-btn" onclick="checkQ(this, true)">Hogy a pozitív töltésű magok nagy sebességgel legyőzzék az egymás közti elektromos taszítást</button>
+                <button class="q-btn" onclick="checkQ(this, false)">Mert a neutronok csak magas hőmérsékleten léteznek</button>
+                <button class="q-btn" onclick="checkQ(this, false)">Hogy az uránatomok elolvadjanak</button>
+            </div>
+        </div>
+        <div class="q-row">
+            <strong>2. Milyen folyamat fedezi a Nap és a csillagok energiatermelését?</strong>
+            <div class="q-opts">
+                <button class="q-btn" onclick="checkQ(this, false)">Szén- és hidrogéngáz kémiai égése</button>
+                <button class="q-btn" onclick="checkQ(this, false)">Urán-235 maghasadása</button>
+                <button class="q-btn" onclick="checkQ(this, true)">Hidrogénmagok héliummá történő magfúziója</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 Fizika világa — Magfizika modul | <a href="index.html" style="color:#ff9900;">Vissza a főoldalra</a></p>
+</footer>
+
+<script>
+const canvas = document.getElementById('fuzCanvas');
+const ctx = canvas.getContext('2d');
+
+let state = 'idle'; // idle, approach, rebound, fused
+let dX = 160, tX = 740;
+let heX = 450, nX = 450, nVx = 0, nVy = 0;
+let flash = 0;
+
+function updateTempLabel() {
+    const T = parseInt(document.getElementById('tempSlider').value);
+    const lbl = document.getElementById('tempLabel');
+    if (T < 100) {
+        lbl.textContent = `${T} millió K (Túl alacsony — visszapattanás)`;
+        lbl.style.color = '#c62828';
+    } else {
+        lbl.textContent = `${T} millió K (Elég forró — sikeres magfúzió!)`;
+        lbl.style.color = '#2e7d32';
+    }
+}
+
+function launchFusion() {
+    state = 'approach';
+    dX = 160;
+    tX = 740;
+    heX = 450;
+    nX = 450;
+    flash = 0;
+}
+
+function drawNucleon(x, y, type) {
+    ctx.fillStyle = type === 'p' ? '#ef5350' : '#29b6f6';
+    ctx.beginPath();
+    ctx.arc(x, y, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 9px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(type === 'p' ? 'p+' : 'n', x, y);
+}
+
+function checkQ(btn, isOk) {
+    btn.parentElement.querySelectorAll('.q-btn').forEach(b => b.disabled = true);
+    btn.classList.add(isOk ? 'ok' : 'err');
+}
+
+function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const T = parseInt(document.getElementById('tempSlider').value);
+    const speed = 1.8 + (T / 150) * 5.5;
+    const cy = 140;
+
+    if (flash > 0) {
+        ctx.fillStyle = `rgba(255, 238, 88, ${flash / 30})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        flash--;
+    }
+
+    if (state === 'idle' || state === 'approach' || state === 'rebound') {
+        if (state === 'approach') {
+            dX += speed;
+            tX -= speed;
+            const dist = tX - dX;
+            if (T < 100 && dist <= 95) {
+                state = 'rebound';
+                document.getElementById('fuzMsg').textContent =
+                    `❌ ${T} millió K-en a Coulomb-taszítás visszafordította a magokat! Emeld 100 millió K fölé!`;
+            } else if (T >= 100 && dist <= 28) {
+                state = 'fused';
+                flash = 30;
+                nVx = 5.5;
+                nVy = -2.2;
+                document.getElementById('fuzMsg').textContent =
+                    `✅ Sikeres fúzió! Keletkezett egy ⁴₂He atommag, egy gyors neutron és 17,6 MeV energia!`;
+            }
+        } else if (state === 'rebound') {
+            dX -= speed * 0.85;
+            tX += speed * 0.85;
+            if (dX <= 160) { dX = 160; tX = 740; state = 'idle'; }
+        }
+
+        // Draw Deuterium (1p + 1n)
+        drawNucleon(dX - 8, cy, 'p');
+        drawNucleon(dX + 8, cy, 'n');
+        ctx.fillStyle = '#eceff1'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Deutérium (²₁H)', dX, cy + 32);
+
+        // Draw Tritium (1p + 2n)
+        drawNucleon(tX, cy - 8, 'p');
+        drawNucleon(tX - 9, cy + 7, 'n');
+        drawNucleon(tX + 9, cy + 7, 'n');
+        ctx.fillText('Trícium (³₁H)', tX, cy + 32);
+    } else if (state === 'fused') {
+        heX -= 1.2;
+        nX += nVx;
+        nY = cy + (nX - 450) * (nVy / nVx);
+
+        // Draw Helium-4 (2p + 2n)
+        drawNucleon(heX - 8, cy - 8, 'p');
+        drawNucleon(heX + 8, cy + 8, 'p');
+        drawNucleon(heX + 8, cy - 8, 'n');
+        drawNucleon(heX - 8, cy + 8, 'n');
+        ctx.fillStyle = '#ffca28'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Hélium-4 (⁴₂He)', heX, cy + 35);
+
+        // Draw escaping neutron
+        if (nX < canvas.width - 20) {
+            drawNucleon(nX, nY, 'n');
+            ctx.fillStyle = '#81d4fa';
+            ctx.fillText('Gyors neutron (14,1 MeV)', nX, nY - 18);
+        }
+    }
+
+    requestAnimationFrame(loop);
+}
+
+updateTempLabel();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

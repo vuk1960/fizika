@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elemi részecskék (kvarkok, leptonok) - Részecskefizika</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: sans-serif; line-height: 1.6; margin: 0; padding: 0; background-color: #eceff1; color: #333; }
+        header {
+            background: #1a237e; color: #fff; padding: 1.5rem;
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .header-text h1 { margin: 0 0 0.25rem 0; font-size: 1.8rem; }
+        .header-text p { margin: 0; font-size: 1rem; opacity: 0.9; }
+        .header-logo { height: 60px; width: auto; object-fit: contain; }
+        nav {
+            background: #37474f; padding: 6px 10px; display: flex; flex-wrap: wrap;
+            justify-content: center; gap: 10px;
+        }
+        nav a {
+            color: white; padding: 8px 14px; text-decoration: none;
+            font-weight: bold; font-size: 14px; border-radius: 4px; transition: 0.2s;
+        }
+        nav a:hover { background-color: #263238; color: #ff9900; }
+        nav a.active { background-color: #3f51b5; }
+        .container {
+            padding: 25px; max-width: 1000px; margin: 20px auto; background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-radius: 8px; border-top: 5px solid #3f51b5;
+        }
+        .theory-box {
+            background: #e8eaf6; padding: 16px 20px; border-left: 6px solid #3f51b5;
+            border-radius: 4px; margin-bottom: 24px;
+        }
+        .two-col {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-bottom: 24px;
+        }
+        .card-sub {
+            background: #fff; border: 1px solid #cfd8dc; border-radius: 6px; padding: 16px;
+        }
+        .sim-box {
+            background: #f8f9fa; border: 1px solid #cfd8dc; border-radius: 8px; padding: 20px; margin-bottom: 26px;
+        }
+        .btn-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+        .sim-btn {
+            background: #37474f; color: white; border: none; padding: 10px 16px;
+            border-radius: 5px; cursor: pointer; font-weight: bold;
+        }
+        .sim-btn.active, .sim-btn:hover { background: #3f51b5; }
+        canvas {
+            width: 100%; height: 260px; background: #101622; border-radius: 6px; display: block;
+        }
+        .quiz-box {
+            background: #e8eaf6; padding: 18px 20px; border-radius: 8px; border-left: 6px solid #1a237e;
+        }
+        .q-row { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #c5cae9; }
+        .q-row:last-child { border-bottom: none; margin-bottom: 0; }
+        .q-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .q-btn {
+            background: white; border: 1px solid #9fa8da; padding: 6px 12px;
+            border-radius: 4px; cursor: pointer; font-weight: bold;
+        }
+        .q-btn.ok { background: #c8e6c9; border-color: #2e7d32; color: #1b5e20; }
+        .q-btn.err { background: #ffcdd2; border-color: #c62828; color: #b71c1c; }
+        footer { text-align: center; padding: 25px 20px; font-size: 0.85rem; background: #37474f; color: #fff; margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-text">
+        <h1>🔬 Részecskefizika: Elemi részecskék (kvarkok, leptonok)</h1>
+        <p>Az anyag legkisebb ismert építőkövei: hogyan épül fel a proton és a neutron?</p>
+    </div>
+    <img class="header-logo" src="fejlec.jpg" alt="Fizika logó">
+</header>
+
+<nav>
+    <a href="index.html">🏠 Főoldal</a>
+    <a href="elemi_reszecskek.html" class="active">1. Elemi részecskék</a>
+    <a href="alapveto_kolcsonhatasok.html">2. Kölcsönhatások</a>
+    <a href="standard_modell.html">3. Standard Modell</a>
+    <a href="antianyag.html">4. Antianyag</a>
+</nav>
+
+<div class="container">
+    <div class="theory-box">
+        <h2 style="margin-top:0; color:#283593;">Elméleti összefoglaló</h2>
+        <p>Ma már tudjuk, hogy a proton és a neutron <strong>nem oszthatatlan</strong>, hanem még kisebb elemi részecskékből, úgynevezett <strong>kvarkokból</strong> épül fel. Ezzel szemben az elektron valódi elemi részecske, és a <strong>leptonok</strong> családjába tartozik.</p>
+    </div>
+
+    <div class="two-col">
+        <div class="card-sub" style="border-top: 4px solid #7b1fa2;">
+            <h3 style="margin-top:0; color:#6a1b9a;">1. Kvarkok (6 íz, tört töltés)</h3>
+            <p>A hétköznapi anyag atommagjait kétféle könnyű kvark alkotja:</p>
+            <ul>
+                <li><strong>u (up – fel) kvark:</strong> elektromos töltése <strong>+2/3 e</strong></li>
+                <li><strong>d (down – le) kvark:</strong> elektromos töltése <strong>−1/3 e</strong></li>
+            </ul>
+            <p><em>További nehezebb kvarkok:</em> c (charm/bűbájos), s (strange/ritka), t (top/tető), b (bottom/alj).</p>
+        </div>
+
+        <div class="card-sub" style="border-top: 4px solid #00897b;">
+            <h3 style="margin-top:0; color:#00695c;">2. Leptonok (nem éreznek erős magerőt)</h3>
+            <p>Hatféle lepton létezik három generációban:</p>
+            <ul>
+                <li><strong>Elektron (e⁻, töltés: −1 e)</strong> és <strong>elektron-neutrínó (νₑ, töltés: 0)</strong></li>
+                <li><strong>Müon (μ⁻)</strong> és müon-neutrínó (νμ)</li>
+                <li><strong>Tau (τ⁻)</strong> és tau-neutrínó (ντ)</li>
+            </ul>
+        </div>
+    </div>
+
+    <h2>🧩 Interaktív hadronépítő (Proton, Neutron, Pion összerakása)</h2>
+    <div class="sim-box">
+        <div class="btn-bar">
+            <button class="sim-btn active" onclick="setHadron('proton', this)">Proton (u + u + d)</button>
+            <button class="sim-btn" onclick="setHadron('neutron', this)">Neutron (u + d + d)</button>
+            <button class="sim-btn" onclick="setHadron('pion', this)">Pozitív pion π⁺ (u + d̄)</button>
+        </div>
+        <canvas id="quarkCanvas" width="900" height="260"></canvas>
+        <p id="hadronDesc" style="margin-top:12px; font-weight:bold; color:#283593;">
+            Proton (barion, 3 kvark): Töltések összege = (+2/3 e) + (+2/3 e) + (−1/3 e) = +3/3 e = +1 e! A kvarkokat gluonok (erős kölcsönhatás) kötik össze.
+        </p>
+    </div>
+
+    <div class="quiz-box">
+        <h3 style="margin-top:0; color:#1a237e;">🎯 Gyors ellenőrző kérdések (Felelő mód)</h3>
+        <div class="q-row">
+            <strong>1. Milyen kvarkokból épül fel egy neutron?</strong>
+            <div class="q-opts">
+                <button class="q-btn" onclick="checkQ(this, false)">Két u és egy d kvarkból (uud)</button>
+                <button class="q-btn" onclick="checkQ(this, true)">Egy u és két d kvarkból (udd → +2/3 − 1/3 − 1/3 = 0)</button>
+                <button class="q-btn" onclick="checkQ(this, false)">Három elektronból</button>
+            </div>
+        </div>
+        <div class="q-row">
+            <strong>2. Melyik részecske NEM összetett, hanem valódi elemi részecske?</strong>
+            <div class="q-opts">
+                <button class="q-btn" onclick="checkQ(this, false)">Proton</button>
+                <button class="q-btn" onclick="checkQ(this, false)">Neutron</button>
+                <button class="q-btn" onclick="checkQ(this, true)">Elektron (lepton)</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 Fizika világa — Részecskefizika modul | <a href="index.html" style="color:#ff9900;">Vissza a főoldalra</a></p>
+</footer>
+
+<script>
+const canvas = document.getElementById('quarkCanvas');
+const ctx = canvas.getContext('2d');
+let hadron = 'proton';
+
+function setHadron(h, btn) {
+    hadron = h;
+    document.querySelectorAll('.sim-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const desc = document.getElementById('hadronDesc');
+    if (h === 'proton') {
+        desc.textContent = "Proton (barion, 3 kvark): Töltések összege = (+2/3 e) + (+2/3 e) + (−1/3 e) = +1 e. A három kvarkot gluonok kötik össze.";
+    } else if (h === 'neutron') {
+        desc.textContent = "Neutron (barion, 3 kvark): Töltések összege = (+2/3 e) + (−1/3 e) + (−1/3 e) = 0 e (elektromosan semleges).";
+    } else {
+        desc.textContent = "Pozitív pion π⁺ (mezon, 1 kvark + 1 antikvark): Töltések összege = (+2/3 e) + (+1/3 e) = +1 e. Rendkívül rövid élettartamú részecske.";
+    }
+}
+
+function checkQ(btn, isOk) {
+    btn.parentElement.querySelectorAll('.q-btn').forEach(b => b.disabled = true);
+    btn.classList.add(isOk ? 'ok' : 'err');
+}
+
+function drawGluonSpring(x1, y1, x2, y2, t) {
+    ctx.strokeStyle = '#ffca28';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    const steps = 30;
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    const nx = -dy / len, ny = dx / len;
+    for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const env = Math.sin(u * Math.PI);
+        const off = Math.sin(u * 22 - t * 8) * 6 * env;
+        const px = x1 + dx * u + nx * off;
+        const py = y1 + dy * u + ny * off;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+}
+
+function drawQuark(x, y, label, charge, color) {
+    const g = ctx.createRadialGradient(x - 5, y - 5, 2, x, y, 22);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.35, color);
+    g.addColorStop(1, '#1a237e');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, y - 4);
+    ctx.font = '11px sans-serif';
+    ctx.fillText(charge, x, y + 11);
+}
+
+function loop(ts) {
+    const t = ts * 0.001;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const cx = 450, cy = 132;
+
+    // Outer hadron boundary
+    ctx.strokeStyle = 'rgba(121, 134, 203, 0.45)';
+    ctx.fillStyle = 'rgba(63, 81, 181, 0.14)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 98, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    if (hadron === 'proton' || hadron === 'neutron') {
+        const pts = [];
+        for (let i = 0; i < 3; i++) {
+            const ang = t * 1.1 + (i * Math.PI * 2) / 3;
+            pts.push({ x: cx + Math.cos(ang) * 48, y: cy + Math.sin(ang) * 48 });
+        }
+        drawGluonSpring(pts[0].x, pts[0].y, pts[1].x, pts[1].y, t);
+        drawGluonSpring(pts[1].x, pts[1].y, pts[2].x, pts[2].y, t);
+        drawGluonSpring(pts[2].x, pts[2].y, pts[0].x, pts[0].y, t);
+
+        if (hadron === 'proton') {
+            drawQuark(pts[0].x, pts[0].y, 'u', '+2/3 e', '#e53935');
+            drawQuark(pts[1].x, pts[1].y, 'u', '+2/3 e', '#43a047');
+            drawQuark(pts[2].x, pts[2].y, 'd', '−1/3 e', '#1e88e5');
+        } else {
+            drawQuark(pts[0].x, pts[0].y, 'u', '+2/3 e', '#e53935');
+            drawQuark(pts[1].x, pts[1].y, 'd', '−1/3 e', '#43a047');
+            drawQuark(pts[2].x, pts[2].y, 'd', '−1/3 e', '#1e88e5');
+        }
+    } else {
+        const p1 = { x: cx + Math.cos(t * 1.4) * 50, y: cy + Math.sin(t * 1.4) * 50 };
+        const p2 = { x: cx - Math.cos(t * 1.4) * 50, y: cy - Math.sin(t * 1.4) * 50 };
+        drawGluonSpring(p1.x, p1.y, p2.x, p2.y, t);
+        drawQuark(p1.x, p1.y, 'u', '+2/3 e', '#e53935');
+        drawQuark(p2.x, p2.y, 'd̄', '+1/3 e', '#00acc1');
+    }
+
+    ctx.fillStyle = '#c5cae9';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Sárga hullámvonal: Gluonok (erős magerő közvetítői)', 20, 244);
+
+    requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

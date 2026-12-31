@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bomlástörvény és felezési idő - Magfizika</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: sans-serif; line-height: 1.6; margin: 0; padding: 0; background-color: #eceff1; color: #333; }
+        header {
+            background: #1a237e; color: #fff; padding: 1.5rem;
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .header-text h1 { margin: 0 0 0.25rem 0; font-size: 1.8rem; }
+        .header-text p { margin: 0; font-size: 1rem; opacity: 0.9; }
+        .header-logo { height: 60px; width: auto; object-fit: contain; }
+        nav {
+            background: #37474f; padding: 6px 10px; display: flex; flex-wrap: wrap;
+            justify-content: center; gap: 10px;
+        }
+        nav a {
+            color: white; padding: 8px 14px; text-decoration: none;
+            font-weight: bold; font-size: 14px; border-radius: 4px; transition: 0.2s;
+        }
+        nav a:hover { background-color: #263238; color: #ff9900; }
+        nav a.active { background-color: #d32f2f; }
+        .container {
+            padding: 25px; max-width: 1000px; margin: 20px auto; background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-radius: 8px; border-top: 5px solid #d32f2f;
+        }
+        .theory-box {
+            background: #ffebee; padding: 16px 20px; border-left: 6px solid #d32f2f;
+            border-radius: 4px; margin-bottom: 24px;
+        }
+        .formula {
+            background: #263238; color: #fff; padding: 10px 16px; border-radius: 6px;
+            font-family: monospace; font-size: 1.05rem; display: inline-block; margin: 6px 6px 6px 0;
+        }
+        .sim-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+            background: #f8f9fa; border: 1px solid #cfd8dc; border-radius: 8px; padding: 20px; margin-bottom: 26px;
+        }
+        @media (max-width: 800px) { .sim-grid { grid-template-columns: 1fr; } }
+        canvas {
+            width: 100%; height: 260px; background: #101622; border-radius: 6px; display: block;
+        }
+        .ctrl-bar {
+            display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px;
+        }
+        button.act-btn {
+            background: #d32f2f; color: white; border: none; padding: 10px 16px;
+            border-radius: 5px; cursor: pointer; font-weight: bold;
+        }
+        button.act-btn.sec { background: #37474f; }
+        button.act-btn:hover { opacity: 0.9; }
+        .stats-row {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;
+        }
+        .stat-box {
+            background: white; border: 1px solid #cfd8dc; border-radius: 6px; padding: 10px; text-align: center;
+        }
+        .stat-box small { display: block; color: #607d8b; font-size: 0.8rem; }
+        .stat-box strong { font-size: 1.15rem; color: #1a237e; }
+        .quiz-box {
+            background: #e8eaf6; padding: 18px 20px; border-radius: 8px; border-left: 6px solid #1a237e;
+        }
+        .q-row { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #c5cae9; }
+        .q-row:last-child { border-bottom: none; margin-bottom: 0; }
+        .q-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .q-btn {
+            background: white; border: 1px solid #9fa8da; padding: 6px 12px;
+            border-radius: 4px; cursor: pointer; font-weight: bold;
+        }
+        .q-btn.ok { background: #c8e6c9; border-color: #2e7d32; color: #1b5e20; }
+        .q-btn.err { background: #ffcdd2; border-color: #c62828; color: #b71c1c; }
+        footer { text-align: center; padding: 25px 20px; font-size: 0.85rem; background: #37474f; color: #fff; margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-text">
+        <h1>☢️ Magfizika: Bomlástörvény és felezési idő</h1>
+        <p>A radioaktív bomlás statisztikus törvénye és a radiokarbon kormeghatározás alapja</p>
+    </div>
+    <img class="header-logo" src="fejlec.jpg" alt="Fizika logó">
+</header>
+
+<nav>
+    <a href="index.html">🏠 Főoldal</a>
+    <a href="atommag_felepitese.html">1. Atommag felépítése</a>
+    <a href="radioaktivitas.html">2. Radioaktivitás</a>
+    <a href="felezesi_ido.html" class="active">3. Felezési idő</a>
+    <a href="maghasadas.html">4. Maghasadás</a>
+    <a href="magfuzio.html">5. Magfúzió</a>
+</nav>
+
+<div class="container">
+    <div class="theory-box">
+        <h2 style="margin-top:0; color:#b71c1c;">Elméleti összefoglaló</h2>
+        <p>Egyetlen atommag bomlásának pillanata véletlenszerű, de nagy számú atommag esetén a bomlás üteme pontos exponenciális törvényt követ. A <strong>felezési idő (T)</strong> az az időtartam, amely alatt a bomlatlan atommagok száma (és a minta aktivitása) pontosan a felére csökken.</p>
+        <div class="formula">N(t) = N₀ · 2⁻ᵗ/ᵀ</div>
+        <div class="formula">A = ΔN / Δt = λ · N  [Bq]</div>
+        <div class="formula">T = ln(2) / λ ≈ 0,693 / λ</div>
+    </div>
+
+    <h2>⏳ Interaktív felezési idő és bomlási görbe szimulátor (N₀ = 200 mag)</h2>
+    <div class="ctrl-bar">
+        <button class="act-btn" onclick="stepHalfLife()">⏭️ +1 felezési idő léptetése (+T)</button>
+        <button class="act-btn sec" onclick="resetSim()">🔄 Újrakezdés (t = 0)</button>
+        <select id="isoSelect" onchange="resetSim()" style="padding:9px; border-radius:5px; border:1px solid #b0bec5; font-weight:bold;">
+            <option value="5730|év">Szén-14 (T = 5730 év — régészet)</option>
+            <option value="8|nap">Jód-131 (T = 8 nap — orvosi diagnosztika)</option>
+            <option value="30|év">Cézium-137 (T = 30 év)</option>
+        </select>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-box">
+            <small>Eltelt idő (t)</small>
+            <strong id="timeOut">0 T (0 év)</strong>
+        </div>
+        <div class="stat-box">
+            <small>Bomlatlan atommagok (N)</small>
+            <strong id="remOut">200 db (100%)</strong>
+        </div>
+        <div class="stat-box">
+            <small>Elbomlott leányelemek</small>
+            <strong id="decOut">0 db (0%)</strong>
+        </div>
+    </div>
+
+    <div class="sim-grid">
+        <div>
+            <canvas id="gridCanvas" width="420" height="260"></canvas>
+            <small style="color:#546e7a;">Piros: bomlatlan anyamag | Kék: stabil leánymag</small>
+        </div>
+        <div>
+            <canvas id="graphCanvas" width="420" height="260"></canvas>
+            <small style="color:#546e7a;">Exponenciális bomlási görbe N(t) = N₀ · 2⁻ᵗ/ᵀ</small>
+        </div>
+    </div>
+
+    <div class="quiz-box">
+        <h3 style="margin-top:0; color:#1a237e;">🎯 Gyors ellenőrző kérdések (Felelő mód)</h3>
+        <div class="q-row">
+            <strong>1. Egy radioaktív izotóp felezési ideje 10 nap. A minta hányadrésze marad bomlatlan 30 nap múlva?</strong>
+            <div class="q-opts">
+                <button class="q-btn" onclick="checkQ(this, false)">1/3 része</button>
+                <button class="q-btn" onclick="checkQ(this, true)">1/8 része (3 felezési idő telt el: 1/2³ = 1/8)</button>
+                <button class="q-btn" onclick="checkQ(this, false)">Semmi sem marad</button>
+            </div>
+        </div>
+        <div class="q-row">
+            <strong>2. Mi történik a felezési idővel, ha a radioaktív anyagot felmelegítjük 1000 °C-ra?</strong>
+            <div class="q-opts">
+                <button class="q-btn" onclick="checkQ(this, false)">Felére csökken</button>
+                <button class="q-btn" onclick="checkQ(this, true)">Változatlan marad (a magfolyamatokat a hőmérséklet nem befolyásolja)</button>
+                <button class="q-btn" onclick="checkQ(this, false)">Kétszeresére nő</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 Fizika világa — Magfizika modul | <a href="index.html" style="color:#ff9900;">Vissza a főoldalra</a></p>
+</footer>
+
+<script>
+const gridCanvas = document.getElementById('gridCanvas');
+const gctx = gridCanvas.getContext('2d');
+const graphCanvas = document.getElementById('graphCanvas');
+const pctx = graphCanvas.getContext('2d');
+
+let nuclei = [];
+let halfLives = 0;
+
+function resetSim() {
+    halfLives = 0;
+    nuclei = [];
+    for (let i = 0; i < 200; i++) {
+        nuclei.push({ decayed: false });
+    }
+    updateUI();
+}
+
+function stepHalfLife() {
+    if (halfLives >= 6) return;
+    halfLives++;
+    const active = nuclei.filter(n => !n.decayed);
+    // Shuffle active indices to decay half of them
+    for (let i = active.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [active[i], active[j]] = [active[j], active[i]];
+    }
+    const toDecay = Math.ceil(active.length / 2);
+    for (let i = 0; i < toDecay; i++) {
+        active[i].decayed = true;
+    }
+    updateUI();
+}
+
+function updateUI() {
+    const [tVal, unit] = document.getElementById('isoSelect').value.split('|');
+    const totalT = parseFloat(tVal) * halfLives;
+    const rem = nuclei.filter(n => !n.decayed).length;
+    const dec = 200 - rem;
+
+    document.getElementById('timeOut').textContent = `${halfLives} T (${totalT} ${unit})`;
+    document.getElementById('remOut').textContent = `${rem} db (${(rem/2).toFixed(1)}%)`;
+    document.getElementById('decOut').textContent = `${dec} db (${(dec/2).toFixed(1)}%)`;
+
+    drawGrid();
+    drawGraph();
+}
+
+function drawGrid() {
+    gctx.clearRect(0, 0, gridCanvas.width, gridCanvas.height);
+    const cols = 20, rows = 10;
+    const padX = 22, padY = 24;
+    const stepX = (gridCanvas.width - 2 * padX) / (cols - 1);
+    const stepY = (gridCanvas.height - 2 * padY) / (rows - 1);
+
+    nuclei.forEach((n, idx) => {
+        const r = Math.floor(idx / cols);
+        const c = idx % cols;
+        const x = padX + c * stepX;
+        const y = padY + r * stepY;
+
+        gctx.fillStyle = n.decayed ? '#29b6f6' : '#ef5350';
+        gctx.beginPath();
+        gctx.arc(x, y, 6.2, 0, Math.PI * 2);
+        gctx.fill();
+    });
+}
+
+function drawGraph() {
+    pctx.clearRect(0, 0, graphCanvas.width, graphCanvas.height);
+    const ox = 46, oy = 225, w = 350, h = 190;
+
+    // Axes
+    pctx.strokeStyle = '#90a4ae';
+    pctx.lineWidth = 1.5;
+    pctx.beginPath();
+    pctx.moveTo(ox, 20); pctx.lineTo(ox, oy); pctx.lineTo(ox + w, oy);
+    pctx.stroke();
+
+    pctx.fillStyle = '#cfd8dc';
+    pctx.font = '11px sans-serif';
+    pctx.textAlign = 'right';
+    pctx.fillText('N₀ (200)', ox - 6, oy - h + 4);
+    pctx.fillText('N₀/2', ox - 6, oy - h/2 + 4);
+    pctx.fillText('0', ox - 6, oy + 4);
+
+    // Theoretical exponential curve
+    pctx.strokeStyle = '#ffca28';
+    pctx.lineWidth = 2.5;
+    pctx.beginPath();
+    for (let u = 0; u <= 6; u += 0.05) {
+        const x = ox + (u / 6) * w;
+        const y = oy - Math.pow(0.5, u) * h;
+        if (u === 0) pctx.moveTo(x, y); else pctx.lineTo(x, y);
+    }
+    pctx.stroke();
+
+    // Points up to current halfLives
+    for (let k = 0; k <= halfLives; k++) {
+        const x = ox + (k / 6) * w;
+        const y = oy - Math.pow(0.5, k) * h;
+        pctx.fillStyle = '#ef5350';
+        pctx.beginPath();
+        pctx.arc(x, y, 5, 0, Math.PI * 2);
+        pctx.fill();
+
+        pctx.fillStyle = '#cfd8dc';
+        pctx.textAlign = 'center';
+        pctx.fillText(`${k}T`, x, oy + 16);
+    }
+}
+
+function checkQ(btn, isOk) {
+    btn.parentElement.querySelectorAll('.q-btn').forEach(b => b.disabled = true);
+    btn.classList.add(isOk ? 'ok' : 'err');
+}
+
+resetSim();
+</script>
+</body>
+</html>

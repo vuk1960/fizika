@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antianyag és részecskegyorsítók - Részecskefizika</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: sans-serif; line-height: 1.6; margin: 0; padding: 0; background-color: #eceff1; color: #333; }
+        header {
+            background: #1a237e; color: #fff; padding: 1.5rem;
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .header-text h1 { margin: 0 0 0.25rem 0; font-size: 1.8rem; }
+        .header-text p { margin: 0; font-size: 1rem; opacity: 0.9; }
+        .header-logo { height: 60px; width: auto; object-fit: contain; }
+        nav {
+            background: #37474f; padding: 6px 10px; display: flex; flex-wrap: wrap;
+            justify-content: center; gap: 10px;
+        }
+        nav a {
+            color: white; padding: 8px 14px; text-decoration: none;
+            font-weight: bold; font-size: 14px; border-radius: 4px; transition: 0.2s;
+        }
+        nav a:hover { background-color: #263238; color: #ff9900; }
+        nav a.active { background-color: #3f51b5; }
+        .container {
+            padding: 25px; max-width: 1000px; margin: 20px auto; background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-radius: 8px; border-top: 5px solid #3f51b5;
+        }
+        .theory-box {
+            background: #e8eaf6; padding: 16px 20px; border-left: 6px solid #3f51b5;
+            border-radius: 4px; margin-bottom: 24px;
+        }
+        .formula {
+            background: #263238; color: #fff; padding: 10px 16px; border-radius: 6px;
+            font-family: monospace; font-size: 1.02rem; display: inline-block; margin: 6px 6px 6px 0;
+        }
+        .sim-box {
+            background: #f8f9fa; border: 1px solid #cfd8dc; border-radius: 8px; padding: 20px; margin-bottom: 26px;
+        }
+        .btn-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+        .sim-btn {
+            background: #37474f; color: white; border: none; padding: 10px 16px;
+            border-radius: 5px; cursor: pointer; font-weight: bold;
+        }
+        .sim-btn.active, .sim-btn:hover { background: #3f51b5; }
+        canvas {
+            width: 100%; height: 270px; background: #101622; border-radius: 6px; display: block;
+        }
+        .quiz-box {
+            background: #e8eaf6; padding: 18px 20px; border-radius: 8px; border-left: 6px solid #1a237e;
+        }
+        .q-row { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #c5cae9; }
+        .q-row:last-child { border-bottom: none; margin-bottom: 0; }
+        .q-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .q-btn {
+            background: white; border: 1px solid #9fa8da; padding: 6px 12px;
+            border-radius: 4px; cursor: pointer; font-weight: bold;
+        }
+        .q-btn.ok { background: #c8e6c9; border-color: #2e7d32; color: #1b5e20; }
+        .q-btn.err { background: #ffcdd2; border-color: #c62828; color: #b71c1c; }
+        footer { text-align: center; padding: 25px 20px; font-size: 0.85rem; background: #37474f; color: #fff; margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-text">
+        <h1>🔬 Részecskefizika: Antianyag és részecskegyorsítók</h1>
+        <p>Annihiláció, párkeltés, orvosi PET-diagnosztika és a CERN LHC működése</p>
+    </div>
+    <img class="header-logo" src="fejlec.jpg" alt="Fizika logó">
+</header>
+
+<nav>
+    <a href="index.html">🏠 Főoldal</a>
+    <a href="elemi_reszecskek.html">1. Elemi részecskék</a>
+    <a href="alapveto_kolcsonhatasok.html">2. Kölcsönhatások</a>
+    <a href="standard_modell.html">3. Standard Modell</a>
+    <a href="antianyag.html" class="active">4. Antianyag</a>
+</nav>
+
+<div class="container">
+    <div class="theory-box">
+        <h2 style="margin-top:0; color:#283593;">Elméleti összefoglaló</h2>
+        <p>Minden elemi részecskének létezik egy <strong>antirészecskéje</strong>, amelynek a tömege pontosan megegyezik a részecskéével, de az elektromos töltése (és egyéb kvantumszámai) <strong>ellentétes előjelűek</strong>. Az elektron antirészecskéje a <strong>pozitron (e⁺)</strong>, amelyet Paul Dirac jósolt meg 1928-ban és Carl Anderson fedezett fel 1932-ben.</p>
+        <div class="formula">Annihiláció: e⁻ + e⁺ → 2 γ (2 × 511 keV foton)</div>
+        <div class="formula">Párkeltés: γ (E ≥ 1,022 MeV) → e⁻ + e⁺</div>
+        <p><strong>Hétköznapi alkalmazás:</strong> Az orvosi <strong>PET (Pozitronemissziós Tomográfia)</strong> során pozitronbomló izotópot juttatnak a szervezetbe; a kilépő pozitronok találkoznak a szövetek elektronjaival, és az ellenkező irányba repülő két gamma-fotonból pontos 3D kép készül a daganatokról vagy az agyműködésről.</p>
+    </div>
+
+    <h2>💥 Interaktív antianyag- és részecskegyorsító szimulátor</h2>
+    <div class="sim-box">
+        <div class="btn-bar">
+            <button class="sim-btn active" onclick="setMode('annih', this)">1. Annihiláció (e⁻ + e⁺ → 2 γ)</button>
+            <button class="sim-btn" onclick="setMode('pair', this)">2. Párkeltés (γ → e⁻ + e⁺)</button>
+            <button class="sim-btn" onclick="setMode('lhc', this)">3. Részecskegyorsító (LHC ütköztető)</button>
+        </div>
+        <canvas id="antiCanvas" width="900" height="270"></canvas>
+        <p id="antiDesc" style="margin-top:12px; font-weight:bold; color:#283593;">
+            Annihiláció (szétsugárzás): Amikor egy elektron (e⁻) és egy pozitron (e⁺) találkozik, teljes nyugalmi tömegük tiszta sugárzási energiává alakul, és az impulzusmegmaradás miatt két ellentétes irányú gamma-foton keletkezik.
+        </p>
+    </div>
+
+    <div class="quiz-box">
+        <h3 style="margin-top:0; color:#1a237e;">🎯 Gyors ellenőrző kérdések (Felelő mód)</h3>
+        <div class="q-row">
+            <strong>1. Miben különbözik egy pozitron az elektrontól?</strong>
+            <div class="q-opts">
+                <button class="q-btn" onclick="checkQ(this, false)">Sokkal nagyobb a tömege</button>
+                <button class="q-btn" onclick="checkQ(this, true)">Tömege azonos, de elektromos töltése ellentétes (+1 e)</button>
+                <button class="q-btn" onclick="checkQ(this, false)">Nincs elektromos töltése</button>
+            </div>
+        </div>
+        <div class="q-row">
+            <strong>2. Miért keletkezik KÉT ellentétes irányba repülő gamma-foton az elektron–pozitron annihiláció során?</strong>
+            <div class="q-opts">
+                <button class="q-btn" onclick="checkQ(this, true)">Az impulzusmegmaradás törvénye miatt (a kezdeti összimpulzus nulla, így a két foton impulzusának is ki kell egyenlítenie egymást)</button>
+                <button class="q-btn" onclick="checkQ(this, false)">Mert a mágneses mező kettévágja a fotont</button>
+                <button class="q-btn" onclick="checkQ(this, false)">Csak egy foton keletkezik, a másik visszaverődik</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 Fizika világa — Részecskefizika modul | <a href="index.html" style="color:#ff9900;">Vissza a főoldalra</a></p>
+</footer>
+
+<script>
+const canvas = document.getElementById('antiCanvas');
+const ctx = canvas.getContext('2d');
+let mode = 'annih';
+
+function setMode(m, btn) {
+    mode = m;
+    document.querySelectorAll('.sim-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const d = document.getElementById('antiDesc');
+    if (m === 'annih') {
+        d.textContent = "Annihiláció (szétsugárzás): Amikor egy elektron (e⁻) és egy pozitron (e⁺) találkozik, teljes nyugalmi tömegük tiszta sugárzási energiává alakul, és két ellentétes irányú gamma-foton keletkezik.";
+    } else if (m === 'pair') {
+        d.textContent = "Párkeltés: Egy nagy energiájú (legalább 1,022 MeV-os) gamma-foton egy atommag közelében elnyelődve egy elektron–pozitron párt hoz létre (E = m·c²).";
+    } else {
+        d.textContent = "Részecskegyorsító (pl. CERN LHC, 27 km kerületű gyűrű): Szupravezető elektromágnesek pályán tartják, elektromos terek pedig közel fénysebességre gyorsítják az ellentétes irányba keringő protonnyalábokat.";
+    }
+}
+
+function checkQ(btn, isOk) {
+    btn.parentElement.querySelectorAll('.q-btn').forEach(b => b.disabled = true);
+    btn.classList.add(isOk ? 'ok' : 'err');
+}
+
+function drawWave(x1, y1, x2, y2, ts, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 2) return;
+    const nx = -dy / len, ny = dx / len;
+    for (let d = 0; d <= len; d += 3) {
+        const off = Math.sin((d - ts * 0.25) * 0.22) * 6;
+        const px = x1 + (dx / len) * d + nx * off;
+        const py = y1 + (dy / len) * d + ny * off;
+        if (d === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+}
+
+function loop(ts) {
+    const cycle = (ts * 0.001) % 3.2;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const cx = 450, cy = 135;
+
+    if (mode === 'annih') {
+        if (cycle < 1.6) {
+            const u = cycle / 1.6;
+            const ex = 140 + u * (cx - 140);
+            const px = 760 - u * (760 - cx);
+
+            ctx.fillStyle = '#29b6f6'; ctx.beginPath(); ctx.arc(ex, cy, 13, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#ef5350'; ctx.beginPath(); ctx.arc(px, cy, 13, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('e⁻', ex, cy + 4);
+            ctx.fillText('e⁺', px, cy + 4);
+        } else {
+            const u = (cycle - 1.6) / 1.6;
+            const dist = u * 120;
+            // Flash
+            if (u < 0.25) {
+                ctx.fillStyle = `rgba(255, 238, 88, ${1 - u * 4})`;
+                ctx.beginPath(); ctx.arc(cx, cy, 45 * (1 - u), 0, Math.PI*2); ctx.fill();
+            }
+            drawWave(cx, cy, cx, cy - dist, ts, '#ffee58');
+            drawWave(cx, cy, cx, cy + dist, ts, '#ffee58');
+            ctx.fillStyle = '#ffee58'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText('γ₁ (511 keV)', cx + 14, cy - dist + 6);
+            ctx.fillText('γ₂ (511 keV)', cx + 14, cy + dist + 4);
+        }
+    } else if (mode === 'pair') {
+        // Heavy nucleus at center
+        ctx.fillStyle = '#78909c'; ctx.beginPath(); ctx.arc(cx, cy + 55, 18, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Atommag', cx, cy + 88);
+
+        if (cycle < 1.5) {
+            const u = cycle / 1.5;
+            const gx = 120 + u * (cx - 120);
+            drawWave(120, cy, gx, cy, ts, '#ffee58');
+            ctx.fillStyle = '#ffee58'; ctx.font = 'bold 13px sans-serif';
+            ctx.fillText('Nagy energiájú γ foton', gx - 40, cy - 16);
+        } else {
+            const u = (cycle - 1.5) / 1.7;
+            drawWave(120, cy, cx, cy, ts, 'rgba(255, 238, 88, 0.35)');
+            const ex = cx + u * 260, ey = cy - u * 75;
+            const px = cx + u * 260, py = cy + u * 45;
+
+            ctx.strokeStyle = '#29b6f6'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+            ctx.strokeStyle = '#ef5350'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+
+            ctx.fillStyle = '#29b6f6'; ctx.beginPath(); ctx.arc(ex, ey, 11, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#ef5350'; ctx.beginPath(); ctx.arc(px, py, 11, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
+            ctx.fillText('e⁻', ex, ey - 16);
+            ctx.fillText('e⁺', px, py + 24);
+        }
+    } else {
+        // LHC circular accelerator ring
+        ctx.strokeStyle = '#546e7a'; ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.ellipse(cx, cy, 280, 92, 0, 0, Math.PI*2); ctx.stroke();
+        ctx.strokeStyle = '#90caf9'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(cx, cy, 280, 92, 0, 0, Math.PI*2); ctx.stroke();
+
+        // Detector stations
+        ctx.fillStyle = '#ffca28';
+        ctx.fillRect(cx - 16, cy - 104, 32, 24);
+        ctx.fillRect(cx - 16, cy + 80, 32, 24);
+        ctx.fillStyle = '#fff'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('ATLAS detektor', cx, cy - 110);
+        ctx.fillText('CMS detektor', cx, cy + 118);
+
+        // Two counter-rotating proton bunches
+        const ang1 = ts * 0.003;
+        const ang2 = -ts * 0.003 + Math.PI;
+        const p1x = cx + Math.cos(ang1) * 280, p1y = cy + Math.sin(ang1) * 92;
+        const p2x = cx + Math.cos(ang2) * 280, p2y = cy + Math.sin(ang2) * 92;
+
+        ctx.fillStyle = '#ef5350'; ctx.beginPath(); ctx.arc(p1x, p1y, 8, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#29b6f6'; ctx.beginPath(); ctx.arc(p2x, p2y, 8, 0, Math.PI*2); ctx.fill();
+
+        ctx.fillStyle = '#cfd8dc'; ctx.font = '12px sans-serif';
+        ctx.fillText('Két ellentétes irányú protonnyaláb ütköztetése (v ≈ 0,999999991 · c)', cx, cy + 4);
+    }
+
+    requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

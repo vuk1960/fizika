@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alapvető kölcsönhatások - Részecskefizika</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: sans-serif; line-height: 1.6; margin: 0; padding: 0; background-color: #eceff1; color: #333; }
+        header {
+            background: #1a237e; color: #fff; padding: 1.5rem;
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .header-text h1 { margin: 0 0 0.25rem 0; font-size: 1.8rem; }
+        .header-text p { margin: 0; font-size: 1rem; opacity: 0.9; }
+        .header-logo { height: 60px; width: auto; object-fit: contain; }
+        nav {
+            background: #37474f; padding: 6px 10px; display: flex; flex-wrap: wrap;
+            justify-content: center; gap: 10px;
+        }
+        nav a {
+            color: white; padding: 8px 14px; text-decoration: none;
+            font-weight: bold; font-size: 14px; border-radius: 4px; transition: 0.2s;
+        }
+        nav a:hover { background-color: #263238; color: #ff9900; }
+        nav a.active { background-color: #3f51b5; }
+        .container {
+            padding: 25px; max-width: 1000px; margin: 20px auto; background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-radius: 8px; border-top: 5px solid #3f51b5;
+        }
+        .theory-box {
+            background: #e8eaf6; padding: 16px 20px; border-left: 6px solid #3f51b5;
+            border-radius: 4px; margin-bottom: 24px;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 0.94rem;
+        }
+        th, td {
+            border: 1px solid #cfd8dc; padding: 10px 12px; text-align: left;
+        }
+        th { background: #283593; color: white; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        .sim-box {
+            background: #f8f9fa; border: 1px solid #cfd8dc; border-radius: 8px; padding: 20px; margin-bottom: 26px;
+        }
+        .btn-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+        .sim-btn {
+            background: #37474f; color: white; border: none; padding: 10px 16px;
+            border-radius: 5px; cursor: pointer; font-weight: bold;
+        }
+        .sim-btn.active, .sim-btn:hover { background: #3f51b5; }
+        canvas {
+            width: 100%; height: 250px; background: #101622; border-radius: 6px; display: block;
+        }
+        .quiz-box {
+            background: #e8eaf6; padding: 18px 20px; border-radius: 8px; border-left: 6px solid #1a237e;
+        }
+        .q-row { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #c5cae9; }
+        .q-row:last-child { border-bottom: none; margin-bottom: 0; }
+        .q-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .q-btn {
+            background: white; border: 1px solid #9fa8da; padding: 6px 12px;
+            border-radius: 4px; cursor: pointer; font-weight: bold;
+        }
+        .q-btn.ok { background: #c8e6c9; border-color: #2e7d32; color: #1b5e20; }
+        .q-btn.err { background: #ffcdd2; border-color: #c62828; color: #b71c1c; }
+        footer { text-align: center; padding: 25px 20px; font-size: 0.85rem; background: #37474f; color: #fff; margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-text">
+        <h1>🔬 Részecskefizika: A természet 4 alapvető kölcsönhatása</h1>
+        <p>Erős, elektromágneses, gyenge és gravitációs kölcsönhatás — közvetítő bozonok</p>
+    </div>
+    <img class="header-logo" src="fejlec.jpg" alt="Fizika logó">
+</header>
+
+<nav>
+    <a href="index.html">🏠 Főoldal</a>
+    <a href="elemi_reszecskek.html">1. Elemi részecskék</a>
+    <a href="alapveto_kolcsonhatasok.html" class="active">2. Kölcsönhatások</a>
+    <a href="standard_modell.html">3. Standard Modell</a>
+    <a href="antianyag.html">4. Antianyag</a>
+</nav>
+
+<div class="container">
+    <div class="theory-box">
+        <h2 style="margin-top:0; color:#283593;">Elméleti összefoglaló</h2>
+        <p>A modern fizika szerint az univerzumban minden erőhatás <strong>négy alapvető kölcsönhatásra</strong> vezethető vissza. Kvantumszinten a kölcsönhatások úgy jönnek létre, hogy a részecskék <strong>közvetítő részecskéket (mértékbozonokat)</strong> cserélnek egymással.</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Kölcsönhatás</th>
+                <th>Relatív erősség</th>
+                <th>Hatótávolság</th>
+                <th>Közvetítő részecske</th>
+                <th>Mire hat / Szerepe</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>1. Erős kölcsönhatás</strong></td>
+                <td>1 (legerősebb)</td>
+                <td>~10⁻¹⁵ m (atommag)</td>
+                <td><strong>Gluon (g)</strong></td>
+                <td>Kvarkokat tartja össze a protonban/neutronban, és összetartja az atommagot.</td>
+            </tr>
+            <tr>
+                <td><strong>2. Elektromágneses</strong></td>
+                <td>~1/137 (≈ 10⁻²)</td>
+                <td>Végtelen (1/r²)</td>
+                <td><strong>Foton (γ)</strong></td>
+                <td>Elektromos töltésekre hat; összetartja az atomokat, molekulákat, fényt közvetít.</td>
+            </tr>
+            <tr>
+                <td><strong>3. Gyenge kölcsönhatás</strong></td>
+                <td>~10⁻⁶</td>
+                <td>~10⁻¹⁸ m</td>
+                <td><strong>W⁺, W⁻, Z⁰ bozonok</strong></td>
+                <td>Béta-bomlásért és a Nap fúziós reakcióinak elindulásáért felelős (kvarkízt vált).</td>
+            </tr>
+            <tr>
+                <td><strong>4. Gravitációs</strong></td>
+                <td>~10⁻³⁹ (leggyengébb)</td>
+                <td>Végtelen (1/r²)</td>
+                <td><em>Graviton (hipotetikus)</em></td>
+                <td>Minden tömeggel/energiával rendelkező testre hat; bolygókat, galaxisokat tart össze.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>⚡ Interaktív közvetítőbozon-szimulátor (Feynman-szemlélet)</h2>
+    <div class="sim-box">
+        <div class="btn-bar">
+            <button class="sim-btn active" onclick="setForce('em', this)">Elektromágneses (Fotoncsere)</button>
+            <button class="sim-btn" onclick="setForce('strong', this)">Erős magerő (Gluoncsere)</button>
+            <button class="sim-btn" onclick="setForce('weak', this)">Gyenge kölcsönhatás (Béta-bomlás, W⁻)</button>
+            <button class="sim-btn" onclick="setForce('grav', this)">Gravitáció (Kozmikus lépték)</button>
+        </div>
+        <canvas id="forceCanvas" width="900" height="250"></canvas>
+        <p id="forceDesc" style="margin-top:12px; font-weight:bold; color:#283593;">
+            Elektromágneses taszítás: Két azonos töltésű elektron egy virtuális fotont (γ) cserél ki egymással, amely átadja az impulzust és szétlöki őket.
+        </p>
+    </div>
+
+    <div class="quiz-box">
+        <h3 style="margin-top:0; color:#1a237e;">🎯 Gyors ellenőrző kérdések (Felelő mód)</h3>
+        <div class="q-row">
+            <strong>1. Melyik kölcsönhatás felelős a radioaktív béta-bomlásért?</strong>
+            <div class="q-opts">
+                <button class="q-btn" onclick="checkQ(this, false)">Gravitációs kölcsönhatás</button>
+                <button class="q-btn" onclick="checkQ(this, true)">Gyenge kölcsönhatás (W⁻ bozon közvetítésével)</button>
+                <button class="q-btn" onclick="checkQ(this, false)">Elektromágneses kölcsönhatás</button>
+            </div>
+        </div>
+        <div class="q-row">
+            <strong>2. Miért a gravitáció uralja a bolygók és galaxisok mozgását, ha ez a leggyengébb alapvető erő?</strong>
+            <div class="q-opts">
+                <button class="q-btn" onclick="checkQ(this, true)">Mert hatótávolsága végtelen, és csak vonzó hatású (nincs „negatív tömeg”, ami kioltaná)</button>
+                <button class="q-btn" onclick="checkQ(this, false)">Mert a csillagokban nincs erős kölcsönhatás</button>
+                <button class="q-btn" onclick="checkQ(this, false)">Mert a fotonok nehezek</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 Fizika világa — Részecskefizika modul | <a href="index.html" style="color:#ff9900;">Vissza a főoldalra</a></p>
+</footer>
+
+<script>
+const canvas = document.getElementById('forceCanvas');
+const ctx = canvas.getContext('2d');
+let forceType = 'em';
+
+function setForce(type, btn) {
+    forceType = type;
+    document.querySelectorAll('.sim-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const desc = document.getElementById('forceDesc');
+    if (type === 'em') {
+        desc.textContent = "Elektromágneses taszítás: Két elektron egy fotont (γ) cserél ki egymással, amely impulzust ad át és eltéríti a pályájukat.";
+    } else if (type === 'strong') {
+        desc.textContent = "Erős kölcsönhatás: A kvarkok között gluonok (g) cserélődnek, amelyek mint egy rugalmas gumiszalag összetartják a nukleonokat.";
+    } else if (type === 'weak') {
+        desc.textContent = "Gyenge kölcsönhatás: Egy neutronban lévő d-kvark W⁻ bozon kibocsátásával u-kvarkká (protonná) alakul, a W⁻ pedig elektronra és antineutrínóra bomlik.";
+    } else {
+        desc.textContent = "Gravitáció: Nagy tömegek között végtelen hatótávolságú vonzás lép fel, amely meghatározza a bolygók és galaxisok pályáját.";
+    }
+}
+
+function checkQ(btn, isOk) {
+    btn.parentElement.querySelectorAll('.q-btn').forEach(b => b.disabled = true);
+    btn.classList.add(isOk ? 'ok' : 'err');
+}
+
+function loop(ts) {
+    const t = (ts * 0.001) % 3;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (forceType === 'em') {
+        // Two electrons approaching, exchanging photon, separating
+        const phase = t / 3;
+        const dist = phase < 0.5 ? (150 - phase * 180) : (60 + (phase - 0.5) * 180);
+        const y1 = 125 - dist / 2;
+        const y2 = 125 + dist / 2;
+
+        ctx.strokeStyle = '#29b6f6'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(150, 50); ctx.lineTo(450, 95); ctx.lineTo(750, 45); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(150, 200); ctx.lineTo(450, 155); ctx.lineTo(750, 205); ctx.stroke();
+
+        // Photon wavy exchange at center
+        ctx.strokeStyle = '#ffee58'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let y = 95; y <= 155; y += 3) {
+            const x = 450 + Math.sin((y - ts * 0.02) * 0.3) * 8;
+            if (y === 95) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffee58'; ctx.font = 'bold 14px sans-serif';
+        ctx.fillText('γ (foton)', 466, 130);
+
+        ctx.fillStyle = '#29b6f6';
+        ctx.beginPath(); ctx.arc(150 + phase * 600, phase < 0.5 ? 50 + phase * 90 : 95 - (phase - 0.5) * 100, 10, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(150 + phase * 600, phase < 0.5 ? 200 - phase * 90 : 155 + (phase - 0.5) * 100, 10, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.fillText('e⁻', 130, 45); ctx.fillText('e⁻', 130, 215);
+    } else if (forceType === 'strong') {
+        const cx = 450, cy = 125;
+        const sep = 65 + Math.sin(ts * 0.005) * 18;
+        ctx.strokeStyle = '#ff7043'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(cx - sep, cy); ctx.lineTo(cx + sep, cy); ctx.stroke();
+
+        ctx.fillStyle = '#ef5350'; ctx.beginPath(); ctx.arc(cx - sep, cy, 22, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#42a5f5'; ctx.beginPath(); ctx.arc(cx + sep, cy, 22, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Kvark 1', cx - sep, cy + 4);
+        ctx.fillText('Kvark 2', cx + sep, cy + 4);
+        ctx.fillStyle = '#ffab91';
+        ctx.fillText('Gluon-kötés (minél távolabb húzzuk, annál erősebb!)', cx, 210);
+    } else if (forceType === 'weak') {
+        // Neutron -> Proton + W- -> e- + antineutrino
+        ctx.strokeStyle = '#90caf9'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(140, 150); ctx.lineTo(400, 150); ctx.lineTo(760, 195); ctx.stroke();
+
+        // W- boson dashed line
+        ctx.strokeStyle = '#ce93d8'; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(400, 150); ctx.lineTo(560, 95); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // e- and antineutrino
+        ctx.strokeStyle = '#4dd0e1';
+        ctx.beginPath(); ctx.moveTo(560, 95); ctx.lineTo(760, 45); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(560, 95); ctx.lineTo(760, 120); ctx.stroke();
+
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('Neutron (udd)', 140, 138);
+        ctx.fillText('Proton (uud)', 670, 215);
+        ctx.fillStyle = '#ce93d8'; ctx.fillText('W⁻ bozon', 440, 110);
+        ctx.fillStyle = '#4dd0e1'; ctx.fillText('Elektron (e⁻)', 670, 38);
+        ctx.fillText('Antineutrínó (ν̄ₑ)', 660, 136);
+    } else {
+        // Sun & orbiting planet
+        const cx = 450, cy = 125;
+        ctx.fillStyle = '#ffca28'; ctx.beginPath(); ctx.arc(cx, cy, 28, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.beginPath(); ctx.ellipse(cx, cy, 220, 75, 0, 0, Math.PI*2); ctx.stroke();
+        const ang = ts * 0.002;
+        const px = cx + Math.cos(ang) * 220;
+        const py = cy + Math.sin(ang) * 75;
+        ctx.fillStyle = '#29b6f6'; ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Csillag (M)', cx, cy + 45);
+        ctx.fillText('Bolygó (m)', px, py - 16);
+    }
+
+    requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
