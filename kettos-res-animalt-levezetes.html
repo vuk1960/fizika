@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kettős rés kísérlet – Animált levezetés és szimuláció</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --card-dark: #0b1120;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-hover: #0284c7;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #fbbf24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  h1 {
+    font-size: 1.45rem;
+    color: var(--accent);
+  }
+  .subtitle {
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+  }
+  .tab-btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+  }
+  .grid-main {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: 16px;
+  }
+  @media (max-width: 960px) {
+    .grid-main { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  canvas {
+    width: 100%;
+    height: 480px;
+    background: #020617;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: block;
+    cursor: crosshair;
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+  }
+  label span.val {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  button.action {
+    background: #0f172a;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  button.action:hover { border-color: var(--accent); }
+  button.primary {
+    background: var(--accent);
+    color: #0f172a;
+    border: none;
+  }
+  button.primary:hover {
+    background: var(--accent-hover);
+    color: #fff;
+  }
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .preset-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .preset-btn {
+    padding: 6px 8px;
+    font-size: 0.8rem;
+  }
+  .step-card {
+    background: var(--card-dark);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    transition: all 0.25s;
+    opacity: 0.55;
+  }
+  .step-card.active {
+    opacity: 1;
+    border-left-color: var(--accent);
+    background: #0f1a30;
+  }
+  .step-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .step-text {
+    font-size: 0.83rem;
+    color: #cbd5e1;
+  }
+  .formula-box {
+    background: #020617;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-top: 6px;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 1.02rem;
+    color: #f8fafc;
+    text-align: center;
+  }
+  .status-badge {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+  .status-max {
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid var(--green);
+    color: #86efac;
+  }
+  .status-min {
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid var(--red);
+    color: #fca5a5;
+  }
+  .status-mid {
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid var(--accent);
+    color: #bae6fd;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>Kettős rés kísérlet – Animált levezetés (D távolságú ernyő)</h1>
+      <div class="subtitle">Hogyan adódik ki a maximumok és minimumok helye az útkülönbségből?</div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabAnimBtn">1. Animált geometriai levezetés</button>
+      <button class="tab-btn" id="tabWaveBtn">2. Huygens–Fresnel hullámtér</button>
+    </div>
+  </header>
+
+  <!-- NÉZET 1: ANIMÁLT LEVEZETÉS -->
+  <div id="viewAnim" class="grid-main">
+    <div class="panel">
+      <canvas id="geomCanvas" width="840" height="480"></canvas>
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background:#38bdf8;"></span>r₁ sugár (felső résből)</div>
+        <div class="legend-item"><span class="swatch" style="background:#fbbf24;"></span>r₂ sugár (alsó résből)</div>
+        <div class="legend-item"><span class="swatch" style="background:#ef4444;"></span>Útkülönbség (&Delta;s = r₂ &minus; r₁)</div>
+        <div class="legend-item"><span class="swatch" style="background:#22c55e;"></span>Ernyőn kialakuló csíkok</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="btn-row">
+        <button class="action primary" id="animPlayBtn">Lejátszás / Szünet</button>
+        <button class="action" id="animNextStepBtn">Következő lépés &rarr;</button>
+      </div>
+
+      <div id="interferenceStatus" class="status-badge status-max">
+        0. rendű MAXIMUM (középső erősítés)
+      </div>
+
+      <div class="control-group">
+        <label>Megfigyelt P pont helye az ernyőn (y) <span class="val" id="valY">0.0 &lambda;</span></label>
+        <input type="range" id="sliderY" min="-190" max="190" step="1" value="0">
+        <div class="preset-row">
+          <button class="action preset-btn" data-k="0">0. Max (k=0)</button>
+          <button class="action preset-btn" data-k="0.5">1. Min (k=0)</button>
+          <button class="action preset-btn" data-k="1">1. Max (k=1)</button>
+          <button class="action preset-btn" data-k="1.5">2. Min (k=1)</button>
+          <button class="action preset-btn" data-k="2">2. Max (k=2)</button>
+          <button class="action preset-btn" data-k="-1">&minus;1. Max</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Réstávolság (d) <span class="val" id="valD">90 px</span></label>
+        <input type="range" id="sliderD" min="50" max="140" value="90">
+      </div>
+
+      <div class="control-group">
+        <label>Hullámhossz (&lambda;) <span class="val" id="valLambdaGeom">26 px</span></label>
+        <input type="range" id="sliderLambdaGeom" min="16" max="42" value="26">
+      </div>
+
+      <!-- Lépésről lépésre levezetés -->
+      <div class="step-card active" id="step1">
+        <div class="step-title"><span>1. lépés: Két sugár útja a P pontba</span><span>Geometria</span></div>
+        <div class="step-text">
+          A <strong>d</strong> távolságra lévő résekből induló elemi hullámok <strong>r₁</strong> és <strong>r₂</strong> utat tesznek meg a <strong>D</strong> távolságra lévő ernyő <strong>P(y)</strong> pontjáig.
+        </div>
+      </div>
+
+      <div class="step-card" id="step2">
+        <div class="step-title"><span>2. lépés: Az útkülönbség (&Delta;s)</span><span>Közelítés: D &gg; d</span></div>
+        <div class="step-text">
+          Ha az ernyő messze van (<strong>D &gg; d</strong>), a két sugár közel párhuzamosnak tekinthető (&alpha; szögben haladnak). A derékszögű háromszögből az alsó sugár többletútja:
+          <div class="formula-box">&Delta;s = r₂ &minus; r₁ &approx; d &middot; sin(&alpha;)</div>
+        </div>
+      </div>
+
+      <div class="step-card" id="step3">
+        <div class="step-title"><span>3. lépés: Kis szögek közelítése</span><span>sin(&alpha;) &approx; tan(&alpha;)</span></div>
+        <div class="step-text">
+          Kis elhajlási szögeknél a középvonaltól mért <strong>y</strong> távolság és a <strong>D</strong> ernyőtávolság hányadosa:
+          <div class="formula-box">sin(&alpha;) &approx; tan(&alpha;) = y / D &nbsp;&rArr;&nbsp; &Delta;s = (d &middot; y) / D</div>
+        </div>
+      </div>
+
+      <div class="step-card" id="step4">
+        <div class="step-title"><span>4. lépés: Maximum és minimum feltétel</span><span>Végeredmény</span></div>
+        <div class="step-text">
+          <strong>Erősítés (Maximum):</strong> ha &Delta;s = k &middot; &lambda; &rArr; <strong>y<sub>max</sub> = k &middot; (&lambda; &middot; D) / d</strong><br>
+          <strong>Kioltás (Minimum):</strong> ha &Delta;s = (k + &frac12;) &middot; &lambda; &rArr; <strong>y<sub>min</sub> = (k + &frac12;) &middot; (&lambda; &middot; D) / d</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NÉZET 2: VALÓDI HUYGENS-FRESNEL HULLÁMTÉR -->
+  <div id="viewWave" class="grid-main hidden">
+    <div class="panel">
+      <canvas id="waveCanvas" width="840" height="480"></canvas>
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background:#38bdf8;"></span>Hullámhegy (+)</div>
+        <div class="legend-item"><span class="swatch" style="background:#0f172a; border:1px solid #334155;"></span>Hullámvölgy (&minus;)</div>
+        <div class="legend-item"><span class="swatch" style="background:#fbbf24;"></span>Elemi hullámforrások</div>
+        <div class="legend-item"><span class="swatch" style="background:#22c55e;"></span>Intenzitásgörbe az ernyőn</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="btn-row">
+        <button class="action primary" id="wavePlayBtn">Szünet</button>
+        <button class="action" id="waveStepBtn">Léptetés (+1)</button>
+      </div>
+      <div class="control-group">
+        <label>Hullámhossz (&lambda;) <span class="val" id="valWaveLambda">26 px</span></label>
+        <input type="range" id="waveLambda" min="16" max="42" value="26">
+      </div>
+      <div class="control-group">
+        <label>Réstávolság (d) <span class="val" id="valWaveD">90 px</span></label>
+        <input type="range" id="waveD" min="50" max="140" value="90">
+      </div>
+      <div class="step-card active">
+        <div class="step-title"><span>Huygens–Fresnel elv működése</span></div>
+        <div class="step-text">
+          Mindkét rés egy-egy elemi gömbhullám forrása. Ahol a két hullámhegy egyszerre érkezik az ernyőre (útkülönbség = k&middot;&lambda;), ott fényes <strong>maximum</strong> látható. Ahol hegy és völgy találkozik, ott sötét <strong>minimum</strong> keletkezik.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // Tab switching
+  const tabAnimBtn = document.getElementById('tabAnimBtn');
+  const tabWaveBtn = document.getElementById('tabWaveBtn');
+  const viewAnim = document.getElementById('viewAnim');
+  const viewWave = document.getElementById('viewWave');
+
+  let activeTab = 'anim';
+
+  tabAnimBtn.addEventListener('click', () => {
+    activeTab = 'anim';
+    tabAnimBtn.classList.add('active');
+    tabWaveBtn.classList.remove('active');
+    viewAnim.classList.remove('hidden');
+    viewWave.classList.add('hidden');
+  });
+
+  tabWaveBtn.addEventListener('click', () => {
+    activeTab = 'wave';
+    tabWaveBtn.classList.add('active');
+    tabAnimBtn.classList.remove('active');
+    viewWave.classList.remove('hidden');
+    viewAnim.classList.add('hidden');
+  });
+
+  // ==========================================
+  // 1. ANIMÁLT GEOMETRIAI LEVEZETÉS
+  // ==========================================
+  const geomCanvas = document.getElementById('geomCanvas');
+  const gCtx = geomCanvas.getContext('2d');
+
+  const sliderY = document.getElementById('sliderY');
+  const sliderD = document.getElementById('sliderD');
+  const sliderLambdaGeom = document.getElementById('sliderLambdaGeom');
+  const valY = document.getElementById('valY');
+  const valD = document.getElementById('valD');
+  const valLambdaGeom = document.getElementById('valLambdaGeom');
+  const interferenceStatus = document.getElementById('interferenceStatus');
+
+  const animPlayBtn = document.getElementById('animPlayBtn');
+  const animNextStepBtn = document.getElementById('animNextStepBtn');
+
+  const stepCards = [
+    document.getElementById('step1'),
+    document.getElementById('step2'),
+    document.getElementById('step3'),
+    document.getElementById('step4')
+  ];
+
+  let animRunning = true;
+  let animTime = 0;
+  let currentStep = 0; // 0..3
+  let stepTimer = 0;
+
+  // Geometry constants on canvas
+  const barrierX = 180;
+  const screenX = 720;
+  const D_px = screenX - barrierX; // 540 px
+  const centerY = geomCanvas.height / 2;
+
+  function highlightStep(idx) {
+    currentStep = idx;
+    stepCards.forEach((c, i) => {
+      c.classList.toggle('active', i <= idx);
+    });
+  }
+
+  stepCards.forEach((card, idx) => {
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', () => {
+      animRunning = false;
+      highlightStep(idx);
+    });
+  });
+
+  animPlayBtn.addEventListener('click', () => {
+    animRunning = !animRunning;
+  });
+
+  animNextStepBtn.addEventListener('click', () => {
+    animRunning = false;
+    highlightStep((currentStep + 1) % 4);
+  });
+
+  // Preset buttons for exact maxima and minima
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const order = parseFloat(btn.getAttribute('data-k'));
+      const d = parseFloat(sliderD.value);
+      const lambda = parseFloat(sliderLambdaGeom.value);
+      // y = order * (lambda * D) / d
+      let targetY = (order * lambda * D_px) / d;
+      targetY = Math.max(-190, Math.min(190, Math.round(targetY)));
+      sliderY.value = targetY;
+      highlightStep(3);
+      // Sync wave tab sliders too
+      document.getElementById('waveD').value = d;
+      document.getElementById('waveLambda').value = lambda;
+    });
+  });
+
+  // Allow dragging directly on geomCanvas to move point P
+  let draggingP = false;
+  geomCanvas.addEventListener('mousedown', (e) => {
+    draggingP = true;
+    updateYFromMouse(e);
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (draggingP) updateYFromMouse(e);
+  });
+  window.addEventListener('mouseup', () => { draggingP = false; });
+
+  function updateYFromMouse(e) {
+    const rect = geomCanvas.getBoundingClientRect();
+    const scaleY = geomCanvas.height / rect.height;
+    const mouseY = (e.clientY - rect.top) * scaleY;
+    // Note: positive physics y is upwards on screen for textbook intuition
+    let physY = Math.round(centerY - mouseY);
+    physY = Math.max(-190, Math.min(190, physY));
+    sliderY.value = physY;
+  }
+
+  function drawGeom() {
+    const yPhys = parseFloat(sliderY.value); // + is up
+    const d = parseFloat(sliderD.value);
+    const lambda = parseFloat(sliderLambdaGeom.value);
+
+    // Path difference delta_s = (d * y) / D
+    const deltaS = (d * yPhys) / D_px;
+    const ratio = deltaS / lambda;
+
+    valD.textContent = d + ' px';
+    valLambdaGeom.textContent = lambda + ' px';
+    valY.textContent = `${yPhys} px (Δs = ${ratio.toFixed(2)} λ)`;
+
+    // Update badge
+    const nearestInt = Math.round(ratio);
+    const nearestHalf = Math.round(ratio - 0.5) + 0.5;
+    if (Math.abs(ratio - nearestInt) < 0.08) {
+      interferenceStatus.className = 'status-badge status-max';
+      interferenceStatus.textContent = `MAXIMUM (k = ${Math.abs(nearestInt)}. rendű erősítés, Δs = ${nearestInt}λ)`;
+    } else if (Math.abs(ratio - nearestHalf) < 0.08) {
+      const kMin = nearestHalf > 0 ? Math.floor(nearestHalf) : Math.ceil(nearestHalf);
+      interferenceStatus.className = 'status-badge status-min';
+      interferenceStatus.textContent = `MINIMUM (${Math.abs(kMin) + 1}. sötét csík, Δs = ${nearestHalf}λ)`;
+    } else {
+      interferenceStatus.className = 'status-badge status-mid';
+      interferenceStatus.textContent = `Köztes állapot (Δs = ${ratio.toFixed(2)} λ)`;
+    }
+
+    gCtx.clearRect(0, 0, geomCanvas.width, geomCanvas.height);
+
+    // 1. Incoming plane wave on left
+    gCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    gCtx.lineWidth = 2;
+    const waveShift = (animTime * 28) % lambda;
+    for (let x = 20 + waveShift; x < barrierX - 6; x += lambda) {
+      gCtx.beginPath();
+      gCtx.moveTo(x, 40);
+      gCtx.lineTo(x, geomCanvas.height - 40);
+      gCtx.stroke();
+    }
+
+    // 2. Optical axis (dashed)
+    gCtx.save();
+    gCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    gCtx.setLineDash([6, 6]);
+    gCtx.beginPath();
+    gCtx.moveTo(40, centerY);
+    gCtx.lineTo(screenX + 80, centerY);
+    gCtx.stroke();
+    gCtx.restore();
+
+    // 3. Double-slit barrier
+    const s1Y = centerY - d / 2;
+    const s2Y = centerY + d / 2;
+    const slitHalf = 5;
+
+    gCtx.fillStyle = '#475569';
+    gCtx.fillRect(barrierX - 4, 30, 8, s1Y - slitHalf - 30);
+    gCtx.fillRect(barrierX - 4, s1Y + slitHalf, 8, s2Y - slitHalf - (s1Y + slitHalf));
+    gCtx.fillRect(barrierX - 4, s2Y + slitHalf, 8, geomCanvas.height - 30 - (s2Y + slitHalf));
+
+    // Slit labels
+    gCtx.fillStyle = '#f8fafc';
+    gCtx.font = 'bold 13px sans-serif';
+    gCtx.fillText('S₁', barrierX - 24, s1Y + 4);
+    gCtx.fillText('S₂', barrierX - 24, s2Y + 4);
+
+    // Dimension marker for d
+    gCtx.strokeStyle = '#94a3b8';
+    gCtx.lineWidth = 1.2;
+    gCtx.beginPath();
+    gCtx.moveTo(barrierX - 36, s1Y);
+    gCtx.lineTo(barrierX - 36, s2Y);
+    gCtx.stroke();
+    gCtx.fillStyle = '#cbd5e1';
+    gCtx.fillText('d', barrierX - 48, centerY + 4);
+
+    // Dimension marker for D
+    const dimY = geomCanvas.height - 22;
+    gCtx.beginPath();
+    gCtx.moveTo(barrierX, dimY);
+    gCtx.lineTo(screenX, dimY);
+    gCtx.stroke();
+    gCtx.fillText('D (ernyőtávolság)', (barrierX + screenX) / 2 - 50, dimY - 6);
+
+    // 4. Screen & full interference pattern curve
+    gCtx.strokeStyle = '#94a3b8';
+    gCtx.lineWidth = 2.5;
+    gCtx.beginPath();
+    gCtx.moveTo(screenX, 30);
+    gCtx.lineTo(screenX, geomCanvas.height - 30);
+    gCtx.stroke();
+
+    // Draw intensity distribution along the screen
+    gCtx.beginPath();
+    gCtx.strokeStyle = '#22c55e';
+    gCtx.fillStyle = 'rgba(34, 197, 94, 0.22)';
+    gCtx.lineWidth = 2;
+    gCtx.moveTo(screenX, 30);
+    for (let sy = 30; sy <= geomCanvas.height - 30; sy += 2) {
+      const py = centerY - sy;
+      const ds = (d * py) / D_px;
+      const phaseDiff = (2 * Math.PI * ds) / lambda;
+      const intensity = Math.pow(Math.cos(phaseDiff / 2), 2);
+      gCtx.lineTo(screenX + intensity * 65, sy);
+    }
+    gCtx.lineTo(screenX, geomCanvas.height - 30);
+    gCtx.closePath();
+    gCtx.fill();
+    gCtx.stroke();
+
+    // Mark Maxima & Minima ticks on screen
+    for (let k = -4; k <= 4; k++) {
+      const yMax = (k * lambda * D_px) / d;
+      const syMax = centerY - yMax;
+      if (syMax >= 35 && syMax <= geomCanvas.height - 35) {
+        gCtx.fillStyle = '#22c55e';
+        gCtx.beginPath();
+        gCtx.arc(screenX, syMax, 3.5, 0, Math.PI * 2);
+        gCtx.fill();
+      }
+      const yMin = ((k + 0.5) * lambda * D_px) / d;
+      const syMin = centerY - yMin;
+      if (syMin >= 35 && syMin <= geomCanvas.height - 35) {
+        gCtx.fillStyle = '#ef4444';
+        gCtx.fillRect(screenX - 3, syMin - 1.5, 6, 3);
+      }
+    }
+
+    // 5. Point P on screen & two rays r1, r2
+    const pCanvasY = centerY - yPhys;
+
+    // Draw oscillating waves along r1 and r2
+    drawWaveAlongRay(gCtx, barrierX, s1Y, screenX, pCanvasY, lambda, animTime, '#38bdf8');
+    drawWaveAlongRay(gCtx, barrierX, s2Y, screenX, pCanvasY, lambda, animTime, '#fbbf24');
+
+    // Labels r1, r2
+    gCtx.fillStyle = '#38bdf8';
+    gCtx.fillText('r₁', (barrierX + screenX) / 2, (s1Y + pCanvasY) / 2 - 10);
+    gCtx.fillStyle = '#fbbf24';
+    gCtx.fillText('r₂', (barrierX + screenX) / 2, (s2Y + pCanvasY) / 2 + 18);
+
+    // 6. Step 2 & 3 highlight: Path difference triangle
+    if (currentStep >= 1) {
+      // Foot of perpendicular from S1 onto ray S2-P
+      const vx = screenX - barrierX;
+      const vy = pCanvasY - s2Y;
+      const len2 = vx * vx + vy * vy;
+      const wx = barrierX - barrierX; // 0
+      const wy = s1Y - s2Y; // -d
+      const t = (wx * vx + wy * vy) / len2;
+      const footX = barrierX + t * vx;
+      const footY = s2Y + t * vy;
+
+      // Dashed perpendicular from S1 to r2
+      gCtx.save();
+      gCtx.strokeStyle = '#f8fafc';
+      gCtx.setLineDash([4, 3]);
+      gCtx.lineWidth = 1.5;
+      gCtx.beginPath();
+      gCtx.moveTo(barrierX, s1Y);
+      gCtx.lineTo(footX, footY);
+      gCtx.stroke();
+      gCtx.restore();
+
+      // Highlight segment delta_s in bright red
+      gCtx.strokeStyle = '#ef4444';
+      gCtx.lineWidth = 4.5;
+      gCtx.beginPath();
+      gCtx.moveTo(barrierX, s2Y);
+      gCtx.lineTo(footX, footY);
+      gCtx.stroke();
+
+      gCtx.fillStyle = '#fca5a5';
+      gCtx.font = 'bold 13px sans-serif';
+      gCtx.fillText(`Δs = ${ratio.toFixed(2)}λ`, barrierX + 16, s2Y + 24);
+    }
+
+    // Highlight y distance on screen in Step 3
+    if (currentStep >= 2 && Math.abs(yPhys) > 6) {
+      gCtx.strokeStyle = '#a855f7';
+      gCtx.lineWidth = 3;
+      gCtx.beginPath();
+      gCtx.moveTo(screenX - 8, centerY);
+      gCtx.lineTo(screenX - 8, pCanvasY);
+      gCtx.stroke();
+      gCtx.fillStyle = '#d8b4fe';
+      gCtx.fillText('y', screenX - 22, (centerY + pCanvasY) / 2 + 4);
+    }
+
+    // Point P marker
+    gCtx.fillStyle = '#ffffff';
+    gCtx.beginPath();
+    gCtx.arc(screenX, pCanvasY, 6, 0, Math.PI * 2);
+    gCtx.fill();
+    gCtx.strokeStyle = '#0f172a';
+    gCtx.lineWidth = 2;
+    gCtx.stroke();
+    gCtx.fillStyle = '#ffffff';
+    gCtx.fillText('P(y)', screenX + 10, pCanvasY - 8);
+
+    // 7. Superposition inset box (top-left) showing how the two waves add at P
+    drawSuperpositionBox(gCtx, ratio, animTime);
+  }
+
+  function drawWaveAlongRay(ctx, x1, y1, x2, y2, lambda, time, color) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const dist = Math.hypot(dx, dy);
+    const ux = dx / dist;
+    const uy = dy / dist;
+    // Normal vector
+    const nx = -uy;
+    const ny = ux;
+
+    // Straight core ray
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    // Sinusoidal wave along ray
+    ctx.globalAlpha = 0.9;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    const k = (2 * Math.PI) / lambda;
+    for (let s = 0; s <= dist; s += 3) {
+      const amp = 6 * Math.sin(k * s - time * 6);
+      const px = x1 + ux * s + nx * amp;
+      const py = y1 + uy * s + ny * amp;
+      if (s === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawSuperpositionBox(ctx, ratio, time) {
+    const bx = 20, by = 18, bw = 210, bh = 95;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1;
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeRect(bx, by, bw, bh);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('Hullámok találkozása a P pontban:', bx + 10, by + 16);
+
+    const midY = by + 56;
+    const phaseShift = 2 * Math.PI * ratio;
+
+    // Wave 1 (cyan)
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let x = 0; x <= 180; x += 3) {
+      const y = midY - 12 * Math.sin(x * 0.12 - time * 6);
+      if (x === 0) ctx.moveTo(bx + 14 + x, y);
+      else ctx.lineTo(bx + 14 + x, y);
+    }
+    ctx.stroke();
+
+    // Wave 2 (amber, shifted by delta_s)
+    ctx.strokeStyle = '#fbbf24';
+    ctx.beginPath();
+    for (let x = 0; x <= 180; x += 3) {
+      const y = midY - 12 * Math.sin(x * 0.12 - time * 6 - phaseShift);
+      if (x === 0) ctx.moveTo(bx + 14 + x, y);
+      else ctx.lineTo(bx + 14 + x, y);
+    }
+    ctx.stroke();
+
+    // Resultant sum (green)
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let x = 0; x <= 180; x += 3) {
+      const w1 = Math.sin(x * 0.12 - time * 6);
+      const w2 = Math.sin(x * 0.12 - time * 6 - phaseShift);
+      const y = midY - 12 * (w1 + w2);
+      if (x === 0) ctx.moveTo(bx + 14 + x, y);
+      else ctx.lineTo(bx + 14 + x, y);
+    }
+    ctx.stroke();
+  }
+
+  // ==========================================
+  // 2. VALÓDI HUYGENS–FRESNEL HULLÁMTÉR
+  // ==========================================
+  const waveCanvas = document.getElementById('waveCanvas');
+  const wCtx = waveCanvas.getContext('2d');
+  const wavePlayBtn = document.getElementById('wavePlayBtn');
+  const waveStepBtn = document.getElementById('waveStepBtn');
+  const waveLambdaInput = document.getElementById('waveLambda');
+  const waveDInput = document.getElementById('waveD');
+  const valWaveLambda = document.getElementById('valWaveLambda');
+  const valWaveD = document.getElementById('valWaveD');
+
+  let waveRunning = true;
+  let wavePhase = 0;
+
+  const scale = 2;
+  const bufW = Math.floor(waveCanvas.width / scale);
+  const bufH = Math.floor(waveCanvas.height / scale);
+  const offCanvas = document.createElement('canvas');
+  offCanvas.width = bufW;
+  offCanvas.height = bufH;
+  const offCtx = offCanvas.getContext('2d');
+  const imgData = offCtx.createImageData(bufW, bufH);
+
+  wavePlayBtn.addEventListener('click', () => {
+    waveRunning = !waveRunning;
+    wavePlayBtn.textContent = waveRunning ? 'Szünet' : 'Indítás';
+  });
+
+  waveStepBtn.addEventListener('click', () => {
+    waveRunning = false;
+    wavePlayBtn.textContent = 'Indítás';
+    wavePhase += 0.4;
+    renderWaveField();
+  });
+
+  function renderWaveField() {
+    const lambdaPx = parseInt(waveLambdaInput.value, 10);
+    const dPx = parseInt(waveDInput.value, 10);
+    valWaveLambda.textContent = lambdaPx + ' px';
+    valWaveD.textContent = dPx + ' px';
+
+    const lambda = lambdaPx / scale;
+    const d = dPx / scale;
+    const k = (2 * Math.PI) / lambda;
+    const bX = Math.floor(barrierX / scale);
+    const sX = Math.floor(screenX / scale);
+    const cY = bufH / 2;
+
+    const s1Y = cY - d / 2;
+    const s2Y = cY + d / 2;
+    const data = imgData.data;
+    const screenIntensity = new Float32Array(bufH);
+
+    for (let y = 0; y < bufH; y++) {
+      for (let x = 0; x < bufW; x++) {
+        const idx = (y * bufW + x) * 4;
+        let val = 0;
+
+        if (x < bX) {
+          val = Math.sin(k * (x - bX) - wavePhase);
+        } else {
+          const dx = x - bX;
+          const r1 = Math.hypot(dx, y - s1Y);
+          const r2 = Math.hypot(dx, y - s2Y);
+          const a1 = 1 / Math.sqrt(1 + r1 * 0.05);
+          const a2 = 1 / Math.sqrt(1 + r2 * 0.05);
+          val = (Math.sin(k * r1 - wavePhase) * a1 + Math.sin(k * r2 - wavePhase) * a2) * 0.55;
+
+          if (x === sX) {
+            const cSum = Math.cos(k * r1) * a1 + Math.cos(k * r2) * a2;
+            const sSum = Math.sin(k * r1) * a1 + Math.sin(k * r2) * a2;
+            screenIntensity[y] = (cSum * cSum + sSum * sSum) / 4;
+          }
+        }
+
+        if (val >= 0) {
+          data[idx]     = Math.floor(15 + val * 75);
+          data[idx + 1] = Math.floor(35 + val * 195);
+          data[idx + 2] = Math.floor(75 + val * 180);
+        } else {
+          const n = -val;
+          data[idx]     = Math.floor(15 * (1 - n) + 4 * n);
+          data[idx + 1] = Math.floor(35 * (1 - n) + 12 * n);
+          data[idx + 2] = Math.floor(75 * (1 - n) + 38 * n);
+        }
+        data[idx + 3] = 255;
+      }
+    }
+
+    offCtx.putImageData(imgData, 0, 0);
+    wCtx.drawImage(offCanvas, 0, 0, waveCanvas.width, waveCanvas.height);
+
+    // Barrier
+    const cYCanvas = waveCanvas.height / 2;
+    wCtx.fillStyle = '#475569';
+    wCtx.fillRect(barrierX - 4, 0, 8, cYCanvas - dPx / 2 - 5);
+    wCtx.fillRect(barrierX - 4, cYCanvas - dPx / 2 + 5, 8, dPx - 10);
+    wCtx.fillRect(barrierX - 4, cYCanvas + dPx / 2 + 5, 8, waveCanvas.height);
+
+    // Elementary sources
+    [cYCanvas - dPx / 2, cYCanvas + dPx / 2].forEach(sy => {
+      wCtx.fillStyle = '#fbbf24';
+      wCtx.beginPath();
+      wCtx.arc(barrierX, sy, 4, 0, Math.PI * 2);
+      wCtx.fill();
+    });
+
+    // Screen & intensity curve
+    wCtx.strokeStyle = 'rgba(248, 250, 252, 0.5)';
+    wCtx.lineWidth = 2;
+    wCtx.beginPath();
+    wCtx.moveTo(screenX, 0);
+    wCtx.lineTo(screenX, waveCanvas.height);
+    wCtx.stroke();
+
+    wCtx.strokeStyle = '#22c55e';
+    wCtx.fillStyle = 'rgba(34, 197, 94, 0.25)';
+    wCtx.beginPath();
+    wCtx.moveTo(screenX, 0);
+    for (let y = 0; y < bufH; y++) {
+      wCtx.lineTo(screenX + screenIntensity[y] * 75, y * scale);
+    }
+    wCtx.lineTo(screenX, waveCanvas.height);
+    wCtx.closePath();
+    wCtx.fill();
+    wCtx.stroke();
+  }
+
+  // Main animation loop
+  let lastTime = performance.now();
+  function mainLoop(now) {
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+
+    if (activeTab === 'anim') {
+      animTime += dt;
+      if (animRunning) {
+        stepTimer += dt;
+        if (stepTimer > 3.2) {
+          stepTimer = 0;
+          highlightStep((currentStep + 1) % 4);
+        }
+      }
+      drawGeom();
+    } else {
+      if (waveRunning) {
+        wavePhase += dt * 7;
+        renderWaveField();
+      }
+    }
+    requestAnimationFrame(mainLoop);
+  }
+
+  drawGeom();
+  renderWaveField();
+  requestAnimationFrame(mainLoop);
+})();
+</script>
+</body>
+</html>

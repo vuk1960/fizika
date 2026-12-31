@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Huygens–Fresnel-elv Interaktív Szimuláció</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-hover: #0284c7;
+    --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  header {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto 16px auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+  h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .subtitle {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .main-grid {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 16px;
+    flex: 1;
+  }
+  @media (max-width: 900px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .canvas-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  canvas {
+    width: 100%;
+    height: 460px;
+    background: #020617;
+    border-radius: 8px;
+    display: block;
+    border: 1px solid var(--border);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding: 4px 4px 0 4px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .controls-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+  }
+  label span.val {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  select, button {
+    background: #0f172a;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  select:hover, button:hover {
+    border-color: var(--accent);
+  }
+  button.primary {
+    background: var(--accent);
+    color: #0f172a;
+    font-weight: 700;
+    border: none;
+  }
+  button.primary:hover {
+    background: var(--accent-hover);
+    color: #fff;
+  }
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  .checkbox-row input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+  }
+  .info-box {
+    background: #0f172a;
+    border-left: 3px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 0.83rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .info-box strong {
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Huygens–Fresnel-elv Szimuláció</h1>
+    <div class="subtitle">Elemi gömbhullámok szuperpozíciója, elhajlás (diffrakció) és interferencia</div>
+  </div>
+</header>
+
+<div class="main-grid">
+  <div class="canvas-card">
+    <canvas id="simCanvas" width="800" height="460"></canvas>
+    <div class="legend">
+      <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span>Hullámhegy (+)</div>
+      <div class="legend-item"><span class="dot" style="background:#1e3a8a;"></span>Hullámvölgy (&minus;)</div>
+      <div class="legend-item"><span class="dot" style="background:#fbbf24;"></span>Huygens-féle elemi hullámforrások</div>
+      <div class="legend-item"><span class="dot" style="background:#ef4444;"></span>Ernyő intenzitáseloszlása</div>
+    </div>
+  </div>
+
+  <div class="controls-card">
+    <div class="btn-row">
+      <button id="playPauseBtn" class="primary">Szünet</button>
+      <button id="stepBtn">Léptetés (+1)</button>
+    </div>
+
+    <div class="control-group">
+      <label for="modeSelect">Elrendezés módja</label>
+      <select id="modeSelect">
+        <option value="single">Egyetlen rés (Elhajlás)</option>
+        <option value="double">Kettős rés (Interferencia)</option>
+        <option value="free">Szabad síkhullám (Elemi hullámok)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="wavelength">Hullámhossz (&lambda;) <span class="val" id="valLambda">28 px</span></label>
+      <input type="range" id="wavelength" min="14" max="54" value="28">
+    </div>
+
+    <div class="control-group" id="slitWidthGroup">
+      <label for="slitWidth">Résszélesség (a) <span class="val" id="valWidth">44 px</span></label>
+      <input type="range" id="slitWidth" min="10" max="140" value="44">
+    </div>
+
+    <div class="control-group" id="slitDistGroup" style="display:none;">
+      <label for="slitDist">Réstávolság (d) <span class="val" id="valDist">110 px</span></label>
+      <input type="range" id="slitDist" min="50" max="220" value="110">
+    </div>
+
+    <div class="control-group">
+      <label for="speed">Terjedési sebesség <span class="val" id="valSpeed">1.0x</span></label>
+      <input type="range" id="speed" min="0.2" max="2.5" step="0.1" value="1.0">
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="showWavelets" checked>
+      Elemi gömbhullám-ívek kirajzolása
+    </label>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="showScreen" checked>
+      Intenzitásgörbe az ernyőn
+    </label>
+
+    <div class="info-box" id="physicsNote">
+      <strong>Megfigyelés:</strong> Ha a résszélesség (<em>a</em>) közelít a hullámhosszhoz (<em>&lambda;</em>), a résben lévő elemi források félkör alakban szórják szét a hullámot. Szélesebb résnél az elemi hullámok kioltják egymást oldalirányban, és egyenes nyaláb marad.
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const stepBtn = document.getElementById('stepBtn');
+  const modeSelect = document.getElementById('modeSelect');
+  const wavelengthInput = document.getElementById('wavelength');
+  const slitWidthInput = document.getElementById('slitWidth');
+  const slitDistInput = document.getElementById('slitDist');
+  const speedInput = document.getElementById('speed');
+  const showWaveletsInput = document.getElementById('showWavelets');
+  const showScreenInput = document.getElementById('showScreen');
+
+  const valLambda = document.getElementById('valLambda');
+  const valWidth = document.getElementById('valWidth');
+  const valDist = document.getElementById('valDist');
+  const valSpeed = document.getElementById('valSpeed');
+  const slitWidthGroup = document.getElementById('slitWidthGroup');
+  const slitDistGroup = document.getElementById('slitDistGroup');
+
+  let running = true;
+  let phase = 0;
+
+  // Offscreen buffer for pixel wave rendering (scaled for smooth 60fps offline performance)
+  const scale = 2;
+  const bufW = Math.floor(canvas.width / scale);
+  const bufH = Math.floor(canvas.height / scale);
+  const offCanvas = document.createElement('canvas');
+  offCanvas.width = bufW;
+  offCanvas.height = bufH;
+  const offCtx = offCanvas.getContext('2d');
+  const imgData = offCtx.createImageData(bufW, bufH);
+
+  const barrierXCanvas = 220;
+  const barrierX = Math.floor(barrierXCanvas / scale);
+  const screenXCanvas = 730;
+  const screenX = Math.floor(screenXCanvas / scale);
+
+  function updateUI() {
+    valLambda.textContent = wavelengthInput.value + ' px';
+    valWidth.textContent = slitWidthInput.value + ' px';
+    valDist.textContent = slitDistInput.value + ' px';
+    valSpeed.textContent = parseFloat(speedInput.value).toFixed(1) + 'x';
+
+    const mode = modeSelect.value;
+    slitWidthGroup.style.display = (mode === 'free') ? 'none' : 'flex';
+    slitDistGroup.style.display = (mode === 'double') ? 'flex' : 'none';
+  }
+
+  modeSelect.addEventListener('change', () => { updateUI(); if (!running) render(); });
+  wavelengthInput.addEventListener('input', () => { updateUI(); if (!running) render(); });
+  slitWidthInput.addEventListener('input', () => { updateUI(); if (!running) render(); });
+  slitDistInput.addEventListener('input', () => { updateUI(); if (!running) render(); });
+  speedInput.addEventListener('input', updateUI);
+  showWaveletsInput.addEventListener('change', () => { if (!running) render(); });
+  showScreenInput.addEventListener('change', () => { if (!running) render(); });
+
+  playPauseBtn.addEventListener('click', () => {
+    running = !running;
+    playPauseBtn.textContent = running ? 'Szünet' : 'Indítás';
+  });
+
+  stepBtn.addEventListener('click', () => {
+    if (running) {
+      running = false;
+      playPauseBtn.textContent = 'Indítás';
+    }
+    phase += 0.35;
+    render();
+  });
+
+  function getSources() {
+    const mode = modeSelect.value;
+    const centerY = bufH / 2;
+    const a = parseInt(slitWidthInput.value, 10) / scale;
+    const d = parseInt(slitDistInput.value, 10) / scale;
+    const sources = [];
+
+    if (mode === 'free') {
+      const count = 25;
+      const spacing = (bufH - 20) / (count - 1);
+      for (let i = 0; i < count; i++) {
+        sources.push(10 + i * spacing);
+      }
+    } else if (mode === 'single') {
+      const count = Math.max(3, Math.floor(a / 2.2));
+      for (let i = 0; i < count; i++) {
+        const y = centerY - a / 2 + (a * i) / (count - 1);
+        sources.push(y);
+      }
+    } else if (mode === 'double') {
+      const subA = Math.min(a, d * 0.65);
+      const countPerSlit = Math.max(3, Math.floor(subA / 2.5));
+      [-d / 2, d / 2].forEach(offset => {
+        for (let i = 0; i < countPerSlit; i++) {
+          const y = centerY + offset - subA / 2 + (subA * i) / (countPerSlit - 1);
+          sources.push(y);
+        }
+      });
+    }
+    return sources;
+  }
+
+  function render() {
+    const lambda = parseInt(wavelengthInput.value, 10) / scale;
+    const k = (2 * Math.PI) / lambda;
+    const mode = modeSelect.value;
+    const sources = getSources();
+    const numSources = sources.length;
+    const data = imgData.data;
+
+    // Intensity accumulation at screenX
+    const screenIntensity = new Float32Array(bufH);
+
+    for (let y = 0; y < bufH; y++) {
+      for (let x = 0; x < bufW; x++) {
+        const idx = (y * bufW + x) * 4;
+        let val = 0;
+
+        if (x < barrierX) {
+          // Incident plane wave
+          val = Math.sin(k * (x - barrierX) - phase);
+        } else {
+          // Superposition of Huygens secondary wavelets
+          let sum = 0;
+          const dx = x - barrierX;
+          for (let s = 0; s < numSources; s++) {
+            const dy = y - sources[s];
+            const r = Math.sqrt(dx * dx + dy * dy);
+            // 2D cylindrical wave attenuation ~ 1/sqrt(r)
+            const atten = 1 / Math.sqrt(1 + r * 0.08);
+            sum += Math.sin(k * r - phase) * atten;
+          }
+          val = sum / Math.sqrt(numSources);
+          if (val > 1) val = 1;
+          if (val < -1) val = -1;
+
+          if (x === screenX) {
+            // Compute time-averaged analytical intensity on screen for crisp curve
+            let cosSum = 0;
+            let sinSum = 0;
+            for (let s = 0; s < numSources; s++) {
+              const dy = y - sources[s];
+              const r = Math.sqrt(dx * dx + dy * dy);
+              const atten = 1 / Math.sqrt(1 + r * 0.08);
+              cosSum += Math.cos(k * r) * atten;
+              sinSum += Math.sin(k * r) * atten;
+            }
+            screenIntensity[y] = (cosSum * cosSum + sinSum * sinSum) / numSources;
+          }
+        }
+
+        // Color mapping: deep navy for troughs, bright cyan-white for crests
+        if (val >= 0) {
+          data[idx]     = Math.floor(15 + val * 85);
+          data[idx + 1] = Math.floor(35 + val * 195);
+          data[idx + 2] = Math.floor(75 + val * 180);
+        } else {
+          const n = -val;
+          data[idx]     = Math.floor(15 * (1 - n) + 4 * n);
+          data[idx + 1] = Math.floor(35 * (1 - n) + 12 * n);
+          data[idx + 2] = Math.floor(75 * (1 - n) + 38 * n);
+        }
+        data[idx + 3] = 255;
+      }
+    }
+
+    offCtx.putImageData(imgData, 0, 0);
+
+    // Draw scaled wave field onto main canvas
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(offCanvas, 0, 0, canvas.width, canvas.height);
+
+    // Draw barrier wall (if not free mode)
+    const centerY = canvas.height / 2;
+    const aCanvas = parseInt(slitWidthInput.value, 10);
+    const dCanvas = parseInt(slitDistInput.value, 10);
+
+    if (mode !== 'free') {
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      const wallW = 10;
+      const wx = barrierXCanvas - wallW / 2;
+
+      if (mode === 'single') {
+        const topH = Math.max(0, centerY - aCanvas / 2);
+        const botY = Math.min(canvas.height, centerY + aCanvas / 2);
+        ctx.fillRect(wx, 0, wallW, topH);
+        ctx.strokeRect(wx, 0, wallW, topH);
+        ctx.fillRect(wx, botY, wallW, canvas.height - botY);
+        ctx.strokeRect(wx, botY, wallW, canvas.height - botY);
+      } else if (mode === 'double') {
+        const subA = Math.min(aCanvas, dCanvas * 0.65);
+        const s1Top = centerY - dCanvas / 2 - subA / 2;
+        const s1Bot = centerY - dCanvas / 2 + subA / 2;
+        const s2Top = centerY + dCanvas / 2 - subA / 2;
+        const s2Bot = centerY + dCanvas / 2 + subA / 2;
+
+        ctx.fillRect(wx, 0, wallW, Math.max(0, s1Top));
+        ctx.strokeRect(wx, 0, wallW, Math.max(0, s1Top));
+
+        ctx.fillRect(wx, s1Bot, wallW, Math.max(0, s2Top - s1Bot));
+        ctx.strokeRect(wx, s1Bot, wallW, Math.max(0, s2Top - s1Bot));
+
+        ctx.fillRect(wx, s2Bot, wallW, Math.max(0, canvas.height - s2Bot));
+        ctx.strokeRect(wx, s2Bot, wallW, Math.max(0, canvas.height - s2Bot));
+      }
+    } else {
+      // Dashed wavefront reference line in free mode
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(barrierXCanvas, 0);
+      ctx.lineTo(barrierXCanvas, canvas.height);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Huygens elementary wavelet arcs and point sources
+    if (showWaveletsInput.checked) {
+      const lambdaCanvas = parseInt(wavelengthInput.value, 10);
+      const phaseOffset = ((phase / (2 * Math.PI)) % 1) * lambdaCanvas;
+
+      // Pick representative subset of sources so arcs remain visually clear
+      const step = Math.max(1, Math.floor(sources.length / 7));
+      for (let i = 0; i < sources.length; i += step) {
+        const sy = sources[i] * scale;
+
+        // Concentric semi-circles
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.28)';
+        ctx.lineWidth = 1.2;
+        for (let r = phaseOffset; r < 240; r += lambdaCanvas) {
+          if (r <= 2) continue;
+          ctx.beginPath();
+          ctx.arc(barrierXCanvas, sy, r, -Math.PI / 2, Math.PI / 2);
+          ctx.stroke();
+        }
+
+        // Yellow dot for elementary source
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(barrierXCanvas, sy, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Draw detection screen & intensity curve
+    if (showScreenInput.checked) {
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(screenXCanvas, 0);
+      ctx.lineTo(screenXCanvas, canvas.height);
+      ctx.stroke();
+
+      // Normalize intensity for plotting
+      let maxI = 0.001;
+      for (let y = 0; y < bufH; y++) {
+        if (screenIntensity[y] > maxI) maxI = screenIntensity[y];
+      }
+
+      ctx.strokeStyle = '#ef4444';
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(screenXCanvas, 0);
+      for (let y = 0; y < bufH; y++) {
+        const norm = screenIntensity[y] / maxI;
+        const plotX = screenXCanvas + norm * 58;
+        ctx.lineTo(plotX, y * scale);
+      }
+      ctx.lineTo(screenXCanvas, canvas.height);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  function loop() {
+    if (running) {
+      phase += 0.14 * parseFloat(speedInput.value);
+      render();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  updateUI();
+  render();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Egyréses diffrakció (elhajlás) – Animált levezetés és szimuláció</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --card-dark: #0b1120;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-hover: #0284c7;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #fbbf24;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  h1 {
+    font-size: 1.45rem;
+    color: var(--accent);
+  }
+  .subtitle {
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+  }
+  .tab-btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+  }
+  .grid-main {
+    display: grid;
+    grid-template-columns: 1fr 365px;
+    gap: 16px;
+  }
+  @media (max-width: 960px) {
+    .grid-main { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  canvas {
+    width: 100%;
+    height: 490px;
+    background: #020617;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: block;
+    cursor: crosshair;
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+  }
+  label span.val {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  button.action {
+    background: #0f172a;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  button.action:hover { border-color: var(--accent); }
+  button.primary {
+    background: var(--accent);
+    color: #0f172a;
+    border: none;
+  }
+  button.primary:hover {
+    background: var(--accent-hover);
+    color: #fff;
+  }
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .preset-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .preset-btn {
+    padding: 6px 6px;
+    font-size: 0.78rem;
+  }
+  .step-card {
+    background: var(--card-dark);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    transition: all 0.25s;
+    opacity: 0.55;
+  }
+  .step-card.active {
+    opacity: 1;
+    border-left-color: var(--accent);
+    background: #0f1a30;
+  }
+  .step-title {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 3px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .step-text {
+    font-size: 0.81rem;
+    color: #cbd5e1;
+  }
+  .formula-box {
+    background: #020617;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-top: 5px;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 0.98rem;
+    color: #f8fafc;
+    text-align: center;
+  }
+  .status-badge {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-align: center;
+  }
+  .status-max {
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid var(--green);
+    color: #86efac;
+  }
+  .status-min {
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid var(--red);
+    color: #fca5a5;
+  }
+  .status-mid {
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid var(--accent);
+    color: #bae6fd;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>Egyréses diffrakció (elhajlás) – Animált levezetés</h1>
+      <div class="subtitle">Miért éppen a &middot; sin(&alpha;) = k &middot; &lambda; feltételnél keletkezik sötét minimum a D távolságú ernyőn?</div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabAnimBtn">1. Zónázás és animált levezetés</button>
+      <button class="tab-btn" id="tabWaveBtn">2. Huygens–Fresnel hullámtér</button>
+    </div>
+  </header>
+
+  <!-- NÉZET 1: ANIMÁLT LEVEZETÉS -->
+  <div id="viewAnim" class="grid-main">
+    <div class="panel">
+      <canvas id="geomCanvas" width="840" height="490"></canvas>
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background:#38bdf8;"></span>Felső fél-zóna elemi sugarai</div>
+        <div class="legend-item"><span class="swatch" style="background:#fbbf24;"></span>Alsó fél-zóna elemi sugarai</div>
+        <div class="legend-item"><span class="swatch" style="background:#ef4444;"></span>Szélső útkülönbség (&Delta;s = a &middot; sin&alpha;)</div>
+        <div class="legend-item"><span class="swatch" style="background:#22c55e;"></span>Diffrakciós intenzitásprofil</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="btn-row">
+        <button class="action primary" id="animPlayBtn">Lejátszás / Szünet</button>
+        <button class="action" id="animNextStepBtn">Következő lépés &rarr;</button>
+      </div>
+
+      <div id="diffractionStatus" class="status-badge status-max">
+        0. rendű FŐMAXIMUM (középső világos sáv)
+      </div>
+
+      <div class="control-group">
+        <label>Megfigyelt P pont helye az ernyőn (y) <span class="val" id="valY">0 px</span></label>
+        <input type="range" id="sliderY" min="-205" max="205" step="1" value="0">
+        <div class="preset-row">
+          <button class="action preset-btn" data-order="0">Főmaximum (0)</button>
+          <button class="action preset-btn" data-order="1">1. Minimum (k=1)</button>
+          <button class="action preset-btn" data-order="1.43">1. Mellékmax (~1.43)</button>
+          <button class="action preset-btn" data-order="2">2. Minimum (k=2)</button>
+          <button class="action preset-btn" data-order="2.46">2. Mellékmax (~2.46)</button>
+          <button class="action preset-btn" data-order="-1">&minus;1. Minimum</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Résszélesség (a) <span class="val" id="valA">110 px</span></label>
+        <input type="range" id="sliderA" min="60" max="170" value="110">
+      </div>
+
+      <div class="control-group">
+        <label>Hullámhossz (&lambda;) <span class="val" id="valLambdaGeom">24 px</span></label>
+        <input type="range" id="sliderLambdaGeom" min="14" max="38" value="24">
+      </div>
+
+      <!-- Lépésről lépésre levezetés -->
+      <div class="step-card active" id="step1">
+        <div class="step-title"><span>1. lépés: Elemi hullámforrások a résben</span><span>Huygens-elv</span></div>
+        <div class="step-text">
+          Az <strong>a</strong> szélességű rés minden pontja elemi hullámokat bocsát ki. A rés két széle (felső és alsó perem) közötti teljes útkülönbség a <strong>P(y)</strong> pont irányában:
+          <div class="formula-box">&Delta;s = a &middot; sin(&alpha;)</div>
+        </div>
+      </div>
+
+      <div class="step-card" id="step2">
+        <div class="step-title"><span>2. lépés: Két fél-zónára osztás (1. minimum)</span><span>Páronkénti kioltás</span></div>
+        <div class="step-text">
+          Ha a szélső útkülönbség éppen <strong>&Delta;s = &lambda;</strong>, osszuk a rést két <strong>a/2</strong> széles félre! Ekkor a felső fél minden pontjához tartozik egy <strong>a/2</strong>-vel lejjebb lévő pont, amellyel az útkülönbsége <strong>&lambda;/2</strong> &rarr; páronként kioltják egymást!
+        </div>
+      </div>
+
+      <div class="step-card" id="step3">
+        <div class="step-title"><span>3. lépés: Általános minimumfeltétel</span><span>2k zóna</span></div>
+        <div class="step-text">
+          Ha <strong>&Delta;s = k &middot; &lambda;</strong> (k = &plusmn;1, &plusmn;2, ...), a rés <strong>2k</strong> darab zónára osztható, amelyek páronként kioltják egymást. Kis szögeknél (sin&alpha; &approx; y/D):
+          <div class="formula-box">a &middot; sin(&alpha;) = k &middot; &lambda; &nbsp;&rArr;&nbsp; y<sub>min,k</sub> = k &middot; (&lambda; &middot; D) / a</div>
+        </div>
+      </div>
+
+      <div class="step-card" id="step4">
+        <div class="step-title"><span>4. lépés: Főmaximum és mellékmaximumok</span><span>Széles középcsúcs</span></div>
+        <div class="step-text">
+          <strong>&alpha; = 0</strong> irányban (&Delta;s = 0) minden elemi hullám azonos fázisban érkezik &rarr; hatalmas <strong>főmaximum</strong> (szélessége 2&lambda;D/a). A minimumok között (kb. &Delta;s &approx; (k + &frac12;)&lambda;) egy zóna marad kioltatlanul &rarr; gyenge <strong>mellékmaximum</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NÉZET 2: VALÓDI HUYGENS-FRESNEL HULLÁMTÉR -->
+  <div id="viewWave" class="grid-main hidden">
+    <div class="panel">
+      <canvas id="waveCanvas" width="840" height="490"></canvas>
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background:#38bdf8;"></span>Hullámhegy (+)</div>
+        <div class="legend-item"><span class="swatch" style="background:#0f172a; border:1px solid #334155;"></span>Hullámvölgy (&minus;)</div>
+        <div class="legend-item"><span class="swatch" style="background:#fbbf24;"></span>Elemi hullámforrások a résben</div>
+        <div class="legend-item"><span class="swatch" style="background:#22c55e;"></span>Intenzitásgörbe az ernyőn</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="btn-row">
+        <button class="action primary" id="wavePlayBtn">Szünet</button>
+        <button class="action" id="waveStepBtn">Léptetés (+1)</button>
+      </div>
+      <div class="control-group">
+        <label>Hullámhossz (&lambda;) <span class="val" id="valWaveLambda">24 px</span></label>
+        <input type="range" id="waveLambda" min="14" max="38" value="24">
+      </div>
+      <div class="control-group">
+        <label>Résszélesség (a) <span class="val" id="valWaveA">110 px</span></label>
+        <input type="range" id="waveA" min="30" max="170" value="110">
+      </div>
+      <div class="step-card active">
+        <div class="step-title"><span>Diffrakció és az a / &lambda; arány</span></div>
+        <div class="step-text">
+          Próbáld ki a csúszkákkal! Ha a résszélességet (<strong>a</strong>) lecsökkented a hullámhossz (<strong>&lambda;</strong>) közelébe, az 1. minimum (y<sub>min</sub> = &lambda;D/a) messze kiszalad az ernyőről, és a rés egyetlen pontszerű gömbhullámforrásként szórja szét a hullámot minden irányba.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // Tab switching
+  const tabAnimBtn = document.getElementById('tabAnimBtn');
+  const tabWaveBtn = document.getElementById('tabWaveBtn');
+  const viewAnim = document.getElementById('viewAnim');
+  const viewWave = document.getElementById('viewWave');
+
+  let activeTab = 'anim';
+
+  tabAnimBtn.addEventListener('click', () => {
+    activeTab = 'anim';
+    tabAnimBtn.classList.add('active');
+    tabWaveBtn.classList.remove('active');
+    viewAnim.classList.remove('hidden');
+    viewWave.classList.add('hidden');
+  });
+
+  tabWaveBtn.addEventListener('click', () => {
+    activeTab = 'wave';
+    tabWaveBtn.classList.add('active');
+    tabAnimBtn.classList.remove('active');
+    viewWave.classList.remove('hidden');
+    viewAnim.classList.add('hidden');
+  });
+
+  // ==========================================
+  // 1. ANIMÁLT GEOMETRIAI LEVEZETÉS (DIFFRAKCIÓ)
+  // ==========================================
+  const geomCanvas = document.getElementById('geomCanvas');
+  const gCtx = geomCanvas.getContext('2d');
+
+  const sliderY = document.getElementById('sliderY');
+  const sliderA = document.getElementById('sliderA');
+  const sliderLambdaGeom = document.getElementById('sliderLambdaGeom');
+  const valY = document.getElementById('valY');
+  const valA = document.getElementById('valA');
+  const valLambdaGeom = document.getElementById('valLambdaGeom');
+  const diffractionStatus = document.getElementById('diffractionStatus');
+
+  const animPlayBtn = document.getElementById('animPlayBtn');
+  const animNextStepBtn = document.getElementById('animNextStepBtn');
+
+  const stepCards = [
+    document.getElementById('step1'),
+    document.getElementById('step2'),
+    document.getElementById('step3'),
+    document.getElementById('step4')
+  ];
+
+  let animRunning = true;
+  let animTime = 0;
+  let currentStep = 0;
+  let stepTimer = 0;
+
+  const barrierX = 185;
+  const screenX = 720;
+  const D_px = screenX - barrierX; // 535 px
+  const centerY = geomCanvas.height / 2;
+
+  function highlightStep(idx) {
+    currentStep = idx;
+    stepCards.forEach((c, i) => {
+      c.classList.toggle('active', i <= idx);
+    });
+  }
+
+  stepCards.forEach((card, idx) => {
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', () => {
+      animRunning = false;
+      highlightStep(idx);
+    });
+  });
+
+  animPlayBtn.addEventListener('click', () => {
+    animRunning = !animRunning;
+  });
+
+  animNextStepBtn.addEventListener('click', () => {
+    animRunning = false;
+    highlightStep((currentStep + 1) % 4);
+  });
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const order = parseFloat(btn.getAttribute('data-order'));
+      const a = parseFloat(sliderA.value);
+      const lambda = parseFloat(sliderLambdaGeom.value);
+      let targetY = (order * lambda * D_px) / a;
+      targetY = Math.max(-205, Math.min(205, Math.round(targetY)));
+      sliderY.value = targetY;
+      if (Math.abs(order) === 1) highlightStep(1);
+      else if (Math.abs(order) >= 2) highlightStep(2);
+      else highlightStep(3);
+
+      document.getElementById('waveA').value = a;
+      document.getElementById('waveLambda').value = lambda;
+    });
+  });
+
+  let draggingP = false;
+  geomCanvas.addEventListener('mousedown', (e) => {
+    draggingP = true;
+    updateYFromMouse(e);
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (draggingP) updateYFromMouse(e);
+  });
+  window.addEventListener('mouseup', () => { draggingP = false; });
+
+  function updateYFromMouse(e) {
+    const rect = geomCanvas.getBoundingClientRect();
+    const scaleY = geomCanvas.height / rect.height;
+    const mouseY = (e.clientY - rect.top) * scaleY;
+    let physY = Math.round(centerY - mouseY);
+    physY = Math.max(-205, Math.min(205, physY));
+    sliderY.value = physY;
+  }
+
+  function sincSquared(beta) {
+    if (Math.abs(beta) < 1e-5) return 1.0;
+    const s = Math.sin(beta) / beta;
+    return s * s;
+  }
+
+  function drawGeom() {
+    const yPhys = parseFloat(sliderY.value); // + is up
+    const a = parseFloat(sliderA.value);
+    const lambda = parseFloat(sliderLambdaGeom.value);
+
+    // Total path difference across slit edges: delta_s = a * sin(alpha) approx (a * y) / D
+    const deltaS = (a * yPhys) / D_px;
+    const ratio = deltaS / lambda; // m = deltaS / lambda; integers m != 0 are minima!
+
+    valA.textContent = a + ' px';
+    valLambdaGeom.textContent = lambda + ' px';
+    valY.textContent = `${yPhys} px (Δs = ${ratio.toFixed(2)} λ)`;
+
+    // Status badge
+    const nearestInt = Math.round(ratio);
+    if (Math.abs(ratio) < 0.08) {
+      diffractionStatus.className = 'status-badge status-max';
+      diffractionStatus.textContent = `0. rendű FŐMAXIMUM (Δs ≈ 0, teljes erősítés)`;
+    } else if (nearestInt !== 0 && Math.abs(ratio - nearestInt) < 0.08) {
+      diffractionStatus.className = 'status-badge status-min';
+      diffractionStatus.textContent = `${Math.abs(nearestInt)}. rendű MINIMUM (Δs = ${nearestInt}λ → teljes kioltás!)`;
+    } else if (Math.abs(Math.abs(ratio) - 1.43) < 0.1 || Math.abs(Math.abs(ratio) - 2.46) < 0.1) {
+      const orderM = Math.floor(Math.abs(ratio));
+      diffractionStatus.className = 'status-badge status-max';
+      diffractionStatus.textContent = `${orderM}. rendű MELLÉKMAXIMUM (Δs ≈ ${ratio.toFixed(2)}λ)`;
+    } else {
+      diffractionStatus.className = 'status-badge status-mid';
+      diffractionStatus.textContent = `Köztes állapot (Δs = ${ratio.toFixed(2)} λ)`;
+    }
+
+    gCtx.clearRect(0, 0, geomCanvas.width, geomCanvas.height);
+
+    // 1. Incoming plane wave on left
+    gCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    gCtx.lineWidth = 2;
+    const waveShift = (animTime * 28) % lambda;
+    for (let x = 20 + waveShift; x < barrierX - 6; x += lambda) {
+      gCtx.beginPath();
+      gCtx.moveTo(x, 35);
+      gCtx.lineTo(x, geomCanvas.height - 35);
+      gCtx.stroke();
+    }
+
+    // 2. Optical axis
+    gCtx.save();
+    gCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    gCtx.setLineDash([6, 6]);
+    gCtx.beginPath();
+    gCtx.moveTo(40, centerY);
+    gCtx.lineTo(screenX + 90, centerY);
+    gCtx.stroke();
+    gCtx.restore();
+
+    // 3. Single Slit Barrier with visual Fresnel Zone Coloring inside the slit!
+    const topSlitY = centerY - a / 2;
+    const botSlitY = centerY + a / 2;
+
+    gCtx.fillStyle = '#475569';
+    gCtx.fillRect(barrierX - 5, 25, 10, topSlitY - 25);
+    gCtx.fillRect(barrierX - 5, botSlitY, 10, geomCanvas.height - 25 - botSlitY);
+
+    // Draw Fresnel sub-zones inside the slit opening
+    const numZones = Math.max(2, Math.min(8, Math.round(Math.abs(ratio) * 2) || 2));
+    const zoneH = a / numZones;
+    for (let z = 0; z < numZones; z++) {
+      gCtx.fillStyle = (z % 2 === 0) ? 'rgba(56, 189, 248, 0.35)' : 'rgba(251, 191, 36, 0.35)';
+      gCtx.fillRect(barrierX - 3, topSlitY + z * zoneH, 6, zoneH);
+    }
+
+    // Dimension marker for slit width 'a'
+    gCtx.strokeStyle = '#94a3b8';
+    gCtx.lineWidth = 1.2;
+    gCtx.beginPath();
+    gCtx.moveTo(barrierX - 24, topSlitY);
+    gCtx.lineTo(barrierX - 24, botSlitY);
+    gCtx.stroke();
+    gCtx.fillStyle = '#f8fafc';
+    gCtx.font = 'bold 13px sans-serif';
+    gCtx.fillText('a', barrierX - 37, centerY + 4);
+
+    // Dimension marker for D
+    const dimY = geomCanvas.height - 20;
+    gCtx.beginPath();
+    gCtx.moveTo(barrierX, dimY);
+    gCtx.lineTo(screenX, dimY);
+    gCtx.stroke();
+    gCtx.fillStyle = '#cbd5e1';
+    gCtx.fillText('D (ernyőtávolság)', (barrierX + screenX) / 2 - 50, dimY - 6);
+
+    // 4. Screen & single-slit diffraction intensity curve: I(y) = I0 * sinc^2(pi * a * y / (lambda * D))
+    gCtx.strokeStyle = '#94a3b8';
+    gCtx.lineWidth = 2.5;
+    gCtx.beginPath();
+    gCtx.moveTo(screenX, 25);
+    gCtx.lineTo(screenX, geomCanvas.height - 25);
+    gCtx.stroke();
+
+    gCtx.beginPath();
+    gCtx.strokeStyle = '#22c55e';
+    gCtx.fillStyle = 'rgba(34, 197, 94, 0.24)';
+    gCtx.lineWidth = 2;
+    gCtx.moveTo(screenX, 25);
+    for (let sy = 25; sy <= geomCanvas.height - 25; sy += 1.5) {
+      const py = centerY - sy;
+      const beta = (Math.PI * a * py) / (lambda * D_px);
+      const intensity = sincSquared(beta);
+      gCtx.lineTo(screenX + intensity * 85, sy);
+    }
+    gCtx.lineTo(screenX, geomCanvas.height - 25);
+    gCtx.closePath();
+    gCtx.fill();
+    gCtx.stroke();
+
+    // Mark Minima ticks on screen (k = +-1, +-2, +-3...)
+    for (let k = -4; k <= 4; k++) {
+      if (k === 0) continue;
+      const yMin = (k * lambda * D_px) / a;
+      const syMin = centerY - yMin;
+      if (syMin >= 30 && syMin <= geomCanvas.height - 30) {
+        gCtx.fillStyle = '#ef4444';
+        gCtx.fillRect(screenX - 4, syMin - 1.5, 8, 3);
+        gCtx.font = '11px sans-serif';
+        gCtx.fillText(`min (k=${k})`, screenX + 10, syMin + 3);
+      }
+    }
+
+    // 5. Elementary rays from the slit to P(y)
+    const pCanvasY = centerY - yPhys;
+    const rayCount = 8; // 4 in upper half, 4 in lower half
+    for (let i = 0; i < rayCount; i++) {
+      const frac = (i + 0.5) / rayCount;
+      const ry = topSlitY + frac * a;
+      const isUpperHalf = i < rayCount / 2;
+      const color = isUpperHalf ? '#38bdf8' : '#fbbf24';
+
+      // Draw full wave only on top edge, center (a/2), and bottom edge for visual clarity
+      if (i === 0 || i === rayCount / 2 || i === rayCount - 1) {
+        drawWaveAlongRay(gCtx, barrierX, ry, screenX, pCanvasY, lambda, animTime, color, 0.88);
+      } else {
+        gCtx.strokeStyle = color;
+        gCtx.globalAlpha = 0.25;
+        gCtx.lineWidth = 1.2;
+        gCtx.beginPath();
+        gCtx.moveTo(barrierX, ry);
+        gCtx.lineTo(screenX, pCanvasY);
+        gCtx.stroke();
+        gCtx.globalAlpha = 1;
+      }
+
+      // Dot in slit
+      gCtx.fillStyle = color;
+      gCtx.beginPath();
+      gCtx.arc(barrierX, ry, 2.8, 0, Math.PI * 2);
+      gCtx.fill();
+    }
+
+    // 6. Path difference triangle across full slit width 'a' (and mid-point 'a/2')
+    if (currentStep >= 0) {
+      const vx = screenX - barrierX;
+      const vy = pCanvasY - botSlitY;
+      const len2 = vx * vx + vy * vy;
+
+      // Perpendicular from top edge (topSlitY) onto bottom ray
+      const tFull = ((topSlitY - botSlitY) * vy) / len2;
+      const footFullX = barrierX + tFull * vx;
+      const footFullY = botSlitY + tFull * vy;
+
+      gCtx.save();
+      gCtx.strokeStyle = '#f8fafc';
+      gCtx.setLineDash([4, 3]);
+      gCtx.lineWidth = 1.4;
+      gCtx.beginPath();
+      gCtx.moveTo(barrierX, topSlitY);
+      gCtx.lineTo(footFullX, footFullY);
+      gCtx.stroke();
+      gCtx.restore();
+
+      // Highlight total path difference delta_s = a * sin(alpha) in red
+      gCtx.strokeStyle = '#ef4444';
+      gCtx.lineWidth = 4.5;
+      gCtx.beginPath();
+      gCtx.moveTo(barrierX, botSlitY);
+      gCtx.lineTo(footFullX, footFullY);
+      gCtx.stroke();
+
+      gCtx.fillStyle = '#fca5a5';
+      gCtx.font = 'bold 12px sans-serif';
+      gCtx.fillText(`Δs = ${ratio.toFixed(2)}λ`, barrierX + 14, botSlitY + 20);
+    }
+
+    // Step 2 highlight: Mid-slit ray (a/2) showing lambda/2 pairing
+    if (currentStep >= 1) {
+      const midSlitY = centerY;
+      const vx = screenX - barrierX;
+      const vy = pCanvasY - midSlitY;
+      const len2 = vx * vx + vy * vy;
+      const tHalf = ((topSlitY - midSlitY) * vy) / len2;
+      const footHalfX = barrierX + tHalf * vx;
+      const footHalfY = midSlitY + tHalf * vy;
+
+      gCtx.save();
+      gCtx.strokeStyle = '#a855f7';
+      gCtx.setLineDash([3, 3]);
+      gCtx.lineWidth = 1.4;
+      gCtx.beginPath();
+      gCtx.moveTo(barrierX, topSlitY);
+      gCtx.lineTo(footHalfX, footHalfY);
+      gCtx.stroke();
+      gCtx.restore();
+
+      gCtx.fillStyle = '#d8b4fe';
+      gCtx.font = '11px sans-serif';
+      gCtx.fillText(`Δs/2 = ${(ratio / 2).toFixed(2)}λ`, barrierX + 14, centerY - 6);
+    }
+
+    // Highlight y on screen in Step 3
+    if (currentStep >= 2 && Math.abs(yPhys) > 6) {
+      gCtx.strokeStyle = '#a855f7';
+      gCtx.lineWidth = 3;
+      gCtx.beginPath();
+      gCtx.moveTo(screenX - 8, centerY);
+      gCtx.lineTo(screenX - 8, pCanvasY);
+      gCtx.stroke();
+      gCtx.fillStyle = '#d8b4fe';
+      gCtx.font = 'bold 13px sans-serif';
+      gCtx.fillText('y', screenX - 22, (centerY + pCanvasY) / 2 + 4);
+    }
+
+    // Point P marker
+    gCtx.fillStyle = '#ffffff';
+    gCtx.beginPath();
+    gCtx.arc(screenX, pCanvasY, 6, 0, Math.PI * 2);
+    gCtx.fill();
+    gCtx.strokeStyle = '#0f172a';
+    gCtx.lineWidth = 2;
+    gCtx.stroke();
+    gCtx.fillStyle = '#ffffff';
+    gCtx.font = 'bold 13px sans-serif';
+    gCtx.fillText('P(y)', screenX + 10, pCanvasY - 8);
+
+    // 7. Superposition inset box showing paired cancellation or constructive addition
+    drawSuperpositionBox(gCtx, ratio, animTime);
+  }
+
+  function drawWaveAlongRay(ctx, x1, y1, x2, y2, lambda, time, color, alpha) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const dist = Math.hypot(dx, dy);
+    const ux = dx / dist;
+    const uy = dy / dist;
+    const nx = -uy;
+    const ny = ux;
+
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    const k = (2 * Math.PI) / lambda;
+    for (let s = 0; s <= dist; s += 3) {
+      const amp = 5 * Math.sin(k * s - time * 6);
+      const px = x1 + ux * s + nx * amp;
+      const py = y1 + uy * s + ny * amp;
+      if (s === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawSuperpositionBox(ctx, ratio, time) {
+    const bx = 18, by = 16, bw = 225, bh = 100;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1;
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeRect(bx, by, bw, bh);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('Felső és alsó fél-zóna eredője a P-ben:', bx + 10, by + 16);
+
+    const midY = by + 58;
+    // Phase difference between upper half center and lower half center is pi * ratio
+    const halfPhaseShift = Math.PI * ratio;
+    const beta = Math.PI * ratio;
+    const ampFactor = Math.abs(beta) < 1e-5 ? 1 : Math.sin(beta) / beta;
+
+    // Representative wave from upper half (cyan)
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let x = 0; x <= 195; x += 3) {
+      const y = midY - 12 * Math.sin(x * 0.12 - time * 6);
+      if (x === 0) ctx.moveTo(bx + 14 + x, y);
+      else ctx.lineTo(bx + 14 + x, y);
+    }
+    ctx.stroke();
+
+    // Representative wave from lower half (amber, shifted by delta_s / 2)
+    ctx.strokeStyle = '#fbbf24';
+    ctx.beginPath();
+    for (let x = 0; x <= 195; x += 3) {
+      const y = midY - 12 * Math.sin(x * 0.12 - time * 6 - halfPhaseShift);
+      if (x === 0) ctx.moveTo(bx + 14 + x, y);
+      else ctx.lineTo(bx + 14 + x, y);
+    }
+    ctx.stroke();
+
+    // Exact N-source resultant sum (green)
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    for (let x = 0; x <= 195; x += 3) {
+      const res = ampFactor * Math.sin(x * 0.12 - time * 6 - beta);
+      const y = midY - 24 * res;
+      if (x === 0) ctx.moveTo(bx + 14 + x, y);
+      else ctx.lineTo(bx + 14 + x, y);
+    }
+    ctx.stroke();
+  }
+
+  // ==========================================
+  // 2. VALÓDI HUYGENS–FRESNEL HULLÁMTÉR
+  // ==========================================
+  const waveCanvas = document.getElementById('waveCanvas');
+  const wCtx = waveCanvas.getContext('2d');
+  const wavePlayBtn = document.getElementById('wavePlayBtn');
+  const waveStepBtn = document.getElementById('waveStepBtn');
+  const waveLambdaInput = document.getElementById('waveLambda');
+  const waveAInput = document.getElementById('waveA');
+  const valWaveLambda = document.getElementById('valWaveLambda');
+  const valWaveA = document.getElementById('valWaveA');
+
+  let waveRunning = true;
+  let wavePhase = 0;
+
+  const scale = 2;
+  const bufW = Math.floor(waveCanvas.width / scale);
+  const bufH = Math.floor(waveCanvas.height / scale);
+  const offCanvas = document.createElement('canvas');
+  offCanvas.width = bufW;
+  offCanvas.height = bufH;
+  const offCtx = offCanvas.getContext('2d');
+  const imgData = offCtx.createImageData(bufW, bufH);
+
+  wavePlayBtn.addEventListener('click', () => {
+    waveRunning = !waveRunning;
+    wavePlayBtn.textContent = waveRunning ? 'Szünet' : 'Indítás';
+  });
+
+  waveStepBtn.addEventListener('click', () => {
+    waveRunning = false;
+    wavePlayBtn.textContent = 'Indítás';
+    wavePhase += 0.4;
+    renderWaveField();
+  });
+
+  function renderWaveField() {
+    const lambdaPx = parseInt(waveLambdaInput.value, 10);
+    const aPx = parseInt(waveAInput.value, 10);
+    valWaveLambda.textContent = lambdaPx + ' px';
+    valWaveA.textContent = aPx + ' px';
+
+    const lambda = lambdaPx / scale;
+    const a = aPx / scale;
+    const k = (2 * Math.PI) / lambda;
+    const bX = Math.floor(barrierX / scale);
+    const sX = Math.floor(screenX / scale);
+    const cY = bufH / 2;
+
+    // Populate elementary Huygens sources across the single slit
+    const numSources = Math.max(5, Math.floor(a / 1.8));
+    const sources = [];
+    for (let i = 0; i < numSources; i++) {
+      sources.push(cY - a / 2 + (a * i) / (numSources - 1));
+    }
+
+    const data = imgData.data;
+    const screenIntensity = new Float32Array(bufH);
+
+    for (let y = 0; y < bufH; y++) {
+      for (let x = 0; x < bufW; x++) {
+        const idx = (y * bufW + x) * 4;
+        let val = 0;
+
+        if (x < bX) {
+          val = Math.sin(k * (x - bX) - wavePhase);
+        } else {
+          const dx = x - bX;
+          let sum = 0;
+          for (let s = 0; s < numSources; s++) {
+            const r = Math.hypot(dx, y - sources[s]);
+            const atten = 1 / Math.sqrt(1 + r * 0.05);
+            sum += Math.sin(k * r - wavePhase) * atten;
+          }
+          val = sum / Math.sqrt(numSources);
+          if (val > 1) val = 1;
+          if (val < -1) val = -1;
+
+          if (x === sX) {
+            let cSum = 0;
+            let sSum = 0;
+            for (let s = 0; s < numSources; s++) {
+              const r = Math.hypot(dx, y - sources[s]);
+              const atten = 1 / Math.sqrt(1 + r * 0.05);
+              cSum += Math.cos(k * r) * atten;
+              sSum += Math.sin(k * r) * atten;
+            }
+            screenIntensity[y] = (cSum * cSum + sSum * sSum) / (numSources * numSources);
+          }
+        }
+
+        if (val >= 0) {
+          data[idx]     = Math.floor(15 + val * 75);
+          data[idx + 1] = Math.floor(35 + val * 195);
+          data[idx + 2] = Math.floor(75 + val * 180);
+        } else {
+          const n = -val;
+          data[idx]     = Math.floor(15 * (1 - n) + 4 * n);
+          data[idx + 1] = Math.floor(35 * (1 - n) + 12 * n);
+          data[idx + 2] = Math.floor(75 * (1 - n) + 38 * n);
+        }
+        data[idx + 3] = 255;
+      }
+    }
+
+    offCtx.putImageData(imgData, 0, 0);
+    wCtx.drawImage(offCanvas, 0, 0, waveCanvas.width, waveCanvas.height);
+
+    // Barrier
+    const cYCanvas = waveCanvas.height / 2;
+    wCtx.fillStyle = '#475569';
+    wCtx.fillRect(barrierX - 4, 0, 8, cYCanvas - aPx / 2);
+    wCtx.fillRect(barrierX - 4, cYCanvas + aPx / 2, 8, waveCanvas.height);
+
+    // Elementary sources
+    const stepDraw = Math.max(1, Math.floor(numSources / 9));
+    for (let i = 0; i < numSources; i += stepDraw) {
+      wCtx.fillStyle = '#fbbf24';
+      wCtx.beginPath();
+      wCtx.arc(barrierX, sources[i] * scale, 3.2, 0, Math.PI * 2);
+      wCtx.fill();
+    }
+
+    // Screen & intensity curve
+    wCtx.strokeStyle = 'rgba(248, 250, 252, 0.5)';
+    wCtx.lineWidth = 2;
+    wCtx.beginPath();
+    wCtx.moveTo(screenX, 0);
+    wCtx.lineTo(screenX, waveCanvas.height);
+    wCtx.stroke();
+
+    let maxI = 0.001;
+    for (let y = 0; y < bufH; y++) {
+      if (screenIntensity[y] > maxI) maxI = screenIntensity[y];
+    }
+
+    wCtx.strokeStyle = '#22c55e';
+    wCtx.fillStyle = 'rgba(34, 197, 94, 0.25)';
+    wCtx.beginPath();
+    wCtx.moveTo(screenX, 0);
+    for (let y = 0; y < bufH; y++) {
+      wCtx.lineTo(screenX + (screenIntensity[y] / maxI) * 85, y * scale);
+    }
+    wCtx.lineTo(screenX, waveCanvas.height);
+    wCtx.closePath();
+    wCtx.fill();
+    wCtx.stroke();
+  }
+
+  // Main loop
+  let lastTime = performance.now();
+  function mainLoop(now) {
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+
+    if (activeTab === 'anim') {
+      animTime += dt;
+      if (animRunning) {
+        stepTimer += dt;
+        if (stepTimer > 3.5) {
+          stepTimer = 0;
+          highlightStep((currentStep + 1) % 4);
+        }
+      }
+      drawGeom();
+    } else {
+      if (waveRunning) {
+        wavePhase += dt * 7;
+        renderWaveField();
+      }
+    }
+    requestAnimationFrame(mainLoop);
+  }
+
+  drawGeom();
+  renderWaveField();
+  requestAnimationFrame(mainLoop);
+})();
+</script>
+</body>
+</html>
