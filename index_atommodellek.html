@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Az atommodellek fejlődése — Közös nyitóoldal és összefoglaló kvíz</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #131c31;
+    --panel-light: #1b2640;
+    --border: #2a3958;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.14);
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.14);
+    --rose: #f43f5e;
+    --rose-soft: rgba(244, 63, 94, 0.14);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    padding-bottom: 60px;
+  }
+
+  nav.top-nav {
+    background: #070b14;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  nav.top-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  nav.top-nav a:hover { color: var(--cyan); border-color: var(--border); }
+  nav.top-nav a.active {
+    background: var(--gold-soft);
+    color: #fde68a;
+    border-color: rgba(245, 158, 11, 0.45);
+  }
+
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 20px;
+    text-align: center;
+  }
+  header .badge {
+    display: inline-block;
+    background: var(--cyan-soft);
+    color: var(--cyan);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  header h1 {
+    font-size: clamp(1.8rem, 3.6vw, 2.7rem);
+    font-weight: 800;
+    margin-bottom: 10px;
+    background: linear-gradient(to right, #fde68a, #38bdf8, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p {
+    max-width: 820px;
+    margin: 0 auto;
+    color: var(--muted);
+    font-size: 1.04rem;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 20px;
+  }
+
+  .tip-banner {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin-bottom: 28px;
+    font-size: 0.94rem;
+    color: #cbd5e1;
+  }
+
+  .section-title {
+    font-size: 1.42rem;
+    font-weight: 700;
+    margin: 28px 0 18px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* 6 MODEL CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  @media (max-width: 960px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 620px) { .cards-grid { grid-template-columns: 1fr; } }
+
+  .model-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .model-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--cyan);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .card-num {
+    background: var(--cyan-soft);
+    color: var(--cyan);
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .card-year {
+    color: #fde68a;
+    font-weight: 800;
+    font-size: 1.1rem;
+  }
+
+  .model-card h3 {
+    font-size: 1.25rem;
+    margin-bottom: 4px;
+    color: #fff;
+  }
+  .model-nick {
+    font-size: 0.88rem;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .mini-list {
+    font-size: 0.88rem;
+    color: #cbd5e1;
+    margin-bottom: 16px;
+    display: grid;
+    gap: 8px;
+  }
+  .mini-tag-fix { color: #34d399; font-weight: 700; }
+  .mini-tag-flaw { color: #fda4af; font-weight: 700; }
+
+  .open-btn {
+    display: block;
+    text-align: center;
+    background: var(--panel-light);
+    color: var(--text);
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 0.92rem;
+    transition: all 0.2s;
+  }
+  .model-card:hover .open-btn {
+    background: var(--cyan);
+    color: #0b1120;
+    border-color: var(--cyan);
+  }
+
+  /* COMPREHENSIVE INTERACTIVE QUIZ */
+  .quiz-container {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 28px;
+    margin-top: 34px;
+  }
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .score-pill {
+    background: var(--emerald-soft);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  .quiz-question {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+  }
+  .quiz-question h4 {
+    font-size: 1.02rem;
+    margin-bottom: 12px;
+    color: #fff;
+  }
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 720px) { .options-grid { grid-template-columns: 1fr; } }
+
+  button.opt-btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 8px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 0.92rem;
+    transition: all 0.15s;
+  }
+  button.opt-btn:hover:not(:disabled) {
+    border-color: var(--cyan);
+    background: rgba(56, 189, 248, 0.08);
+  }
+  button.opt-btn.correct {
+    background: var(--emerald-soft);
+    border-color: var(--emerald);
+    color: #a7f3d0;
+    font-weight: 600;
+  }
+  button.opt-btn.wrong {
+    background: var(--rose-soft);
+    border-color: var(--rose);
+    color: #fecdd3;
+  }
+  .feedback-text {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: #fde68a;
+    display: none;
+  }
+
+  .reset-btn {
+    background: var(--cyan);
+    color: #0b1120;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="index.html" class="active">🏠 Nyitóoldal</a>
+  <a href="01-dalton-atommodell.html">1. Dalton (1803)</a>
+  <a href="02-thomson-atommodell.html">2. Thomson (1904)</a>
+  <a href="03-rutherford-atommodell.html">3. Rutherford (1911)</a>
+  <a href="04-bohr-atommodell.html">4. Bohr (1913)</a>
+  <a href="05-de-broglie-atommodell.html">5. de Broglie (1924)</a>
+  <a href="06-kvantummechanikai-atommodell.html">6. Kvantummodell (1926)</a>
+</nav>
+
+<header>
+  <div class="badge">ATOMFIZIKA TANANYAGCSOMAG • 1803–1926</div>
+  <h1>Az atommodellek fejlődéstörténete</h1>
+  <p>Hat interaktív fejezet arról, hogyan fejlődött az atomról alkotott képünk — minden állomáson részletesen elemezve, mit javított ki az új elmélet, és min bukott el az előző.</p>
+</header>
+
+<div class="container">
+
+  <div class="tip-banner">
+    <strong>💡 Használati tipp tanórára:</strong> Helyezd ezt a fájlt (<code>index.html</code>) és a 6 modellfájlt (<code>01-dalton-atommodell.html</code> – <code>06-kvantummechanikai-atommodell.html</code>) ugyanabba a mappába! Így internetkapcsolat nélkül is zökkenőmentesen nyithatod meg és léptetheted az összes szimulációt.
+  </div>
+
+  <div class="section-title">📚 1. Válassz állomást a tananyagból</div>
+
+  <div class="cards-grid">
+
+    <!-- 1. DALTON -->
+    <div class="model-card">
+      <div>
+        <div class="card-top">
+          <span class="card-num">1. FEJEZET</span>
+          <span class="card-year">1803</span>
+        </div>
+        <h3>Dalton-modell</h3>
+        <div class="model-nick">„A tömör biliárdgolyó”</div>
+        <div class="mini-list">
+          <div><span class="mini-tag-fix">✓ Javítás:</span> Kémiai tömegarányok és vegyületek magyarázata.</div>
+          <div><span class="mini-tag-flaw">✗ Hiba:</span> Oszthatatlannak hitte → nem magyarázza az elektront és az ionokat.</div>
+        </div>
+      </div>
+      <a href="01-dalton-atommodell.html" class="open-btn">Megnyitás és szimuláció ▶</a>
+    </div>
+
+    <!-- 2. THOMSON -->
+    <div class="model-card">
+      <div>
+        <div class="card-top">
+          <span class="card-num">2. FEJEZET</span>
+          <span class="card-year">1904</span>
+        </div>
+        <h3>Thomson-modell</h3>
+        <div class="model-nick">„A mazsolás puding”</div>
+        <div class="mini-list">
+          <div><span class="mini-tag-fix">✓ Javítás:</span> Beépítette a negatív elektronokat az atomba.</div>
+          <div><span class="mini-tag-flaw">✗ Hiba:</span> Szétkent pozitív töltés → nem veri vissza az α-részecskéket.</div>
+        </div>
+      </div>
+      <a href="02-thomson-atommodell.html" class="open-btn">Megnyitás és szimuláció ▶</a>
+    </div>
+
+    <!-- 3. RUTHERFORD -->
+    <div class="model-card">
+      <div>
+        <div class="card-top">
+          <span class="card-num">3. FEJEZET</span>
+          <span class="card-year">1911</span>
+        </div>
+        <h3>Rutherford-modell</h3>
+        <div class="model-nick">„A naprendszer-modell”</div>
+        <div class="mini-list">
+          <div><span class="mini-tag-fix">✓ Javítás:</span> Felfedezte a parányi, nehéz, pozitív atommagot.</div>
+          <div><span class="mini-tag-flaw">✗ Hiba:</span> A keringő elektron sugároz → 10⁻¹¹ s alatt belezuhanna a magba.</div>
+        </div>
+      </div>
+      <a href="03-rutherford-atommodell.html" class="open-btn">Megnyitás és szimuláció ▶</a>
+    </div>
+
+    <!-- 4. BOHR -->
+    <div class="model-card">
+      <div>
+        <div class="card-top">
+          <span class="card-num">4. FEJEZET</span>
+          <span class="card-year">1913</span>
+        </div>
+        <h3>Bohr-modell</h3>
+        <div class="model-nick">„A kvantált héjmodell”</div>
+        <div class="mini-list">
+          <div><span class="mini-tag-fix">✓ Javítás:</span> Sugárzásmentes pályák + a hidrogén vonalas színképe.</div>
+          <div><span class="mini-tag-flaw">✗ Hiba:</span> Csak egyelektronos atomokra jó, és nem indokolja a kvantálást.</div>
+        </div>
+      </div>
+      <a href="04-bohr-atommodell.html" class="open-btn">Megnyitás és szimuláció ▶</a>
+    </div>
+
+    <!-- 5. DE BROGLIE -->
+    <div class="model-card">
+      <div>
+        <div class="card-top">
+          <span class="card-num">5. FEJEZET</span>
+          <span class="card-year">1924</span>
+        </div>
+        <h3>de Broglie-modell</h3>
+        <div class="model-nick">„Az anyaghullám-modell”</div>
+        <div class="mini-list">
+          <div><span class="mini-tag-fix">✓ Javítás:</span> Állóhullámokkal megindokolta Bohr kvantálási szabályát.</div>
+          <div><span class="mini-tag-flaw">✗ Hiba:</span> Síkbeli körpályán maradt, 3D-s atomokat még nem írt le.</div>
+        </div>
+      </div>
+      <a href="05-de-broglie-atommodell.html" class="open-btn">Megnyitás és szimuláció ▶</a>
+    </div>
+
+    <!-- 6. SCHRODINGER -->
+    <div class="model-card">
+      <div>
+        <div class="card-top">
+          <span class="card-num">6. FEJEZET</span>
+          <span class="card-year">1926</span>
+        </div>
+        <h3>Kvantummodell</h3>
+        <div class="model-nick">„Az elektronfelhő (orbitálok)”</div>
+        <div class="mini-list">
+          <div><span class="mini-tag-fix">✓ Javítás:</span> 3D valószínűségi eloszlás (|Ψ|²), minden elemre érvényes.</div>
+          <div><span class="mini-tag-flaw">⚖️ Finomítás:</span> Dirac (spin, antianyag) és QED egészítette ki.</div>
+        </div>
+      </div>
+      <a href="06-kvantummechanikai-atommodell.html" class="open-btn">Megnyitás és szimuláció ▶</a>
+    </div>
+
+  </div>
+
+  <!-- ÁTFOGÓ ÖNELLENŐRZŐ KVÍZ -->
+  <div class="quiz-container">
+    <div class="quiz-header">
+      <div>
+        <h2 style="font-size:1.38rem; color:#fff;">🎯 2. Átfogó záró kvíz (mind a 6 modellből)</h2>
+        <p style="font-size:0.9rem; color:var(--muted);">Teszteld a tudásod! Kattints a helyes válaszra mind a 6 kérdésnél.</p>
+      </div>
+      <div class="score-pill" id="scorePill">Pontszám: 0 / 6</div>
+    </div>
+
+    <div id="quizArea"></div>
+    <button class="reset-btn" onclick="initQuiz()">🔄 Kvíz újrakezdése</button>
+  </div>
+
+</div>
+
+<script>
+const quizData = [
+  {
+    q: "1. Melyik felfedezés cáfolta meg közvetlenül Dalton állítását, miszerint az atom oszthatatlan?",
+    options: [
+      "A tömegmegmaradás törvénye",
+      "J. J. Thomson elektronfelfedezése a katódsugárcsőben (1897)",
+      "A gázok hőtágulása",
+      "A fény visszaverődése"
+    ],
+    correct: 1,
+    exp: "Thomson kimérte, hogy a katódsugarak részecskéi közel 2000-szer könnyebbek a hidrogénatomnál, tehát az atomnál kisebb építőelemek is léteznek."
+  },
+  {
+    q: "2. Miért nem tudta megmagyarázni a Thomson-modell az aranyfólia-kísérletben visszapattanó α-részecskéket?",
+    options: [
+      "Mert az α-részecskék negatív töltésűek voltak",
+      "Mert az aranyfólia túl vastag volt",
+      "Mert a pozitív töltést egyenletesen szétterítette, így túl gyenge volt a taszítóerő",
+      "Mert a modellben nem voltak elektronok"
+    ],
+    correct: 2,
+    exp: "A szétkent pozitív „puding” elektromos tere minden pontban gyenge volt; a visszapattanáshoz egy apró, nagy tömegű és sűrű pozitív atommagra volt szükség."
+  },
+  {
+    q: "3. Mi volt a Rutherford-féle naprendszer-modell legsúlyosabb elméleti hibája?",
+    options: [
+      "A klasszikus fizika szerint a gyorsuló elektron sugározna, és 10⁻¹¹ s alatt beleesne a magba",
+      "Nem tartalmazott atommagot",
+      "Az elektronokat pozitív töltésűnek vette",
+      "Nem engedte meg az üres teret az atomon belül"
+    ],
+    correct: 0,
+    exp: "Maxwell elektrodinamikája szerint minden gyorsuló töltés elektromágneses hullámokat sugároz, így az elektron energiát vesztve spirálpályán a magba zuhanna."
+  },
+  {
+    q: "4. Hogyan magyarázta meg Niels Bohr a hidrogén éles, vonalas színképét?",
+    options: [
+      "Az elektronok egy helyben állnak az atommagban",
+      "Az elektron csak meghatározott energiaszintek között ugorhat, és ekkor h·f energiájú fotont bocsát ki",
+      "A hidrogénatomban nincsenek elektronok",
+      "Az atommag folyamatosan fehér fényt sugároz"
+    ],
+    correct: 1,
+    exp: "Mivel az energiaszintek diszkrétek (kvantáltak), a köztük lévő ugrásokkor kibocsátott fotonok frekvenciája (h·f = E_n − E_m) is csak éles, meghatározott értékeket vehet fel."
+  },
+  {
+    q: "5. Miért csak meghatározott sugarú elektronpályák stabilak Louis de Broglie szerint?",
+    options: [
+      "Mert a mágneses tér megállítja az elektront",
+      "Mert csak ott fér el a pálya kerületén egész számú elektronhullámhossz (2rπ = n·λ)",
+      "Mert ott megszűnik a gravitáció",
+      "Mert az atommag visszaveri az elektront"
+    ],
+    correct: 1,
+    exp: "Ha a pálya kerülete nem egész számú többszöröse a de Broglie-hullámhossznak, a hullám önmagát kioltja destruktív interferenciával."
+  },
+  {
+    q: "6. Mit ábrázol a modern kvantummechanikai atommodellben az „elektronfelhő” (|Ψ|²)?",
+    options: [
+      "Az elektron pontos, előre kiszámítható körpályáját",
+      "Az elektron megtalálási valószínűségi sűrűségét a tér egyes pontjaiban",
+      "Az atommagban lévő protonok elhelyezkedését",
+      "Az elektron szétolvadt, folyékony anyagát"
+    ],
+    correct: 1,
+    exp: "A határozatlansági reláció miatt nincs klasszikus pálya; |Ψ|² azt adja meg, hogy a tér egyes pontjaiban mekkora valószínűséggel található meg az elektron."
+  }
+];
+
+let score = 0;
+let answeredCount = 0;
+
+function initQuiz() {
+  score = 0;
+  answeredCount = 0;
+  updateScore();
+  const area = document.getElementById('quizArea');
+  area.innerHTML = quizData.map((item, qIdx) => `
+    <div class="quiz-question" id="qbox-${qIdx}">
+      <h4>${item.q}</h4>
+      <div class="options-grid">
+        ${item.options.map((opt, oIdx) => `
+          <button class="opt-btn" onclick="checkAnswer(${qIdx}, ${oIdx}, this)">${opt}</button>
+        `).join('')}
+      </div>
+      <div class="feedback-text" id="fb-${qIdx}">${item.exp}</div>
+    </div>
+  `).join('');
+}
+
+function checkAnswer(qIdx, oIdx, btn) {
+  const box = document.getElementById(`qbox-${qIdx}`);
+  const buttons = box.querySelectorAll('.opt-btn');
+  const item = quizData[qIdx];
+
+  buttons.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === item.correct) b.classList.add('correct');
+  });
+
+  if (oIdx === item.correct) {
+    score++;
+  } else {
+    btn.classList.add('wrong');
+  }
+
+  answeredCount++;
+  updateScore();
+  document.getElementById(`fb-${qIdx}`).style.display = 'block';
+}
+
+function updateScore() {
+  document.getElementById('scorePill').textContent = `Pontszám: ${score} / ${quizData.length}`;
+}
+
+initQuiz();
+</script>
+</body>
+</html>

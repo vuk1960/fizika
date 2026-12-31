@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4. Bohr-féle atommodell (1913) — Részletes elemzés</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #131c31;
+    --panel-light: #1b2640;
+    --border: #2a3958;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.14);
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.14);
+    --rose: #f43f5e;
+    --rose-soft: rgba(244, 63, 94, 0.14);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.68;
+    padding-bottom: 60px;
+  }
+  nav.top-nav {
+    background: #070b14;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  nav.top-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  nav.top-nav a:hover { color: var(--cyan); border-color: var(--border); }
+  nav.top-nav a.active {
+    background: var(--cyan-soft);
+    color: var(--cyan);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 20px;
+    text-align: center;
+  }
+  header .badge {
+    display: inline-block;
+    background: var(--cyan-soft);
+    color: var(--cyan);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+    font-weight: 800;
+    margin-bottom: 8px;
+    background: linear-gradient(to right, #fde68a, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p { max-width: 780px; margin: 0 auto; color: var(--muted); }
+  .container { max-width: 1120px; margin: 0 auto; padding: 26px 20px; }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 30px;
+  }
+  @media (max-width: 860px) { .sim-grid { grid-template-columns: 1fr; } }
+
+  canvas {
+    width: 100%;
+    height: 300px;
+    background: #060a13;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .sim-controls {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.ctrl-btn {
+    background: var(--panel-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.86rem;
+    transition: all 0.2s;
+  }
+  button.ctrl-btn:hover {
+    background: var(--cyan);
+    color: #0b1120;
+    border-color: var(--cyan);
+  }
+  .info-note {
+    background: var(--panel-light);
+    border-left: 4px solid var(--cyan);
+    padding: 12px 14px;
+    border-radius: 0 10px 10px 0;
+    font-size: 0.92rem;
+    color: #cbd5e1;
+  }
+
+  .qa-section { display: grid; gap: 22px; margin-bottom: 34px; }
+  .qa-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+  }
+  .qa-card.fix { border-top: 5px solid var(--emerald); }
+  .qa-card.flaw { border-top: 5px solid var(--rose); }
+  .qa-card.why { border-top: 5px solid var(--gold); }
+
+  .qa-label {
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+  .fix .qa-label { color: #34d399; }
+  .flaw .qa-label { color: #fda4af; }
+  .why .qa-label { color: #fbbf24; }
+
+  .qa-card h2 { font-size: 1.35rem; margin-bottom: 12px; color: #fff; }
+  .qa-card p { margin-bottom: 12px; color: #cbd5e1; font-size: 0.98rem; }
+  .qa-card ul { padding-left: 20px; color: #cbd5e1; }
+  .qa-card li { margin-bottom: 8px; }
+  .formula-pill {
+    display: inline-block;
+    background: #070b14;
+    border: 1px solid var(--border);
+    color: #fde68a;
+    font-family: "Cambria Math", Georgia, serif;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    margin: 6px 6px 10px 0;
+  }
+
+  .quiz-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+  }
+  .quiz-box h2 { font-size: 1.3rem; margin-bottom: 14px; color: var(--cyan); }
+  .q-item {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .q-ans {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    color: #a7f3d0;
+    font-size: 0.94rem;
+  }
+  .q-item.open .q-ans { display: block; }
+
+  .footer-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 28px;
+    gap: 12px;
+  }
+  .nav-link {
+    background: var(--panel-light);
+    color: var(--text);
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-weight: 700;
+  }
+  .nav-link.next { background: var(--cyan); color: #0b1120; border-color: var(--cyan); }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="01-dalton-atommodell.html">1. Dalton (1803)</a>
+  <a href="02-thomson-atommodell.html">2. Thomson (1904)</a>
+  <a href="03-rutherford-atommodell.html">3. Rutherford (1911)</a>
+  <a href="04-bohr-atommodell.html" class="active">4. Bohr (1913)</a>
+  <a href="05-de-broglie-atommodell.html">5. de Broglie (1924)</a>
+  <a href="06-kvantummechanikai-atommodell.html">6. Kvantummodell (1926)</a>
+</nav>
+
+<header>
+  <div class="badge">4. ÁLLOMÁS • 1913 • „A KVANTÁLT HÉJMODELL”</div>
+  <h1>Niels Bohr atommodellje</h1>
+  <p>Az első kvantumos atommodell: megengedett energiaszintek, sugárzásmentes keringés és fotonugrások.</p>
+</header>
+
+<div class="container">
+
+  <!-- SZIMULÁCIÓ -->
+  <div class="sim-grid">
+    <div>
+      <canvas id="simCanvas" width="520" height="300"></canvas>
+    </div>
+    <div class="sim-controls">
+      <div>
+        <h3 style="margin-bottom:8px; color:#fde68a;">Hidrogénatom pályaugrások (Balmer-sorozat)</h3>
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:10px;">
+          Indíts el fotonelnyelést (gerjesztést) vagy elektronugrást magasabb pályáról az <strong>n = 2</strong> szintre, és figyeld a kilépő foton színét és energiáját!
+        </p>
+        <div class="btn-group">
+          <button class="ctrl-btn" onclick="triggerExcite()">⬆️ Gerjesztés (n=1 → n=4)</button>
+          <button class="ctrl-btn" onclick="triggerJump(3, 2, '#ef4444', '656 nm (Vörös, 1,89 eV)')">⬇️ n=3 → n=2 (Hα vörös)</button>
+          <button class="ctrl-btn" onclick="triggerJump(4, 2, '#38bdf8', '486 nm (Kékeszöld, 2,55 eV)')">⬇️ n=4 → n=2 (Hβ türkiz)</button>
+        </div>
+      </div>
+      <div class="info-note" id="simText">
+        <strong>Bohr két posztulátuma:</strong> Az elektron csak meghatározott sugarú, ún. <em>stacionárius pályákon</em> keringhet sugárzás nélkül. Fénykibocsátás csak akkor történik, ha magasabb (E<sub>n</sub>) szintről alacsonyabb (E<sub>m</sub>) szintre ugrik.
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 KÉRDÉS RÉSZLETES KIFEJTÉSE -->
+  <div class="qa-section">
+
+    <div class="qa-card fix">
+      <div class="qa-label">1. kérdés kifejtése</div>
+      <h2>✅ Mit javított ki a Rutherford-modellhez képest?</h2>
+      <p>
+        Niels Bohr 1913-ban úgy mentette meg a Rutherford-féle magos atommodellt az összeomlástól, hogy <strong>beépítette Planck és Einstein kvantumelméletét az atom szerkezetébe</strong>:
+      </p>
+      <ul>
+        <li><strong>Az atom stabilitásának biztosítása (1. posztulátum):</strong> Kimondta, hogy az elektron csak bizonyos diszkrét, ún. <em>stacionárius pályákon</em> (n = 1, 2, 3…) tartózkodhat, ahol a klasszikus elektrodinamikával ellentétben <strong>nem sugároz energiát</strong>. Mivel az n = 1 alapállapotnál alacsonyabb energiaszint nem létezik, az elektron nem tud belezuhanni az atommagba.</li>
+        <li><strong>A hidrogén vonalas színképének hajszálpontos magyarázata (2. posztulátum):</strong> Az atom csak akkor bocsát ki vagy nyel el fényt (fotont), ha az elektron két megengedett pálya között ugrik. Mivel az energiaszintek éles értékek (E<sub>n</sub> = −13,6 eV / n²), a kibocsátott fotonok frekvenciája (h·f = E<sub>n</sub> − E<sub>m</sub>) is csak meghatározott értékeket vehet fel — ez pontosan kiadta a kísérletileg ismert Lyman-, Balmer- és Paschen-színképsorozatokat.</li>
+        <li><strong>A periódusos rendszer héjszerkezetének alapja:</strong> Megalapozta az elektronhéjak (K, L, M…) fogalmát, amellyel értelmezhetővé vált a kémiai elemek periodicitása és a nemesgázok stabilitása.</li>
+      </ul>
+      <div class="formula-pill">rₙ = n² · r₁ (r₁ ≈ 53 pm)</div>
+      <div class="formula-pill">Eₙ = −13,6 eV / n²</div>
+      <div class="formula-pill">h · f = Eₙ − Eₘ</div>
+    </div>
+
+    <div class="qa-card flaw">
+      <div class="qa-label">2. kérdés kifejtése</div>
+      <h2>❌ Mit nem tudott megmagyarázni?</h2>
+      <p>
+        Bár a hidrogénatomnál (és az egyelektronos ionoknál, pl. He⁺, Li²⁺) tökéletesen működött, a kísérleti fizika gyorsan megtalálta a Bohr-modell korlátait:
+      </p>
+      <ul>
+        <li><strong>Többelektronos atomok színképe:</strong> Már a két elektronnal rendelkező <strong>hélium</strong> vagy a nátrium színképvonalait sem tudta pontosan kiszámítani, mert nem tudta kezelni az elektronok közötti elektromos taszítást és kölcsönhatást.</li>
+        <li><strong>A színképvonalak finomszerkezete és intenzitása:</strong> Nagy felbontású spektroszkóppal láthatóvá vált, hogy a hidrogén egyes színképvonalai valójában több, egymáshoz nagyon közeli vonalból állnak (finomszerkezet), és egyes átmenetek sokkal fényesebbek másoknál — erre a modell nem adott magyarázatot.</li>
+        <li><strong>Mágneses és elektromos tér hatása (Zeeman- és Stark-effektus):</strong> Külső mágneses térbe helyezett gázok színképvonalai több részre hasadnak fel, amit az egyszerű körpályás modell nem tudott leírni.</li>
+        <li><strong>A kémiai kötések térbeli irányítottsága:</strong> Nem tudta megmagyarázni, miért tetraéderes a metánmolekula, vagy miért 104,5°-os a vízmolekula kötésszöge.</li>
+      </ul>
+    </div>
+
+    <div class="qa-card why">
+      <div class="qa-label">3. kérdés kifejtése — A mélyebb fizikai ok</div>
+      <h2>🔍 Miért nem tudta megmagyarázni ezeket a modell?</h2>
+      <p>
+        A Bohr-modell alapvető belső ellentmondása az volt, hogy <strong>egy félklasszikus hibrid elmélet volt: ötvözte a klasszikus mechanika pontszerű körpályáit néhány önkényesen bevezetett kvantumszabállyal</strong>:
+      </p>
+      <ul>
+        <li><strong>Nem volt mélyebb elméleti indoklása a kvantálásnak:</strong> Bohr egyszerűen posztulátumként (alapfeltevésként) jelentette ki, hogy az impulzusmomentum csak <em>n · h/(2π)</em> lehet, és hogy a gyorsuló elektron ilyenkor nem sugároz — de nem tudta megmagyarázni, <em>miért</em> engedelmeskedik a természet ennek a szabálynak.</li>
+        <li><strong>Még nem ismerte az elektron hullámtermészetét (de Broglie, 1924):</strong> Mivel az elektront továbbra is egy síkban keringő apró golyónak tekintette, nem látta, hogy az atomi mérettartományban az elektron hullámként viselkedik.</li>
+        <li><strong>Sértette a határozatlansági relációt (Heisenberg, 1927):</strong> Egy jól meghatározott sugarú körpályán keringő elektronnak egyszerre lenne pontos helye és pontos impulzusa — a kvantummechanika szerint ilyen klasszikus pálya a valóságban nem létezik.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- GONDOLKODTATÓ KÉRDÉSEK -->
+  <div class="quiz-box">
+    <h2>🧠 Órai ellenőrző kérdések (kattints a válaszhoz)</h2>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>1. Miért negatív az elektron energiája a Bohr-modellben (pl. E₁ = −13,6 eV)?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        Mert az energia nullpontját ahhoz az állapothoz választjuk, amikor az elektron végtelen távol van a magtól (szabad, nyugalmi állapotban, E = 0). Mivel az elektron kötött állapotban van, kívülről energiát (+13,6 eV-ot) kell közölni vele ahhoz, hogy kiszabadítsuk (ionizáljuk) az atomból.
+      </div>
+    </div>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>2. Melyik ugrásnál lép ki nagyobb frekvenciájú (kékebb) foton: n = 3 → n = 2 vagy n = 4 → n = 2 esetén?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        Az n = 4 → n = 2 ugrásnál, mert nagyobb a két energiaszint közötti különbség (ΔE = 2,55 eV > 1,89 eV), és a h·f = ΔE képlet szerint a nagyobb energiakülönbséghez nagyobb frekvencia (és rövidebb hullámhossz) tartozik.
+      </div>
+    </div>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>3. Miért nevezzük a Bohr-modellt „félklasszikus” elméletnek?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        Mert az elektron mozgását a pályákon még a klasszikus Newton-féle mechanikával és Coulomb-törvénnyel számolta ki, de ezt két nem klasszikus (kvantumos) tiltással egészítette ki: csak bizonyos pályák léteznek, és ott nincs sugárzás.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-nav">
+    <a href="03-rutherford-atommodell.html" class="nav-link">◀ Előző: 3. Rutherford-modell (1911)</a>
+    <a href="05-de-broglie-atommodell.html" class="nav-link next">Következő: 5. de Broglie-modell (1924) ▶</a>
+  </div>
+
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+let t = 0;
+
+let currentN = 2;
+let targetN = 2;
+let animR = 72;
+let photon = null; // { type: 'emit'|'absorb', progress, color, label }
+
+const radii = { 1: 40, 2: 72, 3: 104, 4: 134 };
+
+function triggerExcite() {
+  currentN = 1;
+  animR = radii[1];
+  targetN = 4;
+  photon = { type: 'absorb', progress: 0, color: '#a855f7', label: 'UV foton elnyelés (12,75 eV)' };
+  document.getElementById('simText').innerHTML = '<strong>Gerjesztés (abszorpció):</strong> Az atom elnyel egy pontosan 12,75 eV energiájú UV fotont, és az elektron felugrik az n = 1 alapállapotból az n = 4 gerjesztett szintre.';
+}
+
+function triggerJump(fromN, toN, color, desc) {
+  currentN = fromN;
+  animR = radii[fromN];
+  targetN = toN;
+  photon = { type: 'emit', progress: 0, color: color, label: desc };
+  document.getElementById('simText').innerHTML = `<strong>Fotonkibocsátás (emisszió):</strong> Az elektron visszaugrik az n = ${fromN} pályáról az n = ${toN} pályára, miközben kisugároz egy <strong>${desc}</strong> fotont!`;
+}
+
+function drawWavePacket(x1, y1, x2, y2, color, phase) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  const ux = dx / len, uy = dy / len;
+  const px = -uy, py = ux;
+  for (let s = 0; s <= len; s += 2) {
+    const env = Math.sin((s / len) * Math.PI);
+    const wave = Math.sin(s * 0.45 - phase) * 5 * env;
+    const wx = x1 + ux * s + px * wave;
+    const wy = y1 + uy * s + py * wave;
+    if (s === 0) ctx.moveTo(wx, wy);
+    else ctx.lineTo(wx, wy);
+  }
+  ctx.stroke();
+}
+
+function loop(ts) {
+  t = ts * 0.001;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const cx = 230, cy = 152;
+
+  // Draw quantized shells
+  [1, 2, 3, 4].forEach(n => {
+    const r = radii[n];
+    ctx.strokeStyle = (n === targetN) ? 'rgba(56, 189, 248, 0.65)' : 'rgba(148, 163, 184, 0.25)';
+    ctx.lineWidth = (n === targetN) ? 2 : 1.3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`n=${n}`, cx + r + 4, cy + 4);
+  });
+
+  // Nucleus
+  const grad = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, 11);
+  grad.addColorStop(0, '#fda4af');
+  grad.addColorStop(1, '#e11d48');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('+', cx, cy);
+
+  // Smoothly interpolate radius
+  const destR = radii[targetN];
+  if (photon && photon.type === 'absorb') {
+    photon.progress += 0.016;
+    if (photon.progress < 0.5) {
+      // Photon incoming
+      const p = photon.progress * 2;
+      const sx = 490 - p * (490 - (cx + radii[1]));
+      const sy = 50 + p * (cy - 50);
+      drawWavePacket(sx + 36, sy - 16, sx, sy, photon.color, t * 22);
+    } else if (photon.progress < 1.0) {
+      animR += (destR - animR) * 0.15;
+    } else {
+      photon = null;
+    }
+  } else if (photon && photon.type === 'emit') {
+    photon.progress += 0.015;
+    animR += (destR - animR) * 0.16;
+    if (photon.progress < 1.0) {
+      const p = photon.progress;
+      const sx = cx + destR + p * 170;
+      const sy = cy - 15 - p * 85;
+      drawWavePacket(sx - 38, sy + 18, sx, sy, photon.color, t * 22);
+      ctx.fillStyle = photon.color;
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(photon.label, Math.min(sx - 20, 310), Math.max(sy - 14, 24));
+    } else {
+      photon = null;
+    }
+  } else {
+    animR += (destR - animR) * 0.12;
+  }
+
+  // Electron
+  const ang = t * (3.2 / Math.sqrt(targetN));
+  const ex = cx + Math.cos(ang) * animR;
+  const ey = cy + Math.sin(ang) * animR;
+
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath();
+  ctx.arc(ex, ey, 6.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#0b1120';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('-', ex, ey);
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

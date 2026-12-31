@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2. Thomson-féle atommodell (1904) — Részletes elemzés</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #131c31;
+    --panel-light: #1b2640;
+    --border: #2a3958;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.14);
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.14);
+    --rose: #f43f5e;
+    --rose-soft: rgba(244, 63, 94, 0.14);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.68;
+    padding-bottom: 60px;
+  }
+  nav.top-nav {
+    background: #070b14;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  nav.top-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  nav.top-nav a:hover { color: var(--cyan); border-color: var(--border); }
+  nav.top-nav a.active {
+    background: var(--cyan-soft);
+    color: var(--cyan);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 20px;
+    text-align: center;
+  }
+  header .badge {
+    display: inline-block;
+    background: var(--gold-soft);
+    color: #fde68a;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+    font-weight: 800;
+    margin-bottom: 8px;
+    background: linear-gradient(to right, #fde68a, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p { max-width: 780px; margin: 0 auto; color: var(--muted); }
+  .container { max-width: 1120px; margin: 0 auto; padding: 26px 20px; }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 30px;
+  }
+  @media (max-width: 860px) { .sim-grid { grid-template-columns: 1fr; } }
+
+  canvas {
+    width: 100%;
+    height: 290px;
+    background: #060a13;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .sim-controls {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.ctrl-btn {
+    background: var(--panel-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+  button.ctrl-btn.active, button.ctrl-btn:hover {
+    background: var(--cyan);
+    color: #0b1120;
+    border-color: var(--cyan);
+  }
+  .info-note {
+    background: var(--panel-light);
+    border-left: 4px solid var(--gold);
+    padding: 12px 14px;
+    border-radius: 0 10px 10px 0;
+    font-size: 0.92rem;
+    color: #cbd5e1;
+  }
+
+  .qa-section { display: grid; gap: 22px; margin-bottom: 34px; }
+  .qa-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+  }
+  .qa-card.fix { border-top: 5px solid var(--emerald); }
+  .qa-card.flaw { border-top: 5px solid var(--rose); }
+  .qa-card.why { border-top: 5px solid var(--gold); }
+
+  .qa-label {
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+  .fix .qa-label { color: #34d399; }
+  .flaw .qa-label { color: #fda4af; }
+  .why .qa-label { color: #fbbf24; }
+
+  .qa-card h2 { font-size: 1.35rem; margin-bottom: 12px; color: #fff; }
+  .qa-card p { margin-bottom: 12px; color: #cbd5e1; font-size: 0.98rem; }
+  .qa-card ul { padding-left: 20px; color: #cbd5e1; }
+  .qa-card li { margin-bottom: 8px; }
+  .formula-pill {
+    display: inline-block;
+    background: #070b14;
+    border: 1px solid var(--border);
+    color: #fde68a;
+    font-family: "Cambria Math", Georgia, serif;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    margin: 6px 0 10px 0;
+  }
+
+  .quiz-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+  }
+  .quiz-box h2 { font-size: 1.3rem; margin-bottom: 14px; color: var(--cyan); }
+  .q-item {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .q-ans {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    color: #a7f3d0;
+    font-size: 0.94rem;
+  }
+  .q-item.open .q-ans { display: block; }
+
+  .footer-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 28px;
+    gap: 12px;
+  }
+  .nav-link {
+    background: var(--panel-light);
+    color: var(--text);
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-weight: 700;
+  }
+  .nav-link.next { background: var(--cyan); color: #0b1120; border-color: var(--cyan); }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="01-dalton-atommodell.html">1. Dalton (1803)</a>
+  <a href="02-thomson-atommodell.html" class="active">2. Thomson (1904)</a>
+  <a href="03-rutherford-atommodell.html">3. Rutherford (1911)</a>
+  <a href="04-bohr-atommodell.html">4. Bohr (1913)</a>
+  <a href="05-de-broglie-atommodell.html">5. de Broglie (1924)</a>
+  <a href="06-kvantummechanikai-atommodell.html">6. Kvantummodell (1926)</a>
+</nav>
+
+<header>
+  <div class="badge">2. ÁLLOMÁS • 1904 • „A MAZSOLÁS PUDING-MODELL”</div>
+  <h1>J. J. Thomson atommodellje</h1>
+  <p>Az első szubatomi modell: a negatív elektronok már benne vannak az atomban, de az atommag még ismeretlen.</p>
+</header>
+
+<div class="container">
+
+  <!-- SZIMULÁCIÓ -->
+  <div class="sim-grid">
+    <div>
+      <canvas id="simCanvas" width="520" height="290"></canvas>
+    </div>
+    <div class="sim-controls">
+      <div>
+        <h3 style="margin-bottom:8px; color:#fde68a;">Interaktív szemléltetés</h3>
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:10px;">
+          Hasonlítsd össze Thomson elképzelését a tényleges kísérlettel: mi történik, ha nagy energiájú pozitív α-részecskékkel lövünk át egy ilyen atomot?
+        </p>
+        <div class="btn-group">
+          <button class="ctrl-btn active" onclick="setMode('pudding', this)">1. A „mazsolás puding”</button>
+          <button class="ctrl-btn" onclick="setMode('alpha', this)">2. Jóslat vs. Valóság (1909)</button>
+        </div>
+      </div>
+      <div class="info-note" id="simText">
+        <strong>Thomson elképzelése:</strong> Az atom egy kb. 10⁻¹⁰ m átmérőjű, ritka, egyenletesen eloszló pozitív töltésfelhő, amelyben a negatív elektronok egyensúlyi helyzetük körül rezegnek.
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 KÉRDÉS RÉSZLETES KIFEJTÉSE -->
+  <div class="qa-section">
+
+    <div class="qa-card fix">
+      <div class="qa-label">1. kérdés kifejtése</div>
+      <h2>✅ Mit javított ki a Dalton-modellhez képest?</h2>
+      <p>
+        J. J. Thomson 1897-ben fedezte fel az elektront, majd 1904-ben megalkotta az első olyan atommodellt, amely már <strong>belső szerkezettel és elektromos töltésekkel</strong> ruházta fel az atomot:
+      </p>
+      <ul>
+        <li><strong>Az atom oszthatóságának és elektromos semlegességének összhangja:</strong> Beépítette a negatív töltésű elektronokat az atomba, miközben a pozitív „alapanyag” teljes töltése pontosan kiegyenlítette az elektronok össztöltését (Q<sub>+</sub> + N·(−e) = 0).</li>
+        <li><strong>Az ionizáció és a katódsugarak magyarázata:</strong> Külső hatásra (pl. nagy feszültség vagy dörzsölés) néhány elektron könnyen kiszakadhat a pozitív gömbből — így keletkeznek a katódsugarak (szabad elektronok) és a pozitív töltésű ionok.</li>
+        <li><strong>Fénykibocsátás kísérleti ötlete:</strong> Thomson úgy vélte, hogy az egyensúlyi helyzetükből kimozdított, rezgő elektronok elektromágneses hullámokat (fényt) sugároznak ki, így próbálta magyarázni az atomok fényemisszióját.</li>
+      </ul>
+      <div class="formula-pill">Q(atom) = Q(+) + N · (−e) = 0</div>
+    </div>
+
+    <div class="qa-card flaw">
+      <div class="qa-label">2. kérdés kifejtése</div>
+      <h2>❌ Mit nem tudott megmagyarázni?</h2>
+      <p>
+        A Thomson-modellt mindössze 5–7 évvel később két döntő kísérleti tény söpörte el:
+      </p>
+      <ul>
+        <li><strong>A Rutherford–Geiger–Marsden aranyfólia-kísérlet (1909–1911):</strong> Amikor nagyon vékony aranyfóliát nagy sebességű, pozitív töltésű α-részecskékkel bombáztak, a részecskék 99,99%-a szinte eltérülés nélkül áthaladt, de <strong>kb. minden 8000. részecske 90°-nál nagyobb szögben visszapattant</strong> (szinte visszafordult a forrás felé). A Thomson-modell szerint ekkora eltérülés valószínűsége gyakorlatilag nulla (10⁻³⁵⁰⁰).</li>
+        <li><strong>Az atomok éles, vonalas színképe (spektruma):</strong> A gázok kisülési csövekben nem folytonos szivárványszínképet, hanem kizárólag meghatározott hullámhosszú, éles vonalakat (pl. a hidrogén Balmer-sorozatát) bocsátanak ki. A Thomson-gömbben rezgő elektronok frekvenciái nem adták ki a mért színképvonalak matematikai törvényszerűségeit.</li>
+      </ul>
+    </div>
+
+    <div class="qa-card why">
+      <div class="qa-label">3. kérdés kifejtése — A mélyebb fizikai ok</div>
+      <h2>🔍 Miért nem tudta megmagyarázni ezeket a modell?</h2>
+      <p>
+        A Thomson-modell alapvető tévedése az volt, hogy <strong>a pozitív töltést és az atom tömegét egyenletesen szétterítette az egész atom térfogatában</strong> (R ≈ 10⁻¹⁰ m-es gömbben), ahelyett, hogy egy apró központi tartományba sűrítette volna:
+      </p>
+      <ul>
+        <li><strong>Túl gyenge elektromos térerősség:</strong> A Coulomb-törvény (F = k · Q₁·Q₂ / r²) szerint a taszítóerő annál nagyobb, minél kisebb az <em>r</em> távolság két pontszerű töltés között. Mivel a Thomson-atomban a pozitív töltés nagy térfogaton oszlott szét, az átrepülő α-részecskére ható eredő elektromos mező minden pontban gyenge maradt — legfeljebb 1–2 fokkal tudta volna eltéríteni a lövedéket.</li>
+        <li><strong>Tömegeloszlási hiba:</strong> Az α-részecske közel 7300-szor nehezebb az elektronnál, így az atomban lévő elektronok nem tudták visszapattintani (ahogy egy porszem sem állít meg egy ágyúgolyót). A visszapattanáshoz egy az α-részecskénél is nehezebb, rendkívül kicsi és koncentrált pozitív tömegközéppontra (atommagra) volt szükség.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- GONDOLKODTATÓ KÉRDÉSEK -->
+  <div class="quiz-box">
+    <h2>🧠 Órai ellenőrző kérdések (kattints a válaszhoz)</h2>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>1. Miért hívták a Thomson-modellt „mazsolás pudingnak” (plum pudding)?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        Mert a pozitív töltésű, ritka, folytonos anyag (mint a puding tésztája) töltötte ki az atom egészét, és ebben ültek elszórtan a parányi negatív elektronok (mint a mazsolaszemek).
+      </div>
+    </div>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>2. Miért nem tudták az aranyatomban lévő elektronok visszaverni az α-részecskéket?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        Mert az α-részecske tömege mintegy 7300-szor nagyobb az elektronénál, így az ütközéskor az α-részecske egyszerűen félresöpri az elektronokat anélkül, hogy maga irányt változtatna.
+      </div>
+    </div>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>3. Hogyan tudta Thomson modellje megmagyarázni a negatív és pozitív ionok kialakulását?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        Ha az atom elveszít egy vagy több „mazsolát” (elektront), a pozitív puding töltése túlsúlyba kerül, így pozitív ion jön létre; ha pedig plusz elektront vesz fel, negatív ionná válik.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-nav">
+    <a href="01-dalton-atommodell.html" class="nav-link">◀ Előző: 1. Dalton-modell (1803)</a>
+    <a href="03-rutherford-atommodell.html" class="nav-link next">Következő: 3. Rutherford-modell (1911) ▶</a>
+  </div>
+
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+let mode = 'pudding';
+let t = 0;
+
+function setMode(m, btn) {
+  mode = m;
+  document.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const txt = document.getElementById('simText');
+  if (m === 'pudding') {
+    txt.innerHTML = '<strong>Thomson elképzelése:</strong> Az atom egy kb. 10⁻¹⁰ m átmérőjű, ritka, egyenletesen eloszló pozitív töltésfelhő, amelyben a negatív elektronok egyensúlyi helyzetük körül rezegnek.';
+  } else {
+    txt.innerHTML = '<strong>Jóslat vs. Valóság:</strong> A szétkent pozitív töltés miatt minden α-részecskének egyenesen át kellett volna repülnie (szaggatott nyilak). A valóságban (piros nyíl) néhány részecske élesen visszapattant!';
+  }
+}
+
+function drawElectron(x, y) {
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath();
+  ctx.arc(x, y, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#0b1120';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('-', x, y);
+}
+
+function loop(ts) {
+  t = ts * 0.001;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const cx = 260, cy = 140;
+
+  // Positive diffuse sphere
+  const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 98);
+  grad.addColorStop(0, 'rgba(244, 63, 94, 0.42)');
+  grad.addColorStop(1, 'rgba(244, 63, 94, 0.14)');
+  ctx.fillStyle = grad;
+  ctx.strokeStyle = '#fb7185';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 98, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Plus symbols
+  ctx.fillStyle = 'rgba(253, 164, 175, 0.65)';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center';
+  const plusPts = [[-45,-40],[45,-40],[0,-65],[-60,20],[60,20],[0,65],[-25,8],[25,8]];
+  plusPts.forEach(([dx, dy]) => ctx.fillText('+', cx + dx, cy + dy));
+
+  // Electrons inside
+  const ePts = [[-38,-12],[40,-16],[0,-36],[-30,44],[35,40],[0,28]];
+  ePts.forEach(([dx, dy], i) => {
+    const jx = Math.sin(t * 4 + i) * 3;
+    const jy = Math.cos(t * 3.5 + i) * 3;
+    drawElectron(cx + dx + jx, cy + dy + jy);
+  });
+
+  if (mode === 'pudding') {
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '13px sans-serif';
+    ctx.fillText('Egyenletesen eloszló pozitív töltés + rezgő elektronok', cx, 265);
+  } else {
+    // Thomson predicted straight paths (cyan dashed)
+    const ys = [90, 120, 165, 190];
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 2;
+    ys.forEach(y => {
+      ctx.beginPath();
+      ctx.moveTo(40, y);
+      ctx.lineTo(480, y + (y - 140) * 0.03);
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    // Moving predicted alpha particles
+    for (let i = 0; i < 4; i++) {
+      const p = ((t * 0.65 + i * 0.25) % 1);
+      const ax = 40 + p * 440;
+      const ay = ys[i] + p * (ys[i] - 140) * 0.03;
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(ax, ay, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Actual shocking rebound (rose solid)
+    ctx.strokeStyle = '#f43f5e';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.moveTo(40, 140);
+    ctx.lineTo(245, 140);
+    ctx.lineTo(95, 65);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fda4af';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('Valós mérés: visszapattanás! (Thomson nem tudja megmagyarázni)', cx, 265);
+  }
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5. de Broglie-féle atommodell (1924) — Részletes elemzés</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #131c31;
+    --panel-light: #1b2640;
+    --border: #2a3958;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.14);
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.14);
+    --rose: #f43f5e;
+    --rose-soft: rgba(244, 63, 94, 0.14);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.68;
+    padding-bottom: 60px;
+  }
+  nav.top-nav {
+    background: #070b14;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  nav.top-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  nav.top-nav a:hover { color: var(--cyan); border-color: var(--border); }
+  nav.top-nav a.active {
+    background: var(--cyan-soft);
+    color: var(--cyan);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 20px;
+    text-align: center;
+  }
+  header .badge {
+    display: inline-block;
+    background: var(--cyan-soft);
+    color: var(--cyan);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+    font-weight: 800;
+    margin-bottom: 8px;
+    background: linear-gradient(to right, #fde68a, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p { max-width: 780px; margin: 0 auto; color: var(--muted); }
+  .container { max-width: 1120px; margin: 0 auto; padding: 26px 20px; }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 30px;
+  }
+  @media (max-width: 860px) { .sim-grid { grid-template-columns: 1fr; } }
+
+  canvas {
+    width: 100%;
+    height: 300px;
+    background: #060a13;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .sim-controls {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.ctrl-btn {
+    background: var(--panel-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.86rem;
+    transition: all 0.2s;
+  }
+  button.ctrl-btn.active, button.ctrl-btn:hover {
+    background: var(--cyan);
+    color: #0b1120;
+    border-color: var(--cyan);
+  }
+  button.ctrl-btn.bad.active, button.ctrl-btn.bad:hover {
+    background: var(--rose);
+    color: #fff;
+    border-color: var(--rose);
+  }
+  .info-note {
+    background: var(--panel-light);
+    border-left: 4px solid var(--cyan);
+    padding: 12px 14px;
+    border-radius: 0 10px 10px 0;
+    font-size: 0.92rem;
+    color: #cbd5e1;
+  }
+
+  .qa-section { display: grid; gap: 22px; margin-bottom: 34px; }
+  .qa-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+  }
+  .qa-card.fix { border-top: 5px solid var(--emerald); }
+  .qa-card.flaw { border-top: 5px solid var(--rose); }
+  .qa-card.why { border-top: 5px solid var(--gold); }
+
+  .qa-label {
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+  .fix .qa-label { color: #34d399; }
+  .flaw .qa-label { color: #fda4af; }
+  .why .qa-label { color: #fbbf24; }
+
+  .qa-card h2 { font-size: 1.35rem; margin-bottom: 12px; color: #fff; }
+  .qa-card p { margin-bottom: 12px; color: #cbd5e1; font-size: 0.98rem; }
+  .qa-card ul { padding-left: 20px; color: #cbd5e1; }
+  .qa-card li { margin-bottom: 8px; }
+  .formula-pill {
+    display: inline-block;
+    background: #070b14;
+    border: 1px solid var(--border);
+    color: #fde68a;
+    font-family: "Cambria Math", Georgia, serif;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    margin: 6px 6px 10px 0;
+  }
+
+  .quiz-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+  }
+  .quiz-box h2 { font-size: 1.3rem; margin-bottom: 14px; color: var(--cyan); }
+  .q-item {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .q-ans {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    color: #a7f3d0;
+    font-size: 0.94rem;
+  }
+  .q-item.open .q-ans { display: block; }
+
+  .footer-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 28px;
+    gap: 12px;
+  }
+  .nav-link {
+    background: var(--panel-light);
+    color: var(--text);
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-weight: 700;
+  }
+  .nav-link.next { background: var(--cyan); color: #0b1120; border-color: var(--cyan); }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="01-dalton-atommodell.html">1. Dalton (1803)</a>
+  <a href="02-thomson-atommodell.html">2. Thomson (1904)</a>
+  <a href="03-rutherford-atommodell.html">3. Rutherford (1911)</a>
+  <a href="04-bohr-atommodell.html">4. Bohr (1913)</a>
+  <a href="05-de-broglie-atommodell.html" class="active">5. de Broglie (1924)</a>
+  <a href="06-kvantummechanikai-atommodell.html">6. Kvantummodell (1926)</a>
+</nav>
+
+<header>
+  <div class="badge">5. ÁLLOMÁS • 1924 • „AZ ANYAGHULLÁM-MODELL”</div>
+  <h1>Louis de Broglie hullámmodellje</h1>
+  <p>Miért csak bizonyos elektronpályák léteznek? Mert a mozgó elektron hullámként viselkedik, és csak zárt állóhullámok maradnak fenn!</p>
+</header>
+
+<div class="container">
+
+  <!-- SZIMULÁCIÓ -->
+  <div class="sim-grid">
+    <div>
+      <canvas id="simCanvas" width="520" height="300"></canvas>
+    </div>
+    <div class="sim-controls">
+      <div>
+        <h3 style="margin-bottom:8px; color:#fde68a;">Állóhullám-rezonancia a pályán</h3>
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:10px;">
+          Válassz hullámszámot (n)! Ha a pálya kerülete egész számú hullámhossz (<strong>2rπ = n·λ</strong>), a hullám önmagába záródik. Ha nem egész (pl. n = 3,5), kioltja önmagát!
+        </p>
+        <div class="btn-group">
+          <button class="ctrl-btn" onclick="setWaveN(3, this)">n = 3 (Stabil)</button>
+          <button class="ctrl-btn active" onclick="setWaveN(4, this)">n = 4 (Stabil)</button>
+          <button class="ctrl-btn" onclick="setWaveN(5, this)">n = 5 (Stabil)</button>
+          <button class="ctrl-btn bad" onclick="setWaveN(3.5, this)">n = 3,5 (Kioldódó!)</button>
+        </div>
+      </div>
+      <div class="info-note" id="simText">
+        <strong>n = 4 megengedett állapot:</strong> A pálya kerületén pontosan 4 teljes elektronhullámhossz fér el (2rπ = 4·λ). A hullámhegyek és hullámvölgyek minden körben pontosan fedik egymást: stabil állóhullám alakul ki.
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 KÉRDÉS RÉSZLETES KIFEJTÉSE -->
+  <div class="qa-section">
+
+    <div class="qa-card fix">
+      <div class="qa-label">1. kérdés kifejtése</div>
+      <h2>✅ Mit javított ki a Bohr-modellhez képest?</h2>
+      <p>
+        Louis de Broglie 1924-es doktori értekezésében kimondta a <strong>hullám–részecske kettősség egyetemességét</strong>: ahogy a fényhullámoknak van részecsketermészetük (fotonok), úgy a mozgó anyagi részecskéknek (például az elektronoknak) is van <strong>anyaghullám-természetük</strong> (λ = h / p):
+      </p>
+      <ul>
+        <li><strong>Fizikai magyarázatot adott Bohr önkényes kvantálási szabályára:</strong> Bohr még csak „megparancsolta” az elektronnak, hogy az impulzusmomentuma csak <em>L = n · h/(2π)</em> lehet. De Broglie megmutatta, hogy egy körpályán haladó anyaghullám csak akkor nem oltja ki önmagát destruktív interferenciával, ha a pálya kerülete a hullámhossz egész számú többszöröse: <strong>2rπ = n · λ</strong>. Ebből a feltételből Bohr kvantumszabálya matematikai azonosságként adódik ki!</li>
+        <li><strong>Az elektrondiffrakció megjóslása (1927, Davisson–Germer-kísérlet):</strong> De Broglie elmélete megjósolta, hogy a kristályrácsra bocsátott elektronnyaláb ugyanúgy elhajlási (interferencia-) képet ad, mint a röntgensugárzás — ezt három évvel később kísérletileg is igazolták.</li>
+        <li><strong>A híd megteremtése a klasszikus és a modern kvantummechanika között:</strong> Megmutatta, hogy az atomon belüli elektron nem egy parányi golyó, amely tiltótáblák miatt nem léphet bizonyos helyekre, hanem egy hullámjelenség, amelynek csak meghatározott rezonancia-állapotai (állóhullámai) léteznek.</li>
+      </ul>
+      <div class="formula-pill">λ = h / p = h / (m · v)</div>
+      <div class="formula-pill">2 · r · π = n · λ  ⇒  r · m · v = n · h / (2π)</div>
+    </div>
+
+    <div class="qa-card flaw">
+      <div class="qa-label">2. kérdés kifejtése</div>
+      <h2>❌ Mit nem tudott megmagyarázni?</h2>
+      <p>
+        Bár de Broglie ötlete hatalmas szemléleti áttörést hozott, maga a „körpályára tekert állóhullám” képe még mindig csak átmeneti lépés volt:
+      </p>
+      <ul>
+        <li><strong>Többelektronos atomok szerkezete és színképe:</strong> Továbbra sem tudta pontosan leírni a héliumnál bonyolultabb atomok energiaszintjeit és az elektronok közötti kölcsönhatást.</li>
+        <li><strong>A színképvonalak finomszerkezete és az elektron spinje:</strong> Nem adott választ arra, miért hasadnak fel a színképvonalak mágneses térben, és nem szerepelt benne az elektron saját impulzusmomentuma (a spin).</li>
+        <li><strong>A kémiai kötések háromdimenziós térbeli szerkezete:</strong> A síkbeli hullámgyűrűkből még nem következett, miért irányulnak térben pontosan meghatározott szögekbe a kovalens kötések (pl. szénatom hibridizációja).</li>
+        <li><strong>Az elektron térbeli megtalálási valószínűsége:</strong> Nem tudta megadni, hogy egy adott térfogatelemben mekkora eséllyel található meg az elektron, és hogyan változik az állapota időben külső erőtér hatására.</li>
+      </ul>
+    </div>
+
+    <div class="qa-card why">
+      <div class="qa-label">3. kérdés kifejtése — A mélyebb fizikai ok</div>
+      <h2>🔍 Miért nem tudta megmagyarázni ezeket a modell?</h2>
+      <p>
+        De Broglie modelljének korlátja az volt, hogy <strong>még mindig megőrizte a Bohr-féle egydimenziós, síkbeli körpályákat, és nem rendelkezett egy általános, háromdimenziós hullámegyenlettel</strong>:
+      </p>
+      <ul>
+        <li><strong>Csak szabad vagy egyenletes körmozgásra volt érvényes a képlete:</strong> A <em>λ = h / (m·v)</em> összefüggés csak ott használható közvetlenül, ahol a részecske impulzusa (sebessége) állandó. Az atommag Coulomb-terében azonban az elektron potenciális energiája a távolsággal folyamatosan változik, így nem egy egyszerű szinuszhullámot rajzol egy körvonalra.</li>
+        <li><strong>Síkbeli pálya vs. 3D térbeli hullámfüggvény:</strong> A valóságban az elektron nem egy vékony „drótkarikán” rezeg az atommag körül, hanem a teljes háromdimenziós térben terjedő állóhullámot (orbitált) alkot. Ehhez kellett <strong>Erwin Schrödinger</strong> 1926-os parciális differenciálegyenlete.</li>
+        <li><strong>Még nem volt valószínűségi értelmezése (Max Born, 1926):</strong> De Broglie még valódi fizikai hullámnak gondolta az anyaghullámot; csak később derült ki, hogy a hullámfüggvény négyzetabszolút értéke (|Ψ|²) a részecske megtalálási valószínűségét adja meg.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- GONDOLKODTATÓ KÉRDÉSEK -->
+  <div class="quiz-box">
+    <h2>🧠 Órai ellenőrző kérdések (kattints a válaszhoz)</h2>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>1. Mi történik az elektronhullámmal, ha a pálya kerülete nem egész számú többszöröse a hullámhossznak (pl. 3,5 · λ)?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        Egy teljes körülfordulás után a hullámhegyek pont a hullámvölgyekkel találkoznak, így a hullám destruktív interferenciával kioltja önmagát — ezért ilyen sugáron nem jöhet létre stabil állapot.
+      </div>
+    </div>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>2. Miért nem vesszük észre a hétköznapi életben egy eldobott focilabda de Broglie-hullámhosszát?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        Mert a λ = h / (m·v) képlet számlálójában a rendkívül kicsi Planck-állandó (h ≈ 6,626·10⁻³⁴ J·s) áll, a nevezőben pedig a labda nagy tömege. Így a labda hullámhossza ~10⁻³⁴ méter, ami milliárdszor kisebb egy atommagnál is, ezért semmilyen elhajlást nem okoz.
+      </div>
+    </div>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>3. Melyik kísérlet bizonyította be közvetlenül az elektronok hullámtermészetét?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        Az 1927-es Davisson–Germer-kísérlet, amelyben nikkelkristályról visszaverődő elektronnyaláb ugyanolyan interferencia- (diffrakciós) mintázatot hozott létre, mint a röntgensugarak.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-nav">
+    <a href="04-bohr-atommodell.html" class="nav-link">◀ Előző: 4. Bohr-modell (1913)</a>
+    <a href="06-kvantummechanikai-atommodell.html" class="nav-link next">Következő: 6. Kvantummechanikai modell (1926) ▶</a>
+  </div>
+
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+let waveN = 4;
+let t = 0;
+
+function setWaveN(n, btn) {
+  waveN = n;
+  document.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const txt = document.getElementById('simText');
+  if (Number.isInteger(n)) {
+    txt.innerHTML = `<strong>n = ${n} megengedett állapot:</strong> A pálya kerületén pontosan ${n} teljes elektronhullámhossz fér el (2rπ = ${n}·λ). A hullámhegyek és hullámvölgyek minden körben pontosan fedik egymást: stabil állóhullám alakul ki.`;
+  } else {
+    txt.innerHTML = `<strong>n = 3,5 tiltott állapot:</strong> Mivel a kerület nem egész számú hullámhossz, a hullám egy kör után fáziseltolódással tér vissza (piros szakadás a jobb oldalon), és interferenciával kioltja önmagát!`;
+  }
+}
+
+function loop(ts) {
+  t = ts * 0.001;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const cx = 260, cy = 148;
+  const baseR = 94;
+
+  // Reference Bohr orbit
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+  ctx.setLineDash([4, 4]);
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, baseR, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Nucleus
+  const grad = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, 11);
+  grad.addColorStop(0, '#fda4af');
+  grad.addColorStop(1, '#e11d48');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('+', cx, cy);
+
+  const isStable = Number.isInteger(waveN);
+  const amp = isStable ? 14 * Math.cos(t * 4) : 14;
+  const steps = 320;
+
+  ctx.strokeStyle = isStable ? '#38bdf8' : '#f43f5e';
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+
+  let startPt = null;
+  let endPt = null;
+
+  for (let i = 0; i <= steps; i++) {
+    const theta = (i / steps) * Math.PI * 2;
+    const phaseShift = isStable ? 0 : t * 3;
+    const r = baseR + Math.sin(waveN * theta - phaseShift) * amp;
+    const x = cx + Math.cos(theta) * r;
+    const y = cy + Math.sin(theta) * r;
+    if (i === 0) {
+      ctx.moveTo(x, y);
+      startPt = { x, y };
+    } else {
+      ctx.lineTo(x, y);
+      if (i === steps) endPt = { x, y };
+    }
+  }
+  if (isStable) ctx.closePath();
+  ctx.stroke();
+
+  if (!isStable && startPt && endPt) {
+    // Highlight mismatch gap at theta = 0 / 2pi
+    ctx.strokeStyle = '#fde68a';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(startPt.x, startPt.y);
+    ctx.lineTo(endPt.x, endPt.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath();
+    ctx.arc(startPt.x, startPt.y, 4, 0, Math.PI * 2);
+    ctx.arc(endPt.x, endPt.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fda4af';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('A hullám nem ér össze (kioltás)!', cx, 275);
+  } else {
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`2rπ = ${waveN} · λ  →  Stabil állóhullám`, cx, 275);
+  }
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1. Dalton-féle atommodell (1803) — Részletes elemzés</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #131c31;
+    --panel-light: #1b2640;
+    --border: #2a3958;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.14);
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.14);
+    --rose: #f43f5e;
+    --rose-soft: rgba(244, 63, 94, 0.14);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.68;
+    padding-bottom: 60px;
+  }
+  nav.top-nav {
+    background: #070b14;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  nav.top-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  nav.top-nav a:hover { color: var(--cyan); border-color: var(--border); }
+  nav.top-nav a.active {
+    background: var(--cyan-soft);
+    color: var(--cyan);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 20px;
+    text-align: center;
+  }
+  header .badge {
+    display: inline-block;
+    background: var(--gold-soft);
+    color: #fde68a;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+    font-weight: 800;
+    margin-bottom: 8px;
+    background: linear-gradient(to right, #fde68a, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p { max-width: 780px; margin: 0 auto; color: var(--muted); }
+  .container { max-width: 1120px; margin: 0 auto; padding: 26px 20px; }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 30px;
+  }
+  @media (max-width: 860px) { .sim-grid { grid-template-columns: 1fr; } }
+
+  canvas {
+    width: 100%;
+    height: 290px;
+    background: #060a13;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .sim-controls {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.ctrl-btn {
+    background: var(--panel-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+  button.ctrl-btn.active, button.ctrl-btn:hover {
+    background: var(--cyan);
+    color: #0b1120;
+    border-color: var(--cyan);
+  }
+  .info-note {
+    background: var(--panel-light);
+    border-left: 4px solid var(--gold);
+    padding: 12px 14px;
+    border-radius: 0 10px 10px 0;
+    font-size: 0.92rem;
+    color: #cbd5e1;
+  }
+
+  .qa-section { display: grid; gap: 22px; margin-bottom: 34px; }
+  .qa-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+  }
+  .qa-card.fix { border-top: 5px solid var(--emerald); }
+  .qa-card.flaw { border-top: 5px solid var(--rose); }
+  .qa-card.why { border-top: 5px solid var(--gold); }
+
+  .qa-label {
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+  .fix .qa-label { color: #34d399; }
+  .flaw .qa-label { color: #fda4af; }
+  .why .qa-label { color: #fbbf24; }
+
+  .qa-card h2 { font-size: 1.35rem; margin-bottom: 12px; color: #fff; }
+  .qa-card p { margin-bottom: 12px; color: #cbd5e1; font-size: 0.98rem; }
+  .qa-card ul { padding-left: 20px; color: #cbd5e1; }
+  .qa-card li { margin-bottom: 8px; }
+  .formula-pill {
+    display: inline-block;
+    background: #070b14;
+    border: 1px solid var(--border);
+    color: #fde68a;
+    font-family: "Cambria Math", Georgia, serif;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    margin: 6px 0 10px 0;
+  }
+
+  .quiz-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+  }
+  .quiz-box h2 { font-size: 1.3rem; margin-bottom: 14px; color: var(--cyan); }
+  .q-item {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .q-ans {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    color: #a7f3d0;
+    font-size: 0.94rem;
+  }
+  .q-item.open .q-ans { display: block; }
+
+  .footer-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 28px;
+  }
+  .nav-link {
+    background: var(--panel-light);
+    color: var(--text);
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-weight: 700;
+  }
+  .nav-link.next { background: var(--cyan); color: #0b1120; border-color: var(--cyan); }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="01-dalton-atommodell.html" class="active">1. Dalton (1803)</a>
+  <a href="02-thomson-atommodell.html">2. Thomson (1904)</a>
+  <a href="03-rutherford-atommodell.html">3. Rutherford (1911)</a>
+  <a href="04-bohr-atommodell.html">4. Bohr (1913)</a>
+  <a href="05-de-broglie-atommodell.html">5. de Broglie (1924)</a>
+  <a href="06-kvantummechanikai-atommodell.html">6. Kvantummodell (1926)</a>
+</nav>
+
+<header>
+  <div class="badge">1. ÁLLOMÁS • 1803 • „A BILIÁRDGOLYÓ-MODELL”</div>
+  <h1>John Dalton atommodellje</h1>
+  <p>Az ókori filozófiai sejtéstől az első mérhető, kísérleti kémiai törvényekre épülő atomelméletig.</p>
+</header>
+
+<div class="container">
+
+  <!-- SZIMULÁCIÓ -->
+  <div class="sim-grid">
+    <div>
+      <canvas id="simCanvas" width="520" height="290"></canvas>
+    </div>
+    <div class="sim-controls">
+      <div>
+        <h3 style="margin-bottom:8px; color:#fde68a;">Interaktív szemléltetés</h3>
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:10px;">
+          Válts nézetet: nézd meg, hogyan képzelte el Dalton az elemeket és a kémiai egyesülést, illetve hol bukott meg a modell a katódsugárcsőben!
+        </p>
+        <div class="btn-group">
+          <button class="ctrl-btn active" onclick="setMode('atoms', this)">1. Elemek és vegyületek</button>
+          <button class="ctrl-btn" onclick="setMode('cathode', this)">2. A megdöntő kísérlet (1897)</button>
+        </div>
+      </div>
+      <div class="info-note" id="simText">
+        <strong>Dalton elképzelése:</strong> Minden elem tömör, oszthatatlan, belső szerkezet nélküli gömbökből áll. Kémiai reakcióban (pl. 2 H + O → H₂O) az atomok nem alakulnak át, csak egész számú arányban összekapcsolódnak.
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 KÉRDÉS RÉSZLETES KIFEJTÉSE -->
+  <div class="qa-section">
+
+    <div class="qa-card fix">
+      <div class="qa-label">1. kérdés kifejtése</div>
+      <h2>✅ Mit javított ki és mit alapozott meg az előző elképzelésekhez képest?</h2>
+      <p>
+        Dalton előtt (Démokritosztól a 18. század végéig) az atom csupán <strong>filozófiai gondolatkísérlet</strong> volt, amelyhez nem tartoztak mérhető mennyiségek. Dalton az atomfogalmat egzakt természettudományos elméletté emelte:
+      </p>
+      <ul>
+        <li><strong>A tömegmegmaradás törvényének (Lavoisier) magyarázata:</strong> Mivel a kémiai reakciók során az atomok nem keletkeznek és nem pusztulnak el, csupán átrendeződnek, a zárt rendszer össztömege változatlan marad.</li>
+        <li><strong>Az állandó súlyviszonyok törvénye (Proust):</strong> Egy adott vegyületben az alkotó elemek tömegaránya mindig ugyanaz (pl. a vízben a hidrogén és az oxigén tömegaránya mindig 1:8), mert minden vízmolekulában ugyanannyi H- és O-atom kapcsolódik össze.</li>
+        <li><strong>A többszörös súlyviszonyok törvénye:</strong> Ha két elem többféle vegyületet is alkot (pl. szén-monoxid: CO és szén-dioxid: CO₂), az egyik elem tömegei mindig kis egész számok arányában (1:2) viszonylanak egymáshoz, hiszen fél vagy harmad atom nem létezik.</li>
+      </ul>
+      <div class="formula-pill">m(reagensek) = m(termékek)  |  N(A) : N(B) = kis egész számok aránya</div>
+    </div>
+
+    <div class="qa-card flaw">
+      <div class="qa-label">2. kérdés kifejtése</div>
+      <h2>❌ Mit nem tudott megmagyarázni?</h2>
+      <p>
+        A 19. század második felében sorra jelentek meg azok a kísérleti felfedezések, amelyekre a Dalton-modell semmilyen választ nem adott:
+      </p>
+      <ul>
+        <li><strong>Elektromos jelenségek és dörzselektromosság:</strong> Nem tudta megmagyarázni, hogyan tehet szert egy semleges anyag pozitív vagy negatív töltésre dörzsölés hatására.</li>
+        <li><strong>Elektrolízis (Faraday törvényei):</strong> Oldatokon áramot átvezetve az anyagok töltött részecskék (ionok) formájában válnak ki az elektródákon – az atom tehát képes töltést felvenni vagy leadni.</li>
+        <li><strong>Katódsugarak és az elektron felfedezése (1897):</strong> Ritkított gázon nagyfeszültséget átvezetve a katódból kilépő sugárzás (elektronnyaláb) eltéríthető elektromos és mágneses térrel. J. J. Thomson kimérte, hogy ezek a részecskék közel <strong>2000-szer könnyebbek a legkönnyebb atomnál (a hidrogénnél)</strong>, és bármilyen fémből előállíthatók.</li>
+        <li><strong>Természetes radioaktivitás (1896):</strong> Becquerel és a Curie házaspár felfedezte, hogy egyes nehéz atomok (pl. urán, rádium) spontán módon sugarakat bocsátanak ki és más elemekké alakulnak át – vagyis az atom nem elpusztíthatatlan és nem megváltoztathatatlan.</li>
+      </ul>
+    </div>
+
+    <div class="qa-card why">
+      <div class="qa-label">3. kérdés kifejtése — A mélyebb fizikai ok</div>
+      <h2>🔍 Miért nem tudta megmagyarázni ezeket a modell?</h2>
+      <p>
+        Dalton kudarcának egyetlen, alapvető oka az volt, hogy <strong>az atomot teljesen tömör, belső szerkezet nélküli, oszthatatlan elemi egységnek („biliárdgolyónak”) tételezte fel</strong> (innen ered maga az <em>atomosz = oszthatatlan</em> görög elnevezés is).
+      </p>
+      <p>
+        Mivel a modellben <strong>nem léteztek szubatomi (atomon belüli) részecskék és elektromos töltések</strong>:
+      </p>
+      <ul>
+        <li>Nem volt honnan „leszakadnia” az atomnál kisebb elektronnak a katódsugárcsőben.</li>
+        <li>Nem volt miért két atomnak vonzania egymást (a kémiai kötés valódi, elektromos természete rejtve maradt; Dalton csak képzeletbeli „kampókkal” tudta elképzelni az összekapcsolódást).</li>
+        <li>Nem volt belső szerkezet, amely átalakulhatott volna radioaktív bomláskor vagy fénykibocsátáskor.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- GONDOLKODTATÓ KÉRDÉSEK -->
+  <div class="quiz-box">
+    <h2>🧠 Órai ellenőrző kérdések (kattints a válaszhoz)</h2>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>1. Miért volt a többszörös súlyviszonyok törvénye (pl. CO és CO₂) erős bizonyíték az atomok létezésére?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        Mert ha az anyag folytonos lenne, a szén és az oxigén bármilyen tetszőleges tömegarányban egyesülhetne. Az, hogy az oxigén tömege adott szénmennyiséghez viszonyítva mindig 1:2 arányban ugrik, arra utal, hogy az anyag diszkrét, egész darabokból (atomokból) épül fel.
+      </div>
+    </div>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>2. Melyik két 19. század végi felfedezés cáfolta meg közvetlenül Dalton „oszthatatlan és elpusztíthatatlan” jelzőjét?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        1. Az elektron felfedezése (1897, J. J. Thomson), amely megmutatta, hogy az atomnál kisebb építőelemek is léteznek.<br>
+        2. A radioaktivitás felfedezése (1896, Becquerel), amely igazolta, hogy az atomok spontán átalakulhatnak más elemek atomjaivá.
+      </div>
+    </div>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>3. Mi az, ami a Dalton-modellből ma is igaz marad a kémiában?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        Az, hogy a közönséges kémiai reakciókban az atomok megőrzik azonosságukat (nem alakulnak át más elemmé), és egész számú arányban kapcsolódnak össze molekulákká.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-nav">
+    <span></span>
+    <a href="02-thomson-atommodell.html" class="nav-link next">Következő: 2. Thomson-modell (1904) ▶</a>
+  </div>
+
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+let mode = 'atoms';
+let t = 0;
+
+function setMode(m, btn) {
+  mode = m;
+  document.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const txt = document.getElementById('simText');
+  if (m === 'atoms') {
+    txt.innerHTML = '<strong>Dalton elképzelése:</strong> Minden elem tömör, oszthatatlan, belső szerkezet nélküli gömbökből áll. Kémiai reakcióban (pl. 2 H + O → H₂O) az atomok nem alakulnak át, csak egész számú arányban összekapcsolódnak.';
+  } else {
+    txt.innerHTML = '<strong>A megdöntő kísérlet (1897, Thomson):</strong> A vákuumcsőben a katódból kilépő sugárzás (elektronok) elektromos térben a pozitív lemez felé hajlik, és tömegük az atom töredéke. Az atom tehát mégsem oszthatatlan!';
+  }
+}
+
+function drawSphere(x, y, r, c1, c2, label) {
+  const g = ctx.createRadialGradient(x - r*0.3, y - r*0.3, r*0.1, x, y, r);
+  g.addColorStop(0, c1);
+  g.addColorStop(1, c2);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, x, y);
+}
+
+function loop(ts) {
+  t = ts * 0.001;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (mode === 'atoms') {
+    // Left: separate solid atoms
+    const bob = Math.sin(t * 2.5) * 5;
+    drawSphere(85, 110 + bob, 22, '#bae6fd', '#0284c7', 'H');
+    drawSphere(85, 185 - bob, 22, '#bae6fd', '#0284c7', 'H');
+    drawSphere(165, 148 + bob*0.6, 36, '#fecaca', '#dc2626', 'O');
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('→', 245, 148);
+
+    // Right: combined H2O molecule (solid spheres touching)
+    const mx = 365;
+    const my = 148 + Math.cos(t * 2) * 4;
+    drawSphere(mx, my, 36, '#fecaca', '#dc2626', 'O');
+    drawSphere(mx - 42, my + 26, 22, '#bae6fd', '#0284c7', 'H');
+    drawSphere(mx + 42, my + 26, 22, '#bae6fd', '#0284c7', 'H');
+
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '13px sans-serif';
+    ctx.fillText('Tömör, belső szerkezet nélküli gömbök (2 H + O → H₂O)', 260, 258);
+  } else {
+    // Cathode ray tube
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(35, 65, 450, 160, 80);
+    ctx.stroke();
+
+    // Cathode & Anode
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(65, 115, 10, 60);
+    ctx.fillText('Katód (-)', 70, 100);
+
+    ctx.fillRect(145, 105, 8, 32);
+    ctx.fillRect(145, 153, 8, 32);
+    ctx.fillText('Anód (+)', 150, 92);
+
+    // Deflection plates
+    ctx.fillStyle = '#f43f5e';
+    ctx.fillRect(220, 85, 110, 8);
+    ctx.fillStyle = '#fda4af';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('+ lemez', 275, 76);
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(220, 197, 110, 8);
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillText('- lemez', 275, 218);
+
+    // Electron beam curving upwards toward + plate
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(75, 145);
+    ctx.lineTo(220, 145);
+    ctx.quadraticCurveTo(310, 145, 455, 95);
+    ctx.stroke();
+
+    // Moving electron dots
+    for (let i = 0; i < 6; i++) {
+      const p = ((t * 0.7 + i / 6) % 1);
+      const ex = 75 + p * 380;
+      let ey = 145;
+      if (ex > 220) {
+        const u = (ex - 220) / 235;
+        ey = 145 - u * u * 50;
+      }
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(ex, ey, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#fda4af';
+    ctx.font = '13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Az elektron (m ≈ m_H / 1836) kisebb, mint az atom → az atom osztható!', 260, 258);
+  }
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

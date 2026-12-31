@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3. Rutherford-féle atommodell (1911) — Részletes elemzés</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #131c31;
+    --panel-light: #1b2640;
+    --border: #2a3958;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.14);
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.14);
+    --rose: #f43f5e;
+    --rose-soft: rgba(244, 63, 94, 0.14);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.68;
+    padding-bottom: 60px;
+  }
+  nav.top-nav {
+    background: #070b14;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  nav.top-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  nav.top-nav a:hover { color: var(--cyan); border-color: var(--border); }
+  nav.top-nav a.active {
+    background: var(--cyan-soft);
+    color: var(--cyan);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 20px;
+    text-align: center;
+  }
+  header .badge {
+    display: inline-block;
+    background: var(--gold-soft);
+    color: #fde68a;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+    font-weight: 800;
+    margin-bottom: 8px;
+    background: linear-gradient(to right, #fde68a, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p { max-width: 780px; margin: 0 auto; color: var(--muted); }
+  .container { max-width: 1120px; margin: 0 auto; padding: 26px 20px; }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 30px;
+  }
+  @media (max-width: 860px) { .sim-grid { grid-template-columns: 1fr; } }
+
+  canvas {
+    width: 100%;
+    height: 290px;
+    background: #060a13;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .sim-controls {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.ctrl-btn {
+    background: var(--panel-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+  button.ctrl-btn.active, button.ctrl-btn:hover {
+    background: var(--cyan);
+    color: #0b1120;
+    border-color: var(--cyan);
+  }
+  .info-note {
+    background: var(--panel-light);
+    border-left: 4px solid var(--gold);
+    padding: 12px 14px;
+    border-radius: 0 10px 10px 0;
+    font-size: 0.92rem;
+    color: #cbd5e1;
+  }
+
+  .qa-section { display: grid; gap: 22px; margin-bottom: 34px; }
+  .qa-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+  }
+  .qa-card.fix { border-top: 5px solid var(--emerald); }
+  .qa-card.flaw { border-top: 5px solid var(--rose); }
+  .qa-card.why { border-top: 5px solid var(--gold); }
+
+  .qa-label {
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+  .fix .qa-label { color: #34d399; }
+  .flaw .qa-label { color: #fda4af; }
+  .why .qa-label { color: #fbbf24; }
+
+  .qa-card h2 { font-size: 1.35rem; margin-bottom: 12px; color: #fff; }
+  .qa-card p { margin-bottom: 12px; color: #cbd5e1; font-size: 0.98rem; }
+  .qa-card ul { padding-left: 20px; color: #cbd5e1; }
+  .qa-card li { margin-bottom: 8px; }
+  .formula-pill {
+    display: inline-block;
+    background: #070b14;
+    border: 1px solid var(--border);
+    color: #fde68a;
+    font-family: "Cambria Math", Georgia, serif;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    margin: 6px 0 10px 0;
+  }
+
+  .quiz-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+  }
+  .quiz-box h2 { font-size: 1.3rem; margin-bottom: 14px; color: var(--cyan); }
+  .q-item {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .q-ans {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    color: #a7f3d0;
+    font-size: 0.94rem;
+  }
+  .q-item.open .q-ans { display: block; }
+
+  .footer-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 28px;
+    gap: 12px;
+  }
+  .nav-link {
+    background: var(--panel-light);
+    color: var(--text);
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-weight: 700;
+  }
+  .nav-link.next { background: var(--cyan); color: #0b1120; border-color: var(--cyan); }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="01-dalton-atommodell.html">1. Dalton (1803)</a>
+  <a href="02-thomson-atommodell.html">2. Thomson (1904)</a>
+  <a href="03-rutherford-atommodell.html" class="active">3. Rutherford (1911)</a>
+  <a href="04-bohr-atommodell.html">4. Bohr (1913)</a>
+  <a href="05-de-broglie-atommodell.html">5. de Broglie (1924)</a>
+  <a href="06-kvantummechanikai-atommodell.html">6. Kvantummodell (1926)</a>
+</nav>
+
+<header>
+  <div class="badge">3. ÁLLOMÁS • 1911 • „A NAPRENDSZER-MODELL”</div>
+  <h1>Ernest Rutherford atommodellje</h1>
+  <p>Az atommag felfedezése: az atom szinte teljesen üres tér, de a klasszikus fizika szerint ez a szerkezet egy pillanatig sem maradhatna fenn.</p>
+</header>
+
+<div class="container">
+
+  <!-- SZIMULÁCIÓ -->
+  <div class="sim-grid">
+    <div>
+      <canvas id="simCanvas" width="520" height="290"></canvas>
+    </div>
+    <div class="sim-controls">
+      <div>
+        <h3 style="margin-bottom:8px; color:#fde68a;">Interaktív szemléltetés</h3>
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:10px;">
+          Nézd meg Rutherford diadalát (α-szórás a központi atommagon), majd kapcsold be a klasszikus elektrodinamika jóslatát, amely halálra ítélte a modellt!
+        </p>
+        <div class="btn-group">
+          <button class="ctrl-btn active" onclick="setMode('scatter', this)">1. α-részecske szórás (1911)</button>
+          <button class="ctrl-btn" onclick="setMode('collapse', this)">2. Klasszikus sugárzási katasztrófa</button>
+        </div>
+      </div>
+      <div class="info-note" id="simText">
+        <strong>Rutherford diadala:</strong> A legtöbb α-részecske akadálytalanul átrepül az atom üres terén. Csak az a kevés részecske pattan vissza élesen, amelyik telibe találja a parányi, nehéz, pozitív atommagot.
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 KÉRDÉS RÉSZLETES KIFEJTÉSE -->
+  <div class="qa-section">
+
+    <div class="qa-card fix">
+      <div class="qa-label">1. kérdés kifejtése</div>
+      <h2>✅ Mit javított ki a Thomson-modellhez képest?</h2>
+      <p>
+        Ernest Rutherford (Geiger és Marsden 1909-es aranyfólia-mérései alapján) 1911-ben gyökeresen átalakította az atomról alkotott képet, és <strong>felfedezte az atommagot</strong>:
+      </p>
+      <ul>
+        <li><strong>A tömeg és a pozitív töltés koncentrálása:</strong> Bebizonyította, hogy az atom tömegének több mint 99,9%-a és teljes pozitív töltése egy parányi, mindössze <strong>10⁻¹⁵ – 10⁻¹⁴ méter</strong> átmérőjű központi tartományban, az <em>atommagban</em> sűrűsödik össze (miközben maga az atom ~10⁻¹⁰ m, tehát tízezerszer nagyobb).</li>
+        <li><strong>Az α-szórási kísérlet pontos matematikai magyarázata:</strong> Mivel az atom szinte teljesen üres tér (benne keringenek a könnyű elektronok), az α-részecskék 99,99%-a eltérülés nélkül áthalad. Ha viszont egy α-részecske rendkívül közel kerül a pontszerűnek tekinthető, nagy pozitív töltésű maghoz, az erős Coulomb-taszítás (F = k·Q₁Q₂/r²) akár 180°-kal is visszafordítja.</li>
+        <li><strong>A rendszám fizikai jelentése:</strong> A szórási szögek eloszlásából meg lehetett határozni az atommag pozitív töltését (+Z·e), ami megalapozta a periódusos rendszer rendszám szerinti felépítését.</li>
+      </ul>
+      <div class="formula-pill">R(atom) ≈ 10⁻¹⁰ m  ≫  R(atommag) ≈ 10⁻¹⁵ m</div>
+    </div>
+
+    <div class="qa-card flaw">
+      <div class="qa-label">2. kérdés kifejtése</div>
+      <h2>❌ Mit nem tudott megmagyarázni?</h2>
+      <p>
+        Bár a Rutherford-modell zseniálisan leírta az α-részecskék szórását, két alapvető tapasztalati ténynek azonnal ellentmondott:
+      </p>
+      <ul>
+        <li><strong>Az atomok stabilitása (a világ létezése):</strong> A klasszikus fizika törvényeit alkalmazva a keringő elektronnak nem szabadna stabil pályán maradnia — az atomnak a keletkezése után <strong>10⁻¹¹ másodpercen belül össze kellene omlania</strong>, miközben az elektron belezuhan az atommagba.</li>
+        <li><strong>A gázok vonalas színképe (spektruma):</strong> Ha az elektron spirálpályán zuhanna a mag felé, keringési frekvenciája folyamatosan nőne, ezért minden lehetséges hullámhosszú fényt (folytonos szivárványszínképet) kellene kibocsátania. A valóságban a gerjesztett gázok (pl. hidrogénlámpa) kizárólag éles, meghatározott hullámhosszú <strong>vonalas színképet</strong> adnak.</li>
+        <li><strong>A kémiai elemek azonossága:</strong> A klasszikus mechanikában egy bolygó (vagy elektron) bármilyen sugarú pályán keringhetne. Ha minden atomban más sugáron keringenének az elektronok, két hidrogénatom sem lenne egyforma méretű és kémiai tulajdonságú.</li>
+      </ul>
+    </div>
+
+    <div class="qa-card why">
+      <div class="qa-label">3. kérdés kifejtése — A mélyebb fizikai ok</div>
+      <h2>🔍 Miért nem tudta megmagyarázni ezeket a modell?</h2>
+      <p>
+        Rutherford hibája az volt, hogy <strong>a makroszkopikus bolygómozgás (Newton) és a klasszikus elektrodinamika (Maxwell) törvényeit változtatás nélkül alkalmazta az atomi mérettartományra</strong>:
+      </p>
+      <ul>
+        <li><strong>A gyorsuló töltés sugárzási kényszere (Maxwell-egyenletek):</strong> A körpályán mozgó elektron irányváltozása miatt állandóan centripetális gyorsulással mozog (a<sub>cp</sub> = v²/r). A klasszikus elektrodinamika egyik alaptétele szerint <em>minden gyorsuló elektromos töltés folyamatosan elektromágneses hullámokat sugároz ki</em>.</li>
+        <li><strong>Energiavesztés és spirálpálya:</strong> A kisugárzott fényhullámok energiát visznek el az elektrontól. Mivel csökken a mechanikai energiája, a Coulomb-vonzás egyre közelebb húzza a maghoz, miközben a keringési frekvencia folytonosan nő — egészen a magba való becsapódásig.</li>
+        <li><strong>A kvantálás hiánya:</strong> A modellből hiányzott Planck és Einstein felismerése, miszerint az atomi világban az energia és az impulzusmomentum <strong>kvantált</strong> (csak meghatározott, diszkrét értékeket vehet fel), és létezik egy stabil alapállapot, amelyből az elektron már nem tud további energiát kisugározni.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- GONDOLKODTATÓ KÉRDÉSEK -->
+  <div class="quiz-box">
+    <h2>🧠 Órai ellenőrző kérdések (kattints a válaszhoz)</h2>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>1. Ha az atommag akkora lenne, mint egy borsószem a focipálya közepén, hol helyezkednének el az elektronok?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        A stadion lelátójának legfelső sorában! Mivel az atom átmérője (10⁻¹⁰ m) nagyjából 10 000 – 100 000-szerese az atommagénak (10⁻¹⁵ m), az atom térfogatának szinte egésze üres tér.
+      </div>
+    </div>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>2. Miért nem zuhan bele a Föld a Napba ugyanúgy, ahogy a klasszikus fizika szerint az elektronnak bele kellene zuhannia az atommagba?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        Mert a Föld elektromosan semleges, a gravitációs sugárzása pedig elhanyagolhatóan kicsi. Az elektron viszont elektromos töltéssel rendelkezik, és a gyorsuló töltés erős elektromágneses sugárzást bocsát ki (a klasszikus elmélet szerint).
+      </div>
+    </div>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>3. Milyen színképet jósolt a Rutherford-modell a hidrogéngázra, és mit mérünk valójában?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        Folytonos színképet jósolt (ahogy az elektron fokozatosan gyorsulva zuhan befelé), valójában azonban éles vonalas színképet mérünk.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-nav">
+    <a href="02-thomson-atommodell.html" class="nav-link">◀ Előző: 2. Thomson-modell (1904)</a>
+    <a href="04-bohr-atommodell.html" class="nav-link next">Következő: 4. Bohr-modell (1913) ▶</a>
+  </div>
+
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+let mode = 'scatter';
+let t = 0;
+let collapseProg = 0;
+
+function setMode(m, btn) {
+  mode = m;
+  collapseProg = 0;
+  document.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const txt = document.getElementById('simText');
+  if (m === 'scatter') {
+    txt.innerHTML = '<strong>Rutherford diadala:</strong> A legtöbb α-részecske akadálytalanul átrepül az atom üres terén. Csak az a kevés részecske pattan vissza élesen, amelyik telibe találja a parányi, nehéz, pozitív atommagot.';
+  } else {
+    txt.innerHTML = '<strong>Klasszikus sugárzási katasztrófa:</strong> Maxwell törvényei szerint a körpályán gyorsuló elektron folyamatosan elektromágneses hullámokat sugároz, energiát veszít, és 10⁻¹¹ s alatt spirálpályán a magba zuhan!';
+  }
+}
+
+function drawNucleus(cx, cy, r) {
+  const g = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, r);
+  g.addColorStop(0, '#fda4af');
+  g.addColorStop(1, '#e11d48');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('+', cx, cy);
+}
+
+function drawElectron(x, y) {
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath();
+  ctx.arc(x, y, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#0b1120';
+  ctx.font = 'bold 9px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('-', x, y);
+}
+
+function loop(ts) {
+  t = ts * 0.001;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const cx = 275, cy = 140;
+
+  // Faint outer boundary of atom
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+  ctx.setLineDash([4, 4]);
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 108, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  drawNucleus(cx, cy, 12);
+
+  if (mode === 'scatter') {
+    // Orbiting electrons
+    [58, 92].forEach((r, idx) => {
+      const a = t * (2.2 - idx * 0.5) + idx * 1.8;
+      drawElectron(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    });
+
+    // Alpha trajectories
+    const beams = [
+      { y0: 55, bend: -12 },
+      { y0: 95, bend: -35 },
+      { y0: 140, rebound: true },
+      { y0: 185, bend: 35 },
+      { y0: 225, bend: 12 }
+    ];
+
+    beams.forEach((b, idx) => {
+      ctx.strokeStyle = b.rebound ? '#f43f5e' : 'rgba(253, 230, 138, 0.45)';
+      ctx.lineWidth = b.rebound ? 2.4 : 1.5;
+      ctx.beginPath();
+      if (!b.rebound) {
+        ctx.moveTo(30, b.y0);
+        ctx.quadraticCurveTo(cx, b.y0, 495, b.y0 + b.bend);
+      } else {
+        ctx.moveTo(30, 140);
+        ctx.lineTo(cx - 20, 140);
+        ctx.lineTo(75, 72);
+      }
+      ctx.stroke();
+
+      // Animated alpha dot
+      const p = ((t * 0.55 + idx * 0.19) % 1);
+      let ax, ay;
+      if (!b.rebound) {
+        ax = 30 + p * 465;
+        const u = Math.max(0, (ax - cx) / 220);
+        ay = b.y0 + u * b.bend;
+      } else {
+        if (p < 0.5) {
+          const u = p * 2;
+          ax = 30 + u * (cx - 50);
+          ay = 140;
+        } else {
+          const u = (p - 0.5) * 2;
+          ax = (cx - 20) + u * (75 - (cx - 20));
+          ay = 140 + u * (72 - 140);
+        }
+      }
+      ctx.fillStyle = b.rebound ? '#f43f5e' : '#fde68a';
+      ctx.beginPath();
+      ctx.arc(ax, ay, 4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Parányi, nehéz atommag + hatalmas üres tér', cx, 270);
+  } else {
+    // Spiral collapse + emitted EM wave rings
+    collapseProg = (collapseProg + 0.0045) % 1;
+    const r = 104 * (1 - collapseProg) + 12 * collapseProg;
+    const ang = collapseProg * 26;
+
+    // Spiral trail
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let u = 0; u <= collapseProg; u += 0.01) {
+      const sr = 104 * (1 - u) + 12 * u;
+      const sa = u * 26;
+      const sx = cx + Math.cos(sa) * sr;
+      const sy = cy + Math.sin(sa) * sr;
+      if (u === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+
+    // Expanding EM radiation waves
+    for (let w = 0; w < 3; w++) {
+      const wr = ((t * 70 + w * 45) % 135);
+      ctx.strokeStyle = `rgba(253, 230, 138, ${0.45 * (1 - wr / 135)})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, wr, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    drawElectron(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+
+    ctx.fillStyle = '#fda4af';
+    ctx.font = '13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('A gyorsuló elektron sugároz → spirálpályán a magba zuhan!', cx, 270);
+  }
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

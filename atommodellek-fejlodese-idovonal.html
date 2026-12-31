@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Az atommodellek fejlődése — Interaktív idővonal és szimulátor</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #131c31;
+    --panel-light: #1b2640;
+    --border: #2a3958;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.14);
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.14);
+    --rose: #f43f5e;
+    --rose-soft: rgba(244, 63, 94, 0.14);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding-bottom: 60px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 34px 20px;
+    text-align: center;
+  }
+
+  header .badge {
+    display: inline-block;
+    background: var(--cyan-soft);
+    color: var(--cyan);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  header h1 {
+    font-size: clamp(1.55rem, 3.3vw, 2.45rem);
+    font-weight: 800;
+    margin-bottom: 10px;
+    background: linear-gradient(to right, #fde68a, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  header p {
+    max-width: 800px;
+    margin: 0 auto;
+    color: var(--muted);
+    font-size: 1.02rem;
+  }
+
+  .container {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 26px 20px;
+  }
+
+  .section-title {
+    font-size: 1.38rem;
+    font-weight: 700;
+    margin: 30px 0 16px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .section-title:first-child { margin-top: 4px; }
+
+  /* TIMELINE BAR */
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  @media (max-width: 1024px) {
+    .timeline-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .timeline-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .model-tab {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    position: relative;
+  }
+
+  .model-tab:hover {
+    border-color: var(--cyan);
+    transform: translateY(-2px);
+  }
+
+  .model-tab.active {
+    background: var(--panel-light);
+    border-color: var(--cyan);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.22);
+  }
+
+  .tab-step {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+
+  .tab-year {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #fde68a;
+    margin: 2px 0;
+  }
+
+  .tab-name {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+  }
+
+  .tab-nick {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* MAIN STAGE: CANVAS + DETAILS */
+  .stage-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.45fr;
+    gap: 22px;
+    align-items: start;
+  }
+
+  @media (max-width: 940px) {
+    .stage-grid { grid-template-columns: 1fr; }
+  }
+
+  .canvas-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+  }
+
+  canvas#atomCanvas {
+    width: 100%;
+    height: 330px;
+    background: #060a13;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+
+  .canvas-caption {
+    margin-top: 10px;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .btn {
+    background: var(--panel-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+
+  .btn:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .btn-accent {
+    background: var(--cyan);
+    color: #0b1120;
+    border-color: var(--cyan);
+  }
+  .btn-accent:hover {
+    background: #7dd3fc;
+    color: #0b1120;
+  }
+
+  /* DETAIL CARDS */
+  .detail-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .header-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--cyan);
+    border-radius: 14px;
+    padding: 18px 22px;
+  }
+
+  .header-box h2 {
+    font-size: 1.45rem;
+    margin-bottom: 4px;
+  }
+
+  .header-meta {
+    color: var(--cyan);
+    font-weight: 600;
+    font-size: 0.92rem;
+    margin-bottom: 10px;
+  }
+
+  .header-desc {
+    color: #cbd5e1;
+    font-size: 0.96rem;
+  }
+
+  .logic-box {
+    border-radius: 14px;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+  }
+
+  .box-fix {
+    background: var(--emerald-soft);
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+  .box-fix h3 { color: #34d399; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+
+  .box-exp {
+    background: var(--gold-soft);
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+  .box-exp h3 { color: #fbbf24; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+
+  .box-flaw {
+    background: var(--rose-soft);
+    border-color: rgba(244, 63, 94, 0.35);
+  }
+  .box-flaw h3 { color: #fda4af; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+
+  .logic-box p {
+    font-size: 0.94rem;
+    color: #e2e8f0;
+  }
+
+  /* SUMMARY TABLE */
+  .table-wrap {
+    overflow-x: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    min-width: 780px;
+  }
+
+  th, td {
+    padding: 13px 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--panel-light);
+    color: #fde68a;
+    font-weight: 700;
+    font-size: 0.84rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">ATOMFIZIKA • INTERAKTÍV IDŐVONAL</div>
+  <h1>Az atommodellek fejlődése (1803–1926)</h1>
+  <p>Hogyan jutottunk el a tömör biliárdgolyótól a valószínűségi elektronfelhőig? Nézd meg lépésről lépésre, mit javított ki az új modell, és min bukott meg az előző!</p>
+</header>
+
+<div class="container">
+
+  <div class="section-title">
+    <span>🧭 1. Válassz atommodellt az idővonalon!</span>
+  </div>
+
+  <div class="timeline-grid" id="timelineGrid"></div>
+
+  <div class="stage-grid">
+    <!-- BAL OLDAL: ANIMÁLT ÁBRA -->
+    <div class="canvas-card">
+      <canvas id="atomCanvas" width="460" height="330"></canvas>
+      <div class="canvas-caption" id="canvasCaption"></div>
+      <div id="extraActionArea" style="margin-top:10px;"></div>
+      <div class="nav-buttons">
+        <button class="btn" onclick="stepModel(-1)">◀ Előző modell</button>
+        <button class="btn btn-accent" onclick="stepModel(1)">Következő modell ▶</button>
+      </div>
+    </div>
+
+    <!-- JOBB OLDAL: MIT JAVÍTOTT / MIÉRT BUKOTT MEG -->
+    <div class="detail-stack" id="detailStack"></div>
+  </div>
+
+  <!-- ÖSSZEFOGLALÓ TÁBLÁZAT -->
+  <div class="section-title">
+    <span>📊 2. Gyors összehasonlító áttekintés</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Év / Modell</th>
+          <th>Kép / Analógia</th>
+          <th>Mit javított az előzőhöz képest?</th>
+          <th>Mit nem tudott megmagyarázni (és miért)?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1803 • Dalton</strong></td>
+          <td>Tömör, oszthatatlan biliárdgolyó</td>
+          <td>Kémiai törvények, elemek és vegyületek tömegarányainak magyarázata.</td>
+          <td>Nem tartalmaz elektromos töltéseket → nem magyarázza az elektromos jelenségeket, az ionokat és a katódsugarakat.</td>
+        </tr>
+        <tr>
+          <td><strong>1904 • Thomson</strong></td>
+          <td>Mazsolás puding (pozitív massza + elektronok)</td>
+          <td>Beépítette az 1897-ben felfedezett negatív elektronokat, miközben az atom kifelé semleges maradt.</td>
+          <td>A ritka pozitív töltés nem tudja visszapattintani a nagy energiájú α-részecskéket (Rutherford-kísérlet).</td>
+        </tr>
+        <tr>
+          <td><strong>1911 • Rutherford</strong></td>
+          <td>Naprendszer-modell (parányi, nehéz mag + keringő elektronok)</td>
+          <td>Megmagyarázta az α-szórási kísérletet: az atom szinte teljesen üres, tömege és pozitív töltése a magban van.</td>
+          <td>A gyorsuló töltés sugároz → az elektronnak 10⁻¹¹ s alatt bele kellene zuhannia a magba, és folytonos színképet adna.</td>
+        </tr>
+        <tr>
+          <td><strong>1913 • Bohr</strong></td>
+          <td>Kvantált pályák (megengedett héjak + fotonugrások)</td>
+          <td>Stabilizálta az atomot stacionárius pályákkal, és pontosan kiszámította a hidrogén vonalas színképét.</td>
+          <td>Csak egyelektronos rendszerekre (H, He⁺) működik pontosan; nem magyarázza a színképvonalak finomszerkezetét és intenzitását.</td>
+        </tr>
+        <tr>
+          <td><strong>1924 • de Broglie</strong></td>
+          <td>Állóhullámú elektronpályák</td>
+          <td>Megmagyarázta, <em>miért</em> csak bizonyos pályák léteznek (csak egész számú hullámhossz fér el rezonanciában).</td>
+          <td>Még mindig egydimenziós pályákban gondolkodott, nem kezelte a 3D-s atomokat és a határozatlanságot.</td>
+        </tr>
+        <tr>
+          <td><strong>1926 • Schrödinger</strong></td>
+          <td>Kvantummechanikai elektronfelhő (atompályák / orbitálok)</td>
+          <td>Elvetette a klasszikus pályákat: hullámfüggvénnyel és megtalálási valószínűséggel minden elemre működik.</td>
+          <td>A mai modern atomfizika alapja (relativisztikus és kvantumelektrodinamikai finomításokkal kiegészítve).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+const models = [
+  {
+    step: "1. modell",
+    year: "1803",
+    name: "Dalton-modell",
+    nick: "„Biliárdgolyó”",
+    author: "John Dalton (angol kémikus és fizikus)",
+    desc: "Dalton szerint minden anyag parányi, tömör, oszthatatlan és elpusztíthatatlan gömbökből, atomokból áll. Egy adott elem minden atomja egyforma tömegű és tulajdonságú, a kémiai reakciók pedig az atomok átrendeződéséből állnak.",
+    fixTitle: "✅ Mit alapozott meg (az ókori elképzelésekhez képest)?",
+    fixText: "Kísérleti kémiai alapokra helyezte az atomelméletet: pontosan megmagyarázta az állandó és a többszörös súlyviszonyok törvényét, valamint az anyagmegmaradást kémiai reakciókban.",
+    expTitle: "🔬 Kísérlet, ami megdöntötte",
+    expText: "Gázkisülési csöves (katódsugaras) kísérletek és J. J. Thomson 1897-es mérései, amelyekkel felfedezte az atomnál ezerszer könnyebb, negatív töltésű elektront.",
+    flawTitle: "❌ Mit nem tudott megmagyarázni és miért?",
+    flawText: "Mivel az atomot teljesen tömör, belső szerkezet nélküli gömbnek képzelte, nem tudta megmagyarázni az elektromos jelenségeket, az ionképződést, a kémiai kötéseket és a radioaktivitást.",
+    caption: "Tömör, oszthatatlan gömb – nincs belső szerkezet és nincs elektromos töltés.",
+    actionLabel: null
+  },
+  {
+    step: "2. modell",
+    year: "1904",
+    name: "Thomson-modell",
+    nick: "„Mazsolás puding”",
+    author: "Joseph John Thomson (angol fizikus)",
+    desc: "Az elektron felfedezése után Thomson úgy képzelte, hogy az atom egy egyenletesen eloszló, ritka, pozitív töltésű gömb („puding”), amelybe pontszerű negatív elektronok („mazsolák”) ágyazódnak be, semlegesítve a pozitív töltést.",
+    fixTitle: "✅ Mit javított ki a Dalton-modellhez képest?",
+    fixText: "Beépítette a negatív töltésű elektronokat az atom szerkezetébe. Megmagyarázta, hogyan szakadhatnak ki elektronok az atomból (ionizáció, fotoeffektus), miközben az atom alapállapotban elektromosan semleges.",
+    expTitle: "🔬 Kísérlet, ami megdöntötte",
+    expText: "Rutherford, Geiger és Marsden aranyfólia-kísérlete (1909–1911): pozitív α-részecskékkel bombáztak egy hajszálvékony aranyfóliát. A többség áthaladt, de néhány részecske szinte visszapattant!",
+    flawTitle: "❌ Mit nem tudott megmagyarázni és miért?",
+    flawText: "A Thomson-féle szétkent, ritka pozitív töltés elektromos tere túl gyenge lett volna ahhoz, hogy a nagy sebességű, nehéz α-részecskéket 90°-nál nagyobb szögben visszaverje (mintha egy selyempapírról pattant volna vissza egy ágyúgolyó).",
+    caption: "Pozitív töltésű gömbben rezgő negatív elektronok – a tömeg és töltés egyenletesen eloszlik.",
+    actionLabel: null
+  },
+  {
+    step: "3. modell",
+    year: "1911",
+    name: "Rutherford-modell",
+    nick: "„Naprendszer-modell”",
+    author: "Ernest Rutherford (új-zélandi származású fizikus)",
+    desc: "Rutherford felismerte, hogy az atom tömegének 99,9%-a és teljes pozitív töltése egy parányi (10⁻¹⁵ m-es) központi atommagban sűrűsödik össze, körülötte pedig sokkal távolabb, üres térben keringenek a negatív elektronok, mint a bolygók a Nap körül.",
+    fixTitle: "✅ Mit javított ki a Thomson-modellhez képest?",
+    fixText: "Tökéletesen megmagyarázta az aranyfólia-kísérletet: a legtöbb α-részecske akadálytalanul átrepül az üres atomon, de amelyik telibe találja a sűrű, pozitív atommagot, az erős Coulomb-taszítás miatt visszapattan.",
+    expTitle: "🔬 Kísérlet, ami megdöntötte",
+    expText: "Maga az anyag létezése (atomok stabilitása) és a gázok vonalas emissziós színképe (pl. a hidrogén éles színképvonalai).",
+    flawTitle: "❌ Mit nem tudott megmagyarázni és miért?",
+    flawText: "A klasszikus elektrodinamika (Maxwell) szerint a körpályán gyorsuló töltés folyamatosan elektromágneses hullámokat sugároz. Így az elektronnak energiát vesztve spirálpályán 10⁻¹¹ másodperc alatt bele kellene zuhannia a magba, miközben folytonos szivárványszínképet bocsátana ki.",
+    caption: "Klasszikus fizika szerint a keringő elektron sugároz és spirálpályán a magba zuhan!",
+    actionLabel: "💥 Mutasd az összeomlást!"
+  },
+  {
+    step: "4. modell",
+    year: "1913",
+    name: "Bohr-modell",
+    nick: "„Kvantált héjmodell”",
+    author: "Niels Bohr (dán fizikus)",
+    desc: "Bohr szakított a klasszikus fizikával, és két posztulátumot vezetett be: 1. Az elektronok csak meghatározott, kvantált energiaszinteken (stacionárius pályákon) keringhetnek sugárzás nélkül. 2. Fényt (fotont) csak akkor bocsátanak ki vagy nyelnek el, ha egyik pályáról a másikra ugranak (h·f = E_n − E_m).",
+    fixTitle: "✅ Mit javított ki a Rutherford-modellhez képest?",
+    fixText: "Megakadályozta az atom összeomlását (van egy legalacsonyabb alapállapot, annál lejjebb nem mehet az elektron), és hajszálpontosan levezette a hidrogénatom vonalas színképének hullámhosszait (Rydberg-formula).",
+    expTitle: "🔬 Kísérlet, ami megdöntötte",
+    expText: "Többelektronos atomok (pl. hélium, nátrium) színképe, valamint a színképvonalak finomszerkezete (Zeeman- és Stark-effektus, eltérő vonalintenzitások).",
+    flawTitle: "❌ Mit nem tudott megmagyarázni és miért?",
+    flawText: "Félig klasszikus, félig kvantumos hibrid modell volt: nem tudta megmagyarázni, MIÉRT csak bizonyos pályák engedélyezettek, nem kezelte az elektronok egymásra hatását többelektronos atomokban, és nem adott választ a kémiai kötések térbeli irányítottságára.",
+    caption: "Kvantált pályák (n = 1, 2, 3): ugráskor foton (h·f) lép ki vagy nyelődik el.",
+    actionLabel: "⚡ Elektron-ugrás (foton kibocsátás)"
+  },
+  {
+    step: "5. modell",
+    year: "1924",
+    name: "de Broglie-modell",
+    nick: "„Anyaghullám-modell”",
+    author: "Louis de Broglie (francia fizikus)",
+    desc: "De Broglie felismerte, hogy a mozgó elektronnak is van hullámtermészete (λ = h / p). A körpályán keringő elektron csak akkor nem oltja ki önmagát interferenciával, ha a pálya kerülete a hullámhossz egész számú többszöröse (2rπ = n·λ), vagyis állóhullám alakul ki.",
+    fixTitle: "✅ Mit javított ki a Bohr-modellhez képest?",
+    fixText: "Fizikai magyarázatot adott Bohr önkényesnek tűnő kvantálási szabályára! Kiderült, hogy a megengedett pályák valójában az elektronhullám rezonancia-állapotai (állóhullámai).",
+    expTitle: "🔬 Kísérlet, ami továbbvitte",
+    expText: "Davisson–Germer-kísérlet (1927, elektrondiffrakció kristályrácson) és a háromdimenziós atomok pontos spektroszkópiai vizsgálata.",
+    flawTitle: "❌ Mit nem tudott megmagyarázni és miért?",
+    flawText: "Még mindig síkbeli körpályákhoz (állóhullám-gyűrűkhöz) kötötte az elektront. A valóságban az atom háromdimenziós, és Heisenberg határozatlansági relációja (1927) miatt egy elektronnak nincs is pontosan meghatározható pályája.",
+    caption: "Csak azok a pályák stabilak, ahol az elektronhullám önmagába záródó állóhullámot alkot.",
+    actionLabel: "🌊 Hullámszám váltása (n = 3 / 4 / 5)"
+  },
+  {
+    step: "6. modell",
+    year: "1926",
+    name: "Kvantummechanikai modell",
+    nick: "„Elektronfelhő (orbitálok)”",
+    author: "Erwin Schrödinger, Werner Heisenberg, Max Born",
+    desc: "A modern atommodell elveti a klasszikus körpályákat. Schrödinger hullámegyenletének megoldásai, az atompályák (orbitálok: s, p, d, f) és |Ψ|² azt adják meg, hogy a tér egyes pontjaiban mekkora valószínűséggel található meg az elektron („elektronfelhő”).",
+    fixTitle: "✅ Mit javított ki a korábbi modellekhez képest?",
+    fixText: "Minden elemre (a többelektronos atomokra is) érvényes, figyelembe veszi a határozatlansági elvet, megmagyarázza a periódusos rendszer felépítését, a kémiai kötések térbeli alakját és a színképvonalak intenzitását is.",
+    expTitle: "🔬 Mai tudományos státusz",
+    expText: "Pásztázó alagútmikroszkópos (STM) felvételek és kvantumkémiai mérések mindennap igazolják az elektronfelhők térbeli eloszlását.",
+    flawTitle: "🔭 Mi jött ezután (finomítások)?",
+    flawText: "Maga az alapmodell ma is érvényes! Dirac (1928) relativisztikus egyenletével beépült az elektron spinje és az antianyag, a kvantumelektrodinamika (QED) pedig a vákuumfluktuációk apró hatásait is pontosította.",
+    caption: "Nincs kötött pálya: a pontok sűrűsége az elektron megtalálási valószínűségét (|Ψ|²) mutatja.",
+    actionLabel: "☁️ Orbitál váltása (1s gömb / 2p súlyzó)"
+  }
+];
+
+let currentIdx = 0;
+let animTime = 0;
+
+// Model-specific interactive states
+let rutherfordCollapse = false;
+let collapseProgress = 0;
+
+let bohrLevel = 3; // jumps from 3 to 1 and emits photon
+let photonAnim = null;
+
+let deBroglieN = 4;
+
+let orbitalType = '1s';
+let cloudPoints = [];
+
+function generateCloud(type) {
+  cloudPoints = [];
+  for (let i = 0; i < 650; i++) {
+    if (type === '1s') {
+      // Spherically symmetric exponential decay
+      const r = -Math.log(1 - Math.random() * 0.98) * 38;
+      const theta = Math.random() * Math.PI * 2;
+      cloudPoints.push({
+        x: Math.cos(theta) * r,
+        y: Math.sin(theta) * r,
+        alpha: Math.max(0.18, 1 - r / 135)
+      });
+    } else {
+      // 2p dumbbell along X axis
+      const lobe = Math.random() < 0.5 ? -1 : 1;
+      const spreadX = (Math.random() + Math.random()) * 42;
+      const x = lobe * (18 + spreadX);
+      const y = (Math.random() - 0.5) * (20 + spreadX * 0.75);
+      cloudPoints.push({
+        x: x,
+        y: y,
+        alpha: 0.45 + Math.random() * 0.45
+      });
+    }
+  }
+}
+
+function selectModel(idx) {
+  currentIdx = idx;
+  rutherfordCollapse = false;
+  collapseProgress = 0;
+  photonAnim = null;
+  if (idx === 5) generateCloud(orbitalType);
+
+  renderTimelineTabs();
+  renderDetails();
+}
+
+function stepModel(dir) {
+  const next = (currentIdx + dir + models.length) % models.length;
+  selectModel(next);
+}
+
+function triggerExtraAction() {
+  if (currentIdx === 2) {
+    rutherfordCollapse = !rutherfordCollapse;
+    collapseProgress = 0;
+    renderDetails();
+  } else if (currentIdx === 3) {
+    photonAnim = { progress: 0 };
+  } else if (currentIdx === 4) {
+    deBroglieN = deBroglieN === 3 ? 4 : (deBroglieN === 4 ? 5 : 3);
+    renderDetails();
+  } else if (currentIdx === 5) {
+    orbitalType = orbitalType === '1s' ? '2p' : '1s';
+    generateCloud(orbitalType);
+    renderDetails();
+  }
+}
+
+function renderTimelineTabs() {
+  const grid = document.getElementById('timelineGrid');
+  grid.innerHTML = models.map((m, i) => `
+    <div class="model-tab ${i === currentIdx ? 'active' : ''}" onclick="selectModel(${i})">
+      <div class="tab-step">${m.step}</div>
+      <div class="tab-year">${m.year}</div>
+      <div class="tab-name">${m.name}</div>
+      <div class="tab-nick">${m.nick}</div>
+    </div>
+  `).join('');
+}
+
+function renderDetails() {
+  const m = models[currentIdx];
+  document.getElementById('canvasCaption').textContent = m.caption;
+
+  const extraArea = document.getElementById('extraActionArea');
+  if (m.actionLabel) {
+    let label = m.actionLabel;
+    if (currentIdx === 2 && rutherfordCollapse) label = "🔄 Visszaállítás keringésre";
+    if (currentIdx === 4) label = `🌊 Hullámszám: n = ${deBroglieN} (Kattints a váltáshoz)`;
+    if (currentIdx === 5) label = `☁️ Aktív orbitál: ${orbitalType} (Kattints a váltáshoz)`;
+    extraArea.innerHTML = `<button class="btn" style="width:100%; border-color:var(--gold); color:#fde68a;" onclick="triggerExtraAction()">${label}</button>`;
+  } else {
+    extraArea.innerHTML = '';
+  }
+
+  document.getElementById('detailStack').innerHTML = `
+    <div class="header-box">
+      <h2>${m.year} — ${m.name} (${m.nick})</h2>
+      <div class="header-meta">Megalkotó: ${m.author}</div>
+      <p class="header-desc">${m.desc}</p>
+    </div>
+
+    <div class="logic-box box-fix">
+      <h3>${m.fixTitle}</h3>
+      <p>${m.fixText}</p>
+    </div>
+
+    <div class="logic-box box-flaw">
+      <h3>${m.flawTitle}</h3>
+      <p>${m.flawText}</p>
+    </div>
+
+    <div class="logic-box box-exp">
+      <h3>${m.expTitle}</h3>
+      <p>${m.expText}</p>
+    </div>
+  `;
+}
+
+// --- CANVAS RENDERER ---
+const canvas = document.getElementById('atomCanvas');
+const ctx = canvas.getContext('2d');
+
+function drawElectron(x, y) {
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath();
+  ctx.arc(x, y, 6.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#0b1120';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('-', x, y);
+}
+
+function drawNucleus(cx, cy, r, label) {
+  const grad = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, r);
+  grad.addColorStop(0, '#fda4af');
+  grad.addColorStop(1, '#e11d48');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  if (label) {
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, cx, cy);
+  }
+}
+
+function renderCanvas(ts) {
+  animTime = ts * 0.001;
+  const w = canvas.width;
+  const h = canvas.height;
+  const cx = w / 2;
+  const cy = h / 2;
+
+  ctx.clearRect(0, 0, w, h);
+
+  if (currentIdx === 0) {
+    // 1. DALTON: Solid sphere
+    const grad = ctx.createRadialGradient(cx - 30, cy - 30, 12, cx, cy, 105);
+    grad.addColorStop(0, '#fde68a');
+    grad.addColorStop(0.5, '#d97706');
+    grad.addColorStop(1, '#78350f');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 105, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Tömör, oszthatatlan atom', cx, cy + 128);
+
+  } else if (currentIdx === 1) {
+    // 2. THOMSON: Plum pudding
+    const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 112);
+    grad.addColorStop(0, 'rgba(244, 63, 94, 0.42)');
+    grad.addColorStop(1, 'rgba(244, 63, 94, 0.14)');
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 112, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Plus signs in pudding
+    ctx.fillStyle = 'rgba(253, 164, 175, 0.6)';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    const plusCoords = [[-55,-45],[55,-45],[0,-75],[-70,25],[70,25],[0,75],[-30,10],[30,10]];
+    plusCoords.forEach(([dx, dy]) => ctx.fillText('+', cx + dx, cy + dy));
+
+    // Vibrating electrons
+    const eCoords = [[-45,-15],[45,-20],[0,-42],[-35,52],[42,48],[0,32]];
+    eCoords.forEach(([dx, dy], idx) => {
+      const jx = Math.sin(animTime * 4 + idx) * 3;
+      const jy = Math.cos(animTime * 3.5 + idx) * 3;
+      drawElectron(cx + dx + jx, cy + dy + jy);
+    });
+
+  } else if (currentIdx === 2) {
+    // 3. RUTHERFORD: Planetary / Spiral collapse
+    drawNucleus(cx, cy, 14, '+');
+
+    if (!rutherfordCollapse) {
+      const orbits = [65, 95, 122];
+      orbits.forEach((r, idx) => {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const ang = animTime * (2.6 - idx * 0.45) + idx * 2.1;
+        drawElectron(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+      });
+    } else {
+      collapseProgress = Math.min(1, collapseProgress + 0.008);
+      const r = 120 * (1 - collapseProgress) + 14 * collapseProgress;
+      const ang = animTime * 8;
+      // Spiral trail
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.6)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let t = 0; t <= collapseProgress; t += 0.02) {
+        const sr = 120 * (1 - t) + 14 * t;
+        const sa = ang - (collapseProgress - t) * 18;
+        const sx = cx + Math.cos(sa) * sr;
+        const sy = cy + Math.sin(sa) * sr;
+        if (t === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+
+      const ex = cx + Math.cos(ang) * r;
+      const ey = cy + Math.sin(ang) * r;
+      drawElectron(ex, ey);
+
+      if (collapseProgress >= 0.98) {
+        ctx.fillStyle = '#fda4af';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('💥 10⁻¹¹ mp alatt belezuhanna a magba!', cx, cy + 138);
+      }
+    }
+
+  } else if (currentIdx === 3) {
+    // 4. BOHR: Quantized shells + Photon jump
+    drawNucleus(cx, cy, 13, '+');
+    const shells = [48, 86, 124];
+    shells.forEach((r, idx) => {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`n=${idx + 1}`, cx + r + 5, cy - 4);
+    });
+
+    let currentR = shells[2];
+    if (photonAnim) {
+      photonAnim.progress += 0.015;
+      if (photonAnim.progress < 0.35) {
+        const t = photonAnim.progress / 0.35;
+        currentR = shells[2] * (1 - t) + shells[0] * t;
+      } else if (photonAnim.progress < 1.0) {
+        currentR = shells[0];
+        // Draw emitted wavy photon
+        const pt = (photonAnim.progress - 0.35) / 0.65;
+        const px = cx + 48 + pt * 155;
+        const py = cy - 20 - pt * 75;
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let s = -14; s <= 14; s += 2) {
+          const wx = px + s * 0.88 - Math.sin(s * 0.6 + animTime * 20) * 3;
+          const wy = py - s * 0.45 - Math.sin(s * 0.6 + animTime * 20) * 5;
+          if (s === -14) ctx.moveTo(wx, wy);
+          else ctx.lineTo(wx, wy);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText('Foton (h·f)', px + 10, py - 14);
+      } else {
+        photonAnim = null;
+      }
+    }
+
+    const ang = animTime * 2.3;
+    drawElectron(cx + Math.cos(ang) * currentR, cy + Math.sin(ang) * currentR);
+
+  } else if (currentIdx === 4) {
+    // 5. DE BROGLIE: Standing wave on orbit
+    drawNucleus(cx, cy, 12, '+');
+    const baseR = 96;
+
+    // Reference dashed circle
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, baseR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Standing wave
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    const steps = 240;
+    const amp = 13 * Math.cos(animTime * 4);
+    for (let i = 0; i <= steps; i++) {
+      const theta = (i / steps) * Math.PI * 2;
+      const r = baseR + Math.sin(deBroglieN * theta) * amp;
+      const x = cx + Math.cos(theta) * r;
+      const y = cy + Math.sin(theta) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`2rπ = ${deBroglieN} · λ (zárt állóhullám)`, cx, cy + 135);
+
+  } else if (currentIdx === 5) {
+    // 6. SCHRODINGER: Probability cloud
+    cloudPoints.forEach((pt, i) => {
+      const shimmer = 0.85 + 0.15 * Math.sin(animTime * 3 + i);
+      ctx.fillStyle = `rgba(56, 189, 248, ${pt.alpha * shimmer * 0.75})`;
+      ctx.fillRect(cx + pt.x, cy + pt.y, 2.4, 2.4);
+    });
+
+    drawNucleus(cx, cy, 7, '');
+
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      orbitalType === '1s'
+        ? '1s atompálya: gömbszimmetrikus valószínűségi felhő'
+        : '2p atompálya: súlyzó alakú valószínűségi felhő',
+      cx,
+      cy + 138
+    );
+  }
+
+  requestAnimationFrame(renderCanvas);
+}
+
+selectModel(0);
+requestAnimationFrame(renderCanvas);
+</script>
+</body>
+</html>

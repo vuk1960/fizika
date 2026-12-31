@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A fényelektromos hatás (fotoeffektus) felfedezése és magyarázata</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #131c31;
+    --panel-light: #1b2640;
+    --border: #2a3958;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.14);
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.14);
+    --rose: #f43f5e;
+    --rose-soft: rgba(244, 63, 94, 0.14);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding-bottom: 60px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 34px 20px;
+    text-align: center;
+  }
+
+  header .badge {
+    display: inline-block;
+    background: var(--cyan-soft);
+    color: var(--cyan);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  header h1 {
+    font-size: clamp(1.5rem, 3.2vw, 2.4rem);
+    font-weight: 800;
+    margin-bottom: 10px;
+    background: linear-gradient(to right, #fde68a, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  header p {
+    max-width: 780px;
+    margin: 0 auto;
+    color: var(--muted);
+    font-size: 1.02rem;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 26px 20px;
+  }
+
+  .section-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 34px 0 16px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title:first-child { margin-top: 4px; }
+
+  /* STEP-BY-STEP DISCOVERY */
+  .steps-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 900px) {
+    .steps-bar { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 500px) {
+    .steps-bar { grid-template-columns: 1fr; }
+  }
+
+  .step-card {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+
+  .step-card:hover {
+    border-color: var(--cyan);
+    transform: translateY(-2px);
+  }
+
+  .step-card.active {
+    background: var(--panel-light);
+    border-color: var(--cyan);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
+  }
+
+  .step-num {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .step-year {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #fde68a;
+    margin: 2px 0;
+  }
+
+  .step-short {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .step-detail-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--cyan);
+    border-radius: 14px;
+    padding: 22px 26px;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+
+  @media (max-width: 820px) {
+    .step-detail-box { grid-template-columns: 1fr; }
+  }
+
+  .step-detail-box h3 {
+    font-size: 1.35rem;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+
+  .step-person {
+    color: var(--cyan);
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+  }
+
+  .step-highlight {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .step-highlight h4 {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  /* INTERACTIVE LAB */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+  }
+
+  @media (max-width: 920px) {
+    .lab-grid { grid-template-columns: 1fr; }
+  }
+
+  canvas#photoCanvas {
+    width: 100%;
+    height: 310px;
+    background: #060a12;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+
+  .controls-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .control-group {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+
+  select {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+
+  .readout-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .readout-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .readout-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .readout-val {
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+
+  .status-banner {
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  /* LAWS COMPARISON TABLE / CARDS */
+  .laws-list {
+    display: grid;
+    gap: 18px;
+  }
+
+  .law-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+
+  .law-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: #fff;
+  }
+
+  .law-badge {
+    background: var(--cyan);
+    color: #0b1120;
+    font-weight: 800;
+    font-size: 0.82rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .law-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 880px) {
+    .law-columns { grid-template-columns: 1fr; }
+  }
+
+  .col-box {
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 0.92rem;
+  }
+
+  .col-exp {
+    background: var(--emerald-soft);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+  .col-exp h4 { color: #34d399; font-size: 0.82rem; text-transform: uppercase; margin-bottom: 6px; }
+
+  .col-classic {
+    background: var(--rose-soft);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+  }
+  .col-classic h4 { color: #fda4af; font-size: 0.82rem; text-transform: uppercase; margin-bottom: 6px; }
+
+  .col-quantum {
+    background: var(--cyan-soft);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .col-quantum h4 { color: #7dd3fc; font-size: 0.82rem; text-transform: uppercase; margin-bottom: 6px; }
+
+  .einstein-box {
+    margin-top: 24px;
+    background: linear-gradient(135deg, #131c31 0%, #1e293b 100%);
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .einstein-eq {
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: clamp(1.4rem, 3vw, 2.1rem);
+    color: #fde68a;
+    font-weight: bold;
+    margin: 12px 0;
+  }
+
+  .eq-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 12px;
+    font-size: 0.92rem;
+    color: #cbd5e1;
+  }
+  .eq-legend span {
+    background: rgba(255,255,255,0.05);
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">KVANTUMFIZIKA • INTERAKTÍV TANANYAG</div>
+  <h1>A fényelektromos hatás (fotoeffektus)</h1>
+  <p>A felfedezés lépései, a kísérleti törvények, és az a kérdés, amin a klasszikus hullámelmélet elbukott.</p>
+</header>
+
+<div class="container">
+
+  <!-- 1. RÉSZ: A FELFEDEZÉS ÉS MAGYARÁZAT LÉPÉSEI -->
+  <div class="section-title">🔬 1. A felfedezés és a magyarázat 5 lépése (1887–1916)</div>
+
+  <div class="steps-bar" id="stepsBar"></div>
+  <div class="step-detail-box" id="stepDetail"></div>
+
+  <!-- 2. RÉSZ: INTERAKTÍV FOTOEFFEKTUS LABOR -->
+  <div class="section-title">⚡ 2. Próbáld ki élőben: Interaktív fotoeffektus-labor</div>
+
+  <div class="lab-grid">
+    <div>
+      <canvas id="photoCanvas" width="620" height="310"></canvas>
+      <div id="statusBanner" class="status-banner" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="controls-panel">
+      <div class="control-group">
+        <div class="control-header">
+          <span>Katód anyaga (kilépési munka, W<sub>ki</sub>)</span>
+        </div>
+        <select id="metalSelect" onchange="updateLab()">
+          <option value="2.1">Cézium (Cs) — W_ki = 2,1 eV (f_0 = 5,08·10¹⁴ Hz)</option>
+          <option value="2.3" selected>Nátrium (Na) — W_ki = 2,3 eV (f_0 = 5,56·10¹⁴ Hz)</option>
+          <option value="4.3">Cink (Zn) — W_ki = 4,3 eV (f_0 = 10,4·10¹⁴ Hz - UV)</option>
+          <option value="4.7">Réz (Cu) — W_ki = 4,7 eV (f_0 = 11,4·10¹⁴ Hz - UV)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Fény hullámhossza (λ) / színe</span>
+          <span id="lambdaLabel" style="color:#38bdf8;">450 nm (Kék)</span>
+        </div>
+        <input type="range" id="lambdaSlider" min="200" max="750" step="5" value="450" oninput="updateLab()">
+        <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--muted); margin-top:4px;">
+          <span>200 nm (UV)</span>
+          <span>400 nm (Ibolya)</span>
+          <span>550 nm (Zöld)</span>
+          <span>750 nm (Vörös)</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Fényerősség (fotonok száma / mp)</span>
+          <span id="intensityLabel" style="color:#fde68a;">60%</span>
+        </div>
+        <input type="range" id="intensitySlider" min="0" max="100" step="5" value="60" oninput="updateLab()">
+      </div>
+
+      <div class="readout-grid">
+        <div class="readout-item">
+          <div class="readout-label">Foton energiája (h·f)</div>
+          <div class="readout-val" id="photonEnergyVal" style="color:#38bdf8;">2,76 eV</div>
+        </div>
+        <div class="readout-item">
+          <div class="readout-label">Kilépő elektron E<sub>kin,max</sub></div>
+          <div class="readout-val" id="electronEnergyVal" style="color:#34d399;">0,46 eV</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. RÉSZ: A FOTOEFFEKTUS TÖRVÉNYEI ÉS A KLASSZIKUS ELMÉLET BUKÁSA -->
+  <div class="section-title">⚖️ 3. A fényelektromos hatás 4 törvénye: Miért bukott el a hagyományos elmélet?</div>
+
+  <div class="laws-list">
+
+    <!-- 1. TÖRVÉNY -->
+    <div class="law-card">
+      <div class="law-title"><span class="law-badge">1. törvény</span> Küszöbfrekvencia (határhullámhossz) létezése</div>
+      <div class="law-columns">
+        <div class="col-box col-exp">
+          <h4>✅ Mit mutat a kísérlet?</h4>
+          Minden fémre létezik egy jellemző <strong>f₀ küszöbfrekvencia</strong>. Ha a fény frekvenciája ennél kisebb (f &lt; f₀, pl. vörös fény nátriumon), <strong>semmilyen fényerősséggel és semeddig</strong> nem lépnek ki elektronok.
+        </div>
+        <div class="col-box col-classic">
+          <h4>❌ Mit jósolt a hagyományos hullámelmélet?</h4>
+          A fényhullám energiája az intenzitástól (amplitúdó négyzetétől) függ, nem a színétől. Egy nagyon erős vörös lámpának is ki kellene ütnie az elektronokat!
+        </div>
+        <div class="col-box col-quantum">
+          <h4>⚛️ Einstein magyarázata</h4>
+          Egy elektron csak <strong>egyetlen fotont</strong> nyelhet el. Ha a foton energiája kisebb a kilépési munkánál (h·f &lt; W<sub>ki</sub>), nem tudja kiszakítani az elektront. A küszöb: <strong>h·f₀ = W<sub>ki</sub></strong>.
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. TÖRVÉNY -->
+    <div class="law-card">
+      <div class="law-title"><span class="law-badge">2. törvény</span> A kilépő elektronok mozgási energiája</div>
+      <div class="law-columns">
+        <div class="col-box col-exp">
+          <h4>✅ Mit mutat a kísérlet?</h4>
+          A kilépő elektronok maximális mozgási energiája (sebessége) <strong>lineárisan nő a fény frekvenciájával</strong>, és <strong>teljesen független a fényerősségtől</strong>!
+        </div>
+        <div class="col-box col-classic">
+          <h4>❌ Mit jósolt a hagyományos hullámelmélet?</h4>
+          Az erősebb fényhullám nagyobb elektromos térerővel rázza meg az elektronokat, ezért nagyobb sebességgel kellene kirepülniük. A színnek nem lenne szerepe.
+        </div>
+        <div class="col-box col-quantum">
+          <h4>⚛️ Einstein magyarázata</h4>
+          A foton energiájából levonódik a kilépési munka, a maradék mind az elektron mozgási energiája lesz: <strong>E<sub>kin,max</sub> = h·f − W<sub>ki</sub></strong>. Több foton csak több elektront üt ki, de nem gyorsabbakat.
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. TÖRVÉNY -->
+    <div class="law-card">
+      <div class="law-title"><span class="law-badge">3. törvény</span> A fotoáram erőssége (telítési áram)</div>
+      <div class="law-columns">
+        <div class="col-box col-exp">
+          <h4>✅ Mit mutat a kísérlet?</h4>
+          Ha a frekvencia eléri a küszöbértéket (f ≥ f₀), az időegység alatt kilépő elektronok száma (a fotoáram) <strong>egyenesen arányos a fényerősséggel</strong>.
+        </div>
+        <div class="col-box col-classic">
+          <h4>⚠️ Mit mondott a hagyományos elmélet?</h4>
+          Ez az egyetlen pont, ahol a jóslat részben egyezett a méréssel (nagyobb energia → több elektron), de a frekvenciaküszöb miatt ez is megdőlt f &lt; f₀ esetén.
+        </div>
+        <div class="col-box col-quantum">
+          <h4>⚛️ Einstein magyarázata</h4>
+          A nagyobb fényerősség azt jelenti, hogy másodpercenként <strong>több foton</strong> csapódik a fémbe. Mivel minden elegendő energiájú foton egy-egy elektront lök ki, arányosan nő a fotoáram.
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. TÖRVÉNY -->
+    <div class="law-card">
+      <div class="law-title"><span class="law-badge">4. törvény</span> A jelenség azonnali lejátszódása</div>
+      <div class="law-columns">
+        <div class="col-box col-exp">
+          <h4>✅ Mit mutat a kísérlet?</h4>
+          Megfelelő frekvencia (f &gt; f₀) esetén még <strong>rendkívül gyenge fény</strong> hatására is azonnal (10⁻⁹ másodpercen belül, késlekedés nélkül) megindul az elektronkilépés.
+        </div>
+        <div class="col-box col-classic">
+          <h4>❌ Mit jósolt a hagyományos hullámelmélet?</h4>
+          A hullám energiája egyenletesen szétterül a fém felületén. Gyenge fénynél az elektronnak <strong>percekig vagy órákig</strong> kellene „gyűjtögetnie” az energiát, mire kiszabadul.
+        </div>
+        <div class="col-box col-quantum">
+          <h4>⚛️ Einstein magyarázata</h4>
+          A fény energiája nem oszlik szét folyamatosan a térben, hanem <strong>pontszerű fotonokban koncentrálódik</strong>. Egyetlen találat azonnal átadja a teljes h·f energiacsomagot.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- EINSTEIN EGYENLET ÖSSZEFOGLALÓ -->
+  <div class="einstein-box">
+    <div style="color:var(--gold); font-weight:700; text-transform:uppercase; font-size:0.88rem; letter-spacing:1px;">
+      Einstein fényelektromos egyenlete (1905)
+    </div>
+    <div class="einstein-eq">h · f = W<sub>ki</sub> + ½ · m<sub>e</sub> · v<sup>2</sup><sub>max</sub></div>
+    <div class="eq-legend">
+      <span><strong>h · f</strong> : a beeső foton energiája</span>
+      <span><strong>W<sub>ki</sub></strong> : a fémre jellemző kilépési munka</span>
+      <span><strong>½ m<sub>e</sub>v<sup>2</sup><sub>max</sub></strong> : a kilépő elektron max. mozgási energiája</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const discoverySteps = [
+  {
+    num: "1. lépés",
+    year: "1887",
+    short: "Hertz véletlen felfedezése",
+    title: "Heinrich Hertz szikraköz-kísérlete",
+    person: "Heinrich Hertz (német fizikus)",
+    desc: "Hertz az elektromágneses hullámok kimutatásán dolgozott. Észrevette, hogy a szikraközben sokkal könnyebben ugrik át a szikra, ha az elektródákat egy másik szikra ultraibolya fényével világítja meg. Ezzel felfedezte a jelenséget, de az okát még nem ismerte.",
+    noteTitle: "Mi volt a meglepő?",
+    noteText: "Üveglapot téve a fény útjába a hatás megszűnt – mert az üveg elnyeli az ultraibolya sugarakat, míg a kvarc átengedi."
+  },
+  {
+    num: "2. lépés",
+    year: "1888",
+    short: "Hallwachs és Stoletov mérései",
+    title: "Negatív töltés távozása a fémből",
+    person: "Wilhelm Hallwachs & Alekszandr Stoletov",
+    desc: "Hallwachs elektroszkópra szerelt cinklemezzel igazolta, hogy ultraibolya fény hatására a negatív töltésű fémlemez gyorsan elveszíti töltését, míg a pozitív töltésű megtartja. Stoletov pedig megépítette az első fotocellát és megmérte a fotoáramot.",
+    noteTitle: "A következtetés",
+    noteText: "A fény hatására negatív töltéshordozók lépnek ki a fém felületéről (magát az elektront csak 9 évvel később, 1897-ben fedezte fel J. J. Thomson)."
+  },
+  {
+    num: "3. lépés",
+    year: "1900–1902",
+    short: "Lénárd Fülöp kulcskísérletei",
+    title: "A frekvencia és a fényerősség szétválasztása",
+    person: "Lénárd Fülöp (magyar származású, Nobel-díjas fizikus)",
+    desc: "Lénárd vákuumcsőben, ellentér módszerrel (fékezőfeszültséggel) megmérte a kilépő elektronok sebességét. Megdöbbentő eredményre jutott: a fényerősség növelése több elektront szabadít fel, de egyáltalán nem növeli a sebességüket! A sebességet kizárólag a fény színe (frekvenciája) szabja meg.",
+    noteTitle: "A klasszikus fizika csődje",
+    noteText: "Lénárd mérései közvetlen ellentmondásba kerültek Maxwell hullámelméletével, amiért 1905-ben fizikai Nobel-díjat kapott."
+  },
+  {
+    num: "4. lépés",
+    year: "1905",
+    short: "Einstein fotonhipotézise",
+    title: "A fény kvantumos természete",
+    person: "Albert Einstein",
+    desc: "Einstein Planck 1900-as kvantumötletét továbbfejlesztve kimondta: a fény terjedés közben is diszkrét energiacsomagokból, fénykvantumokból (fotonokból) áll, amelyek energiája E = h·f. Egy elektron egyetlen fotont nyel el, így azonnal és egyszerűen megmagyarázta Lénárd összes kísérleti törvényét.",
+    noteTitle: "Történelmi jelentőség",
+    noteText: "Einstein 1921-ben nem a relativitáselméletért, hanem elsősorban a fényelektromos hatás törvényének felfedezéséért kapta a Nobel-díjat."
+  },
+  {
+    num: "5. lépés",
+    year: "1914–1916",
+    short: "Millikan precíziós igazolása",
+    title: "A Planck-állandó kísérleti kimérése",
+    person: "Robert A. Millikan",
+    desc: "Millikan eredetileg meg akarta cáfolni Einstein merész elméletét, ezért éveken át nagy pontosságú vákuumkísérleteket végzett alkálifémekkel. Ehelyett hajszálpontosan igazolta Einstein lineáris egyenletét, és a grafikon meredekségéből meghatározta a h Planck-állandó értékét.",
+    noteTitle: "Kettős Nobel-elismerés",
+    noteText: "Millikan 1923-ban az elemi töltés és a fotoeffektus pontos kiméréséért szintén megkapta a fizikai Nobel-díjat."
+  }
+];
+
+let activeStep = 0;
+
+function renderSteps() {
+  const bar = document.getElementById('stepsBar');
+  bar.innerHTML = discoverySteps.map((s, i) => `
+    <div class="step-card ${i === activeStep ? 'active' : ''}" onclick="selectStep(${i})">
+      <div class="step-num">${s.num}</div>
+      <div class="step-year">${s.year}</div>
+      <div class="step-short">${s.short}</div>
+    </div>
+  `).join('');
+
+  const cur = discoverySteps[activeStep];
+  document.getElementById('stepDetail').innerHTML = `
+    <div>
+      <h3>${cur.title} (${cur.year})</h3>
+      <div class="step-person">Kulcsszereplő: ${cur.person}</div>
+      <p style="color:#cbd5e1; font-size:0.98rem;">${cur.desc}</p>
+    </div>
+    <div class="step-highlight">
+      <h4>${cur.noteTitle}</h4>
+      <p style="font-size:0.92rem; color:#fef3c7;">${cur.noteText}</p>
+    </div>
+  `;
+}
+
+function selectStep(i) {
+  activeStep = i;
+  renderSteps();
+}
+
+// --- INTERACTIVE LAB SIMULATION ---
+const canvas = document.getElementById('photoCanvas');
+const ctx = canvas.getContext('2d');
+
+let W_ki = 2.3;      // eV
+let lambda = 450;    // nm
+let intensity = 60;  // %
+
+let photons = [];
+let electrons = [];
+let lastTime = 0;
+let spawnTimer = 0;
+
+function wavelengthToColor(nm) {
+  if (nm < 380) return { hex: '#a855f7', name: 'Ultraibolya (UV)', glow: 'rgba(168, 85, 247, 0.45)' };
+  if (nm < 450) return { hex: '#6366f1', name: 'Ibolya', glow: 'rgba(99, 102, 241, 0.45)' };
+  if (nm < 495) return { hex: '#38bdf8', name: 'Kék', glow: 'rgba(56, 189, 248, 0.45)' };
+  if (nm < 570) return { hex: '#22c55e', name: 'Zöld', glow: 'rgba(34, 197, 94, 0.45)' };
+  if (nm < 590) return { hex: '#eab308', name: 'Sárga', glow: 'rgba(234, 179, 8, 0.45)' };
+  if (nm < 620) return { hex: '#f97316', name: 'Narancs', glow: 'rgba(249, 115, 22, 0.45)' };
+  return { hex: '#ef4444', name: 'Vörös', glow: 'rgba(239, 68, 68, 0.45)' };
+}
+
+function updateLab() {
+  W_ki = parseFloat(document.getElementById('metalSelect').value);
+  lambda = parseInt(document.getElementById('lambdaSlider').value);
+  intensity = parseInt(document.getElementById('intensitySlider').value);
+
+  const col = wavelengthToColor(lambda);
+  document.getElementById('lambdaLabel').textContent = `${lambda} nm (${col.name})`;
+  document.getElementById('lambdaLabel').style.color = col.hex;
+  document.getElementById('intensityLabel').textContent = `${intensity}%`;
+
+  // E_photon (eV) = 1239.84 / lambda(nm)
+  const E_photon = 1239.84 / lambda;
+  const E_kin = Math.max(0, E_photon - W_ki);
+
+  document.getElementById('photonEnergyVal').textContent = E_photon.toFixed(2).replace('.', ',') + ' eV';
+  document.getElementById('photonEnergyVal').style.color = col.hex;
+
+  const elVal = document.getElementById('electronEnergyVal');
+  const banner = document.getElementById('statusBanner');
+
+  if (intensity === 0) {
+    elVal.textContent = '0,00 eV';
+    elVal.style.color = '#94a3b8';
+    banner.style.background = 'rgba(148, 163, 184, 0.15)';
+    banner.style.color = '#cbd5e1';
+    banner.style.border = '1px solid rgba(148, 163, 184, 0.35)';
+    banner.textContent = 'Nincs megvilágítás (fényerősség = 0%).';
+  } else if (E_photon >= W_ki) {
+    elVal.textContent = E_kin.toFixed(2).replace('.', ',') + ' eV';
+    elVal.style.color = '#34d399';
+    banner.style.background = 'rgba(16, 185, 129, 0.15)';
+    banner.style.color = '#6ee7b7';
+    banner.style.border = '1px solid rgba(16, 185, 129, 0.4)';
+    banner.textContent = `✅ VAN FOTOEFFEKTUS! A foton energiája (${E_photon.toFixed(2)} eV) ≥ W_ki (${W_ki.toFixed(1)} eV) → Elektronok lépnek ki!`;
+  } else {
+    elVal.textContent = '0,00 eV (Nincs kilépés)';
+    elVal.style.color = '#fb7185';
+    banner.style.background = 'rgba(244, 63, 94, 0.15)';
+    banner.style.color = '#fda4af';
+    banner.style.border = '1px solid rgba(244, 63, 94, 0.4)';
+    banner.textContent = `❌ NINCS KILÉPÉS! A foton energiája (${E_photon.toFixed(2)} eV) < W_ki (${W_ki.toFixed(1)} eV) — hiába növeled a fényerőt!`;
+  }
+}
+
+function animate(timestamp) {
+  const dt = Math.min((timestamp - lastTime) / 1000, 0.05) || 0.016;
+  lastTime = timestamp;
+
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Vacuum tube outline
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(70, 55, 480, 190, 95);
+  ctx.stroke();
+
+  // Circuit wires & Ammeter
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(130, 150);
+  ctx.lineTo(40, 150);
+  ctx.lineTo(40, 280);
+  ctx.lineTo(580, 280);
+  ctx.lineTo(580, 150);
+  ctx.lineTo(490, 150);
+  ctx.stroke();
+
+  // Ammeter circle
+  const E_photon = 1239.84 / lambda;
+  const activeCurrent = (intensity > 0 && E_photon >= W_ki);
+  ctx.fillStyle = '#0f172a';
+  ctx.strokeStyle = activeCurrent ? '#10b981' : '#64748b';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(310, 280, 20, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = activeCurrent ? '#34d399' : '#94a3b8';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(activeCurrent ? 'A: I > 0' : 'A: 0', 310, 284);
+
+  // Cathode (left curved plate)
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 8;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(165, 150, 58, Math.PI * 0.72, Math.PI * 1.28);
+  ctx.stroke();
+  ctx.fillStyle = '#fde68a';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('Katód (fém)', 125, 82);
+
+  // Anode (right plate)
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(490, 105);
+  ctx.lineTo(490, 195);
+  ctx.stroke();
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillText('Anód', 490, 92);
+
+  // Light source (top right pointing to cathode)
+  const col = wavelengthToColor(lambda);
+  ctx.save();
+  ctx.translate(340, 26);
+  ctx.rotate(Math.PI * 0.78);
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(-16, -12, 32, 24);
+  ctx.fillStyle = intensity > 0 ? col.hex : '#1e293b';
+  ctx.fillRect(14, -10, 6, 20);
+  ctx.restore();
+
+  // Light beam cone
+  if (intensity > 0) {
+    const grad = ctx.createLinearGradient(330, 35, 120, 150);
+    grad.addColorStop(0, col.glow);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(325, 25);
+    ctx.lineTo(342, 42);
+    ctx.lineTo(132, 198);
+    ctx.lineTo(114, 112);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Spawn photons
+  if (intensity > 0) {
+    spawnTimer += dt * (intensity * 0.35);
+    while (spawnTimer >= 1) {
+      spawnTimer -= 1;
+      const targetY = 112 + Math.random() * 76;
+      const startX = 328 + (Math.random() - 0.5) * 14;
+      const startY = 30 + (Math.random() - 0.5) * 14;
+      const dx = 115 - startX;
+      const dy = targetY - startY;
+      const dist = Math.hypot(dx, dy);
+      const speed = 260;
+      photons.push({
+        x: startX,
+        y: startY,
+        vx: (dx / dist) * speed,
+        vy: (dy / dist) * speed,
+        targetX: 115,
+        phase: Math.random() * 6.28
+      });
+    }
+  }
+
+  // Update & draw photons (wavy packets)
+  for (let i = photons.length - 1; i >= 0; i--) {
+    const p = photons[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.phase += dt * 28;
+
+    // Draw mini photon wave packet
+    ctx.strokeStyle = col.hex;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    const angle = Math.atan2(p.vy, p.vx);
+    const perpX = -Math.sin(angle);
+    const perpY = Math.cos(angle);
+    for (let s = -10; s <= 10; s += 2) {
+      const wx = p.x + Math.cos(angle) * s + perpX * Math.sin(s * 0.5 + p.phase) * 3.5;
+      const wy = p.y + Math.sin(angle) * s + perpY * Math.sin(s * 0.5 + p.phase) * 3.5;
+      if (s === -10) ctx.moveTo(wx, wy);
+      else ctx.lineTo(wx, wy);
+    }
+    ctx.stroke();
+
+    // Hit cathode
+    if (p.x <= p.targetX) {
+      if (E_photon >= W_ki) {
+        const E_kin = E_photon - W_ki;
+        const speed = 75 + Math.sqrt(E_kin) * 140;
+        const spreadY = (Math.random() - 0.5) * 55;
+        electrons.push({
+          x: p.targetX + 6,
+          y: p.y,
+          vx: speed,
+          vy: spreadY
+        });
+      }
+      photons.splice(i, 1);
+    }
+  }
+
+  // Update & draw electrons
+  for (let i = electrons.length - 1; i >= 0; i--) {
+    const e = electrons[i];
+    e.x += e.vx * dt;
+    e.y += e.vy * dt;
+
+    // Keep within tube vertically
+    if (e.y < 85 || e.y > 215) e.vy *= -0.7;
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#0b1120';
+    ctx.font = 'bold 8px sans-serif';
+    ctx.fillText('-', e.x, e.y + 2.5);
+
+    if (e.x >= 488) {
+      electrons.splice(i, 1);
+    }
+  }
+
+  ctx.textAlign = 'left';
+  requestAnimationFrame(animate);
+}
+
+renderSteps();
+updateLab();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

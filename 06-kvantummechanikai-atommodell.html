@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6. Kvantummechanikai atommodell (1926) — Részletes elemzés</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #131c31;
+    --panel-light: #1b2640;
+    --border: #2a3958;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.14);
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.14);
+    --rose: #f43f5e;
+    --rose-soft: rgba(244, 63, 94, 0.14);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.68;
+    padding-bottom: 60px;
+  }
+  nav.top-nav {
+    background: #070b14;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  nav.top-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  nav.top-nav a:hover { color: var(--cyan); border-color: var(--border); }
+  nav.top-nav a.active {
+    background: var(--cyan-soft);
+    color: var(--cyan);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 20px;
+    text-align: center;
+  }
+  header .badge {
+    display: inline-block;
+    background: var(--emerald-soft);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+    font-weight: 800;
+    margin-bottom: 8px;
+    background: linear-gradient(to right, #fde68a, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p { max-width: 780px; margin: 0 auto; color: var(--muted); }
+  .container { max-width: 1120px; margin: 0 auto; padding: 26px 20px; }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 30px;
+  }
+  @media (max-width: 860px) { .sim-grid { grid-template-columns: 1fr; } }
+
+  canvas {
+    width: 100%;
+    height: 300px;
+    background: #060a13;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .sim-controls {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.ctrl-btn {
+    background: var(--panel-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.86rem;
+    transition: all 0.2s;
+  }
+  button.ctrl-btn.active, button.ctrl-btn:hover {
+    background: var(--cyan);
+    color: #0b1120;
+    border-color: var(--cyan);
+  }
+  .info-note {
+    background: var(--panel-light);
+    border-left: 4px solid var(--emerald);
+    padding: 12px 14px;
+    border-radius: 0 10px 10px 0;
+    font-size: 0.92rem;
+    color: #cbd5e1;
+  }
+
+  .qa-section { display: grid; gap: 22px; margin-bottom: 34px; }
+  .qa-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+  }
+  .qa-card.fix { border-top: 5px solid var(--emerald); }
+  .qa-card.flaw { border-top: 5px solid var(--rose); }
+  .qa-card.why { border-top: 5px solid var(--gold); }
+
+  .qa-label {
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+  .fix .qa-label { color: #34d399; }
+  .flaw .qa-label { color: #fda4af; }
+  .why .qa-label { color: #fbbf24; }
+
+  .qa-card h2 { font-size: 1.35rem; margin-bottom: 12px; color: #fff; }
+  .qa-card p { margin-bottom: 12px; color: #cbd5e1; font-size: 0.98rem; }
+  .qa-card ul { padding-left: 20px; color: #cbd5e1; }
+  .qa-card li { margin-bottom: 8px; }
+  .formula-pill {
+    display: inline-block;
+    background: #070b14;
+    border: 1px solid var(--border);
+    color: #fde68a;
+    font-family: "Cambria Math", Georgia, serif;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    margin: 6px 6px 10px 0;
+  }
+
+  .quiz-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+  }
+  .quiz-box h2 { font-size: 1.3rem; margin-bottom: 14px; color: var(--cyan); }
+  .q-item {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .q-ans {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    color: #a7f3d0;
+    font-size: 0.94rem;
+  }
+  .q-item.open .q-ans { display: block; }
+
+  .footer-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 28px;
+    gap: 12px;
+  }
+  .nav-link {
+    background: var(--panel-light);
+    color: var(--text);
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-weight: 700;
+  }
+  .nav-link.next { background: var(--emerald); color: #0b1120; border-color: var(--emerald); }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="01-dalton-atommodell.html">1. Dalton (1803)</a>
+  <a href="02-thomson-atommodell.html">2. Thomson (1904)</a>
+  <a href="03-rutherford-atommodell.html">3. Rutherford (1911)</a>
+  <a href="04-bohr-atommodell.html">4. Bohr (1913)</a>
+  <a href="05-de-broglie-atommodell.html">5. de Broglie (1924)</a>
+  <a href="06-kvantummechanikai-atommodell.html" class="active">6. Kvantummodell (1926)</a>
+</nav>
+
+<header>
+  <div class="badge">6. ÁLLOMÁS • 1926 • „AZ ELEKTRONFELHŐ (ORBITÁL) MODELL”</div>
+  <h1>Kvantummechanikai atommodell</h1>
+  <p>Schrödinger hullámegyenlete, Heisenberg határozatlansági relációja és Born valószínűségi értelmezése: a kötött pályák helyett háromdimenziós atompályák (orbitálok).</p>
+</header>
+
+<div class="container">
+
+  <!-- SZIMULÁCIÓ -->
+  <div class="sim-grid">
+    <div>
+      <canvas id="simCanvas" width="520" height="300"></canvas>
+    </div>
+    <div class="sim-controls">
+      <div>
+        <h3 style="margin-bottom:8px; color:#fde68a;">Atompályák (orbitálok) valószínűségi felhője</h3>
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:10px;">
+          Válts az alapállapotú <strong>1s</strong> (gömbszimmetrikus), a <strong>2s</strong> (csomógömbös) és a <strong>2p</strong> (súlyzó alakú) atompályák között! A pontok sűrűsége az elektron megtalálási valószínűségét (|Ψ|²) mutatja.
+        </p>
+        <div class="btn-group">
+          <button class="ctrl-btn active" onclick="setOrbital('1s', this)">1s orbitál (Gömb)</button>
+          <button class="ctrl-btn" onclick="setOrbital('2s', this)">2s orbitál (Héjas gömb)</button>
+          <button class="ctrl-btn" onclick="setOrbital('2p', this)">2p orbitál (Súlyzó)</button>
+        </div>
+      </div>
+      <div class="info-note" id="simText">
+        <strong>1s atompálya (n=1, l=0):</strong> Gömbszimmetrikus elektronfelhő. Az elektronnak nincs meghatározott körpályája; a sűrűbb részeken nagyobb a megtalálási valószínűség (|Ψ|²), a 90%-os határt rajzoljuk ki az orbitál alakjaként.
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 KÉRDÉS RÉSZLETES KIFEJTÉSE -->
+  <div class="qa-section">
+
+    <div class="qa-card fix">
+      <div class="qa-label">1. kérdés kifejtése</div>
+      <h2>✅ Mit javított ki az összes korábbi modellhez képest?</h2>
+      <p>
+        Erwin Schrödinger (1926), Werner Heisenberg (1925–1927) és Max Born (1926) munkája nyomán megszületett a <strong>modern kvantummechanikai atommodell</strong>, amely egységes elméleti alapra helyezte az egész atomfizikát és kémiát:
+      </p>
+      <ul>
+        <li><strong>Eltörölte a valóságtól idegen klasszikus körpályákat:</strong> A Heisenberg-féle határozatlansági reláció (Δx · Δp ≥ ℏ/2) kimondja, hogy az elektron helye és impulzusa egyidejűleg nem határozható meg tetszőleges pontossággal. Ezért a konkrét pálya helyett a háromdimenziós <strong>Ψ(x,y,z) hullámfüggvény</strong> és annak négyzetabszolút értéke (<strong>|Ψ|²</strong>), a <em>megtalálási valószínűségi sűrűség</em> (elektronfelhő) írja le az elektront.</li>
+        <li><strong>A kvantumszámok természetes megjelenése:</strong> A Schrödinger-egyenlet megoldásából önkényes posztulátumok nélkül, tisztán matematikailag adódik ki a három térbeli kvantumszám: a főkvantumszám (<em>n</em> — héj/energia), a mellékkvantumszám (<em>l</em> — alhéj alakja: s, p, d, f) és a mágneses kvantumszám (<em>m<sub>l</sub></em> — térbeli irányítottság).</li>
+        <li><strong>Többelektronos atomok, kémiai kötések és színképek teljes magyarázata:</strong> A Pauli-féle kizárási elvvel (egy orbitálon legfeljebb 2 ellentétes spinű elektron lehet) tökéletesen leírja a periódusos rendszer felépítését, a molekulák pontos térbeli alakját (pl. a víz 104,5°-os szögét, a metán tetraéderét), valamint a színképvonalak finomszerkezetét és intenzitását.</li>
+      </ul>
+      <div class="formula-pill">Ĥ Ψ = E Ψ</div>
+      <div class="formula-pill">Δx · Δp ≥ h / (4π)</div>
+      <div class="formula-pill">dP = |Ψ(x,y,z)|² dV</div>
+    </div>
+
+    <div class="qa-card flaw">
+      <div class="qa-label">2. kérdés kifejtése</div>
+      <h2>⚖️ Mit nem tartalmazott még az 1926-os alapmodell?</h2>
+      <p>
+        A Schrödinger-egyenletre épülő modell <strong>ma is a modern kémia és szilárdtestfizika alapja</strong> — kísérletileg nem cáfolták meg, csupán három irányban kellett továbbfejleszteni és finomítani:
+      </p>
+      <ul>
+        <li><strong>Az elektron spinjének természetes levezetése:</strong> Az 1926-os Schrödinger-egyenlet még nem tartalmazta automatikusan az elektron saját belső impulzusmomentumát (a <em>spin-kvantumszámot</em>, m<sub>s</sub> = ±½), azt csak utólag illesztették mellé.</li>
+        <li><strong>Relativisztikus hatások nehéz atomokban:</strong> A nagy rendszámú elemeknél (pl. arany, higany) a belső elektronok a fénysebesség jelentős hányadával mozognak, amit a nem-relativisztikus Schrödinger-egyenlet nem vett figyelembe (ezért sárga az arany és folyékony a higany szobahőmérsékleten!).</li>
+        <li><strong>A Lamb-eltolódás és a vákuumfluktuációk:</strong> Rendkívül pontos lézerspektroszkópiai mérések apró energiaszint-eltolódásokat mutattak ki a hidrogénatomban, amelyeket csak a kvantált elektromágneses tér (kvantumelektrodinamika, QED) tudott megmagyarázni.</li>
+      </ul>
+    </div>
+
+    <div class="qa-card why">
+      <div class="qa-label">3. kérdés kifejtése — A mélyebb fizikai ok</div>
+      <h2>🔍 Miért volt szükség ezekre a finomításokra?</h2>
+      <p>
+        Az 1926-os Schrödinger-modell korlátainak oka az volt, hogy <strong>a klasszikus mechanika energiaképletéből (E = p²/2m + V) indult ki, így nem volt összhangban Einstein speciális relativitáselméletével</strong>:
+      </p>
+      <ul>
+        <li><strong>Paul Dirac (1928) relativisztikus kvantumegyenlete:</strong> Amikor Dirac egyesítette a kvantummechanikát a speciális relativitáselmélettel, egyenletéből minden külön feltevés nélkül, magától adódott ki az <strong>elektron spinje</strong>, a színképvonalak finomszerkezete, sőt megjósolta az <strong>antianyag (a pozitron)</strong> létezését is!</li>
+        <li><strong>Kvantumelektrodinamika (QED — Feynman, Schwinger, Tomonaga, 1940-es évek):</strong> A kvantummechanika és az elektromágneses mező teljes kvantálásával a fizika történetének legpontosabb elmélete született meg, amely több mint 12 tizedesjegy pontossággal egyezik a kísérleti mérésekkel.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- GONDOLKODTATÓ KÉRDÉSEK -->
+  <div class="quiz-box">
+    <h2>🧠 Órai ellenőrző kérdések (kattints a válaszhoz)</h2>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>1. Mit jelent pontosan az „elektronfelhő” kifejezés? Szétkenődik maga az elektron töltése a térben?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        Nem! Ha megmérjük az elektron helyét, mindig pontszerű részecskeként észleljük. Az elektronfelhő (|Ψ|²) egy valószínűségi térkép: azt mutatja meg, hogy sok egymást követő mérés során a tér mely részein találjuk meg leggyakrabban az elektront.
+      </div>
+    </div>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>2. Miért nem lehet az elektronnak egyszerre pontos pályája és pontos sebessége az atomban?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        A Heisenberg-féle határozatlansági reláció (Δx · Δp ≥ ℏ/2) miatt: minél pontosabban korlátozzuk egy részecske helyét egy apró atomi tartományba (kicsi Δx), annál nagyobb lesz az impulzusának (sebességének) bizonytalansága (nagy Δp).
+      </div>
+    </div>
+
+    <div class="q-item" onclick="this.classList.toggle('open')">
+      <div class="q-header">
+        <span>3. Hány kvantumszám írja le egyetlen elektron teljes állapotát a modern atommodellben?</span>
+        <span>▼</span>
+      </div>
+      <div class="q-ans">
+        Négy kvantumszám: a főkvantumszám (n), a mellékkvantumszám (l), a mágneses kvantumszám (mₗ) és a spin-kvantumszám (mₛ). A Pauli-elv szerint egy atomban két elektronnak nem egyezhet meg mind a négy kvantumszáma.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-nav">
+    <a href="05-de-broglie-atommodell.html" class="nav-link">◀ Előző: 5. de Broglie-modell (1924)</a>
+    <a href="01-dalton-atommodell.html" class="nav-link next">🔄 Vissza az elejére: 1. Dalton-modell</a>
+  </div>
+
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+let orbital = '1s';
+let points = [];
+let t = 0;
+
+function generatePoints(type) {
+  points = [];
+  const count = 950;
+  for (let i = 0; i < count; i++) {
+    if (type === '1s') {
+      const r = -Math.log(1 - Math.random() * 0.985) * 34;
+      const theta = Math.random() * Math.PI * 2;
+      points.push({
+        x: Math.cos(theta) * r,
+        y: Math.sin(theta) * r,
+        alpha: Math.max(0.18, 1 - r / 125)
+      });
+    } else if (type === '2s') {
+      // Inner core + nodal shell gap around r=48 + outer shell
+      const inner = Math.random() < 0.28;
+      let r;
+      if (inner) {
+        r = Math.random() * 28;
+      } else {
+        r = 62 + (Math.random() + Math.random() - 0.5) * 36;
+      }
+      const theta = Math.random() * Math.PI * 2;
+      points.push({
+        x: Math.cos(theta) * r,
+        y: Math.sin(theta) * r,
+        alpha: inner ? 0.85 : 0.65
+      });
+    } else if (type === '2p') {
+      // Dumbbell along X axis (nodal plane at x=0)
+      const lobe = Math.random() < 0.5 ? -1 : 1;
+      const u = Math.random();
+      const dist = 16 + (Math.random() + Math.random()) * 46;
+      const spreadY = (Math.random() - 0.5) * (14 + dist * 0.65);
+      points.push({
+        x: lobe * dist,
+        y: spreadY,
+        alpha: 0.45 + u * 0.45
+      });
+    }
+  }
+}
+
+function setOrbital(type, btn) {
+  orbital = type;
+  document.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  generatePoints(type);
+
+  const txt = document.getElementById('simText');
+  if (type === '1s') {
+    txt.innerHTML = '<strong>1s atompálya (n=1, l=0):</strong> Gömbszimmetrikus elektronfelhő. Az elektronnak nincs meghatározott körpályája; a sűrűbb részeken nagyobb a megtalálási valószínűség (|Ψ|²).';
+  } else if (type === '2s') {
+    txt.innerHTML = '<strong>2s atompálya (n=2, l=0):</strong> Szintén gömbszimmetrikus, de egy belső gömbfelület mentén (csomófelület, ahol Ψ = 0) az elektron megtalálási valószínűsége nulla!';
+  } else {
+    txt.innerHTML = '<strong>2p atompálya (n=2, l=1):</strong> Súlyzó (kétlebenyes) alakú orbitál. A két lebeny között egy csomósík húzódik át az atommagon, ahol az elektron nem fordul elő.';
+  }
+}
+
+function loop(ts) {
+  t = ts * 0.001;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const cx = 260, cy = 148;
+
+  // Coordinate axes (subtle)
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx - 140, cy); ctx.lineTo(cx + 140, cy);
+  ctx.moveTo(cx, cy - 125); ctx.lineTo(cx, cy + 125);
+  ctx.stroke();
+
+  // Draw probability cloud
+  points.forEach((pt, idx) => {
+    const pulse = 0.8 + 0.2 * Math.sin(t * 3 + idx * 0.7);
+    ctx.fillStyle = `rgba(56, 189, 248, ${pt.alpha * pulse * 0.78})`;
+    ctx.fillRect(cx + pt.x, cy + pt.y, 2.4, 2.4);
+  });
+
+  // Nucleus
+  const grad = ctx.createRadialGradient(cx - 1, cy - 1, 1, cx, cy, 6);
+  grad.addColorStop(0, '#fda4af');
+  grad.addColorStop(1, '#e11d48');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  const labels = {
+    '1s': '1s orbitál — Gömbszimmetrikus valószínűségi eloszlás (|Ψ|²)',
+    '2s': '2s orbitál — Koncentrikus héjak csomófelülettel',
+    '2p': '2pₓ orbitál — Súlyzó alakú térbeli valószínűségi eloszlás'
+  };
+  ctx.fillText(labels[orbital], cx, 282);
+
+  requestAnimationFrame(loop);
+}
+
+generatePoints('1s');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
