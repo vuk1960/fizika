@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Fizika Nagy Felfedezései – A Kvantummechanika Születése (1900–1965)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f2f5; color: #1f2328;
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    background: #13293d; color: #fff;
+    padding: 8px 18px; display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 10px;
+    border-bottom: 3px solid #d4a32c; flex-shrink: 0;
+  }
+  header h1 { margin: 0; font-size: 1.08rem; letter-spacing: 0.2px; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    background: #2b7a58; color: #fff; border: 1px solid rgba(255,255,255,0.35);
+    padding: 5px 11px; border-radius: 5px; cursor: pointer; font-size: 0.78rem; font-weight: 600;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn-gold { background: #d4a32c; color: #1a1a1a; }
+  .btn-muted { background: rgba(255,255,255,0.15); }
+  .btn-danger { background: #b83b3b; }
+  .zoom-box { display: flex; align-items: center; gap: 5px; font-size: 0.78rem; background: rgba(0,0,0,0.25); padding: 3px 8px; border-radius: 5px; }
+
+  .timeline-scroll {
+    flex: 1; overflow-x: auto; overflow-y: auto; position: relative; background: #e6eaef;
+  }
+  .timeline-canvas {
+    position: relative; min-height: 100%; display: flex; flex-direction: column;
+  }
+
+  .ruler-row {
+    height: 36px; display: flex; flex-shrink: 0; background: #1d3557; color: #fff;
+    border-bottom: 2px solid #d4a32c; position: sticky; top: 0; z-index: 20;
+  }
+  .corner-box {
+    width: 175px; flex-shrink: 0; position: sticky; left: 0; z-index: 30;
+    background: #13293d; padding: 8px 12px; font-size: 0.78rem; font-weight: bold;
+    border-right: 2px solid #d4a32c; display: flex; align-items: center;
+  }
+  .ruler-track { position: relative; flex: 1; height: 100%; }
+  .tick-mark {
+    position: absolute; top: 0; bottom: 0; border-left: 1px solid rgba(255,255,255,0.3);
+    padding-left: 5px; font-size: 0.75rem; color: #f6d57e; font-weight: bold;
+    display: flex; align-items: center; white-space: nowrap;
+  }
+
+  .track-row {
+    flex: 1; display: flex; border-bottom: 2px solid #c5cdd6; position: relative; min-height: 150px;
+  }
+  .track-row:nth-child(even) { background: rgba(255,255,255,0.45); }
+  .track-header {
+    width: 175px; flex-shrink: 0; position: sticky; left: 0; z-index: 15;
+    background: #f8fafc; padding: 10px 12px; border-right: 2px solid #b8c2cc;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .track-title { font-weight: bold; font-size: 0.86rem; display: flex; align-items: center; gap: 6px; color: #13293d; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .track-desc { font-size: 0.72rem; color: #525f6c; margin-top: 4px; line-height: 1.25; }
+
+  .track-lane { position: relative; flex: 1; height: 100%; }
+  .grid-line {
+    position: absolute; top: 0; bottom: 0; border-left: 1px dashed rgba(0,0,0,0.14); pointer-events: none;
+  }
+
+  .ev-bar {
+    position: absolute;
+    height: 40px;
+    background: #ffffff;
+    border-radius: 5px;
+    border-left: 4px solid #888;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+    padding: 3px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    transition: transform 0.12s, box-shadow 0.12s;
+    z-index: 5;
+  }
+  .ev-bar:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(0,0,0,0.22);
+    z-index: 12;
+    background: #fffdf5;
+  }
+  .ev-bar.physicists { border-left-color: #1b4965; background: #f4f9fc; }
+  .ev-bar.theory { border-left-color: #b83b3b; }
+  .ev-bar.experiment { border-left-color: #2b7a58; }
+
+  .ev-top {
+    font-size: 0.64rem; font-weight: bold; color: #5a6570;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ev-name {
+    font-size: 0.76rem; font-weight: 700; color: #181c20;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,32,0.65);
+    z-index: 100; justify-content: center; align-items: center; padding: 20px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    background: #fff; max-width: 700px; width: 100%; max-height: 90vh; overflow-y: auto;
+    border-radius: 10px; padding: 24px 28px; border-top: 6px solid #d4a32c;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3); position: relative;
+  }
+  .close-x {
+    position: absolute; top: 14px; right: 16px; background: #eee; border: none;
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 1rem;
+  }
+  .badge { padding: 3px 9px; border-radius: 4px; color: #fff; font-size: 0.75rem; font-weight: bold; }
+  .badge.physicists { background: #1b4965; }
+  .badge.theory { background: #b83b3b; }
+  .badge.experiment { background: #2b7a58; }
+  .modal-box h2 { margin: 8px 0 12px 0; color: #13293d; font-size: 1.45rem; }
+  .sights-box { background: #f8f9fa; border-left: 4px solid #d4a32c; padding: 10px 14px; margin-top: 12px; }
+  .modal-actions { display: flex; justify-content: space-between; margin-top: 18px; padding-top: 12px; border-top: 1px solid #ddd; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .fg { display: flex; flex-direction: column; gap: 3px; }
+  .fg.full { grid-column: 1 / -1; }
+  .fg label { font-size: 0.78rem; font-weight: bold; color: #13293d; }
+  .fg input, .fg select, .fg textarea { padding: 7px 9px; border: 1px solid #ccc; border-radius: 5px; font-family: inherit; font-size: 0.88rem; }
+  .fg textarea { min-height: 85px; }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; background: #13293d; color: #fff;
+    padding: 9px 16px; border-radius: 6px; border-left: 4px solid #d4a32c;
+    font-size: 0.82rem; z-index: 200; display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>A Fizika Nagy Felfedezései – A Kvantummechanika Születése (1900–1965)</h1>
+  <div class="controls">
+    <div class="zoom-box">
+      <span>Lépték:</span>
+      <button class="btn btn-muted" onclick="changeZoom(-4)">−</button>
+      <span id="zoom-label">100%</span>
+      <button class="btn btn-muted" onclick="changeZoom(4)">+</button>
+    </div>
+    <button class="btn" onclick="openEdit(null)">+ Új kártya</button>
+    <button class="btn btn-gold" onclick="exportHtml()">💾 Mentés HTML-be</button>
+    <button class="btn btn-muted" onclick="resetData()">↺ Alapállapot</button>
+  </div>
+</header>
+
+<div class="timeline-scroll" id="scroll-area">
+  <div class="timeline-canvas" id="canvas"></div>
+</div>
+
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <button class="close-x" onclick="closeModal()">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var STORAGE_KEY = 'physics_qm_timeline_v1';
+var defaultData = {"title": "A Fizika Nagy Felfedezései – A Kvantummechanika Születése (1900–1965)", "startYear": 1895, "endYear": 1965, "stepYears": 5, "tracks": [{"id": "physicists", "name": "Fizikusok (Életutak)", "desc": "A kvantumforradalom alkotói", "color": "#1b4965"}, {"id": "theory", "name": "Elméleti felfedezések", "desc": "Kvantumok, egyenletek, értelmezések", "color": "#b83b3b"}, {"id": "experiment", "name": "Kísérletek & találmányok", "desc": "Mérések, részecskék, lézer, tranzisztor", "color": "#2b7a58"}], "events": [{"id": "phys_planck", "track": "physicists", "start": 1858, "end": 1947, "yearLabel": "1858–1947", "title": "Max Planck (1858–1947)", "place": "Kiel, Berlin, Göttingen", "summary": "A kvantumelmélet megalkotója. 1900-ban a feketetest-sugárzás problémájának megoldásához vezette be az energiakvantum (h – Planck-állandó) fogalmát, amivel elindította a modern fizika forradalmát.", "figures": ["Max Planck", "Max von Laue"], "whatToSee": ["1918-as fizikai Nobel-díj", "Planck-állandó (h)"]}, {"id": "phys_einstein", "track": "physicists", "start": 1879, "end": 1955, "yearLabel": "1879–1955", "title": "Albert Einstein (1879–1955)", "place": "Ulm, Bern, Berlin, Princeton", "summary": "A 20. század legismertebb fizikusa. A fényelektromos jelenség magyarázatával (fotonok) bizonyította a fény kvantumos természetét, emellett megalkotta a speciális és az általános relativitáselméletet.", "figures": ["Albert Einstein", "Niels Bohr (vitapartner)"], "whatToSee": ["1921-es fizikai Nobel-díj", "Bohr–Einstein viták a kvantummechanika értelmezéséről"]}, {"id": "phys_bohr", "track": "physicists", "start": 1885, "end": 1962, "yearLabel": "1885–1962", "title": "Niels Bohr (1885–1962)", "place": "Koppenhága", "summary": "A kvantumos atommodell megalkotója és a koppenhágai iskola szellemi vezetője. Intézetében nevelkedett fel a kvantummechanika szinte teljes második nemzedéke (Heisenberg, Pauli, Dirac).", "figures": ["Niels Bohr", "Ernest Rutherford"], "whatToSee": ["1922-es fizikai Nobel-díj", "Koppenhágai Elméleti Fizikai Intézet"]}, {"id": "phys_debroglie", "track": "physicists", "start": 1892, "end": 1987, "yearLabel": "1892–1987", "title": "Louis de Broglie (1892–1987)", "place": "Dieppe, Párizs", "summary": "Francia fizikus, aki 1924-es doktori disszertációjában kimondta az anyaghullámok elvét: nemcsak a fénynek, hanem az elektronoknak és minden anyagi részecskének is van hullámtermészete.", "figures": ["Louis de Broglie"], "whatToSee": ["1929-es fizikai Nobel-díj", "de Broglie-hullámhossz"]}, {"id": "phys_schrodinger", "track": "physicists", "start": 1887, "end": 1961, "yearLabel": "1887–1961", "title": "Erwin Schrödinger (1887–1961)", "place": "Bécs, Zürich, Berlin, Dublin", "summary": "Osztrák elméleti fizikus, a hullámmechanika megalkotója. A róla elnevezett hullámegyenlettel leírta a kvantumrendszerek állapotváltozását, és megalkotta a híres „Schrödinger macskája” gondolatkísérletet.", "figures": ["Erwin Schrödinger"], "whatToSee": ["1933-as fizikai Nobel-díj", "Schrödinger-egyenlet"]}, {"id": "phys_heisenberg", "track": "physicists", "start": 1901, "end": 1976, "yearLabel": "1901–1976", "title": "Werner Heisenberg (1901–1976)", "place": "Würzburg, Göttingen, Lipcse, München", "summary": "A mátrixmechanika és a határozatlansági reláció felfedezője. Mindössze 24 évesen dolgozta ki a kvantummechanika első teljes matematikai formalizmusát.", "figures": ["Werner Heisenberg", "Max Born", "Pascual Jordan"], "whatToSee": ["1932-es fizikai Nobel-díj", "Helgoland szigete (ahol az áttörést elérte)"]}, {"id": "phys_pauli", "track": "physicists", "start": 1900, "end": 1958, "yearLabel": "1900–1958", "title": "Wolfgang Pauli (1900–1958)", "place": "Bécs, Hamburg, Zürich", "summary": "A „fizika lelkiismeretének” nevezett elméleti fizikus. Megfogalmazta a kizárási elvet (amely megmagyarázza a periódusos rendszer szerkezetét), és megjósolta a neutrínó létezését.", "figures": ["Wolfgang Pauli", "Enrico Fermi"], "whatToSee": ["1945-ös fizikai Nobel-díj", "Pauli-féle kizárási elv"]}, {"id": "phys_dirac", "track": "physicists", "start": 1902, "end": 1984, "yearLabel": "1902–1984", "title": "Paul Dirac (1902–1984)", "place": "Bristol, Cambridge, Tallahassee", "summary": "Brit elméleti fizikus, aki egyesítette a kvantummechanikát a speciális relativitáselmélettel. Egyenletéből matematikailag megjósolta az antianyag (a pozitron) létezését.", "figures": ["Paul Dirac"], "whatToSee": ["1933-as fizikai Nobel-díj", "Dirac-egyenlet"]}, {"id": "phys_feynman", "track": "physicists", "start": 1918, "end": 1988, "yearLabel": "1918–1988", "title": "Richard Feynman (1918–1988)", "place": "New York, Los Alamos, Caltech", "summary": "A kvantum-elektrodinamika (QED) egyik megalkotója, a pálya-integrál formalizmus és a Feynman-diagramok feltalálója, a 20. század egyik legnagyobb hatású fizikatanára.", "figures": ["Richard Feynman", "Julian Schwinger", "Tomonaga Sinicsiró"], "whatToSee": ["1965-ös fizikai Nobel-díj", "Feynman-diagramok"]}, {"id": "th_planck_kvantum", "track": "theory", "start": 1900, "end": 1904, "yearLabel": "1900. dec. 14.", "title": "A hatáskvantum (h) és a feketetest-sugárzás törvénye", "place": "Berlin", "summary": "Max Planck a Német Fizikai Társaság ülésén bemutatta sugárzási törvényét: az energia nem folytonosan, hanem diszkrét adagokban (kvantumokban, E = h·ν) adódik át. Ezt a napot tekintjük a kvantumfizika születésnapjának.", "figures": ["Max Planck"], "whatToSee": ["E = h·ν alapösszefüggés"]}, {"id": "th_einstein_foton", "track": "theory", "start": 1905, "end": 1909, "yearLabel": "1905 (Annus Mirabilis)", "title": "Fénykvantumok (fotonok) és a fényelektromos jelenség", "place": "Bern", "summary": "Einstein „csodás évében” publikált dolgozatában kimondta, hogy maga a fény is energiakvantumokból (fotonokból) áll, amivel megmagyarázta a fotoeffektust.", "figures": ["Albert Einstein", "Lénárd Fülöp"], "whatToSee": ["A fény kettős (hullám-részecske) természete"]}, {"id": "th_bohr_atommodell", "track": "theory", "start": 1913, "end": 1918, "yearLabel": "1913", "title": "A Bohr-féle atommodell és a kvantumugrások", "place": "Koppenhága", "summary": "Bohr bevezette a kvantált elektronpályákat: az elektronok csak meghatározott energiaszinteken keringhetnek sugárzás nélkül, és pályaváltáskor (kvantumugrás) egyetlen fotont nyelnek el vagy bocsátanak ki.", "figures": ["Niels Bohr"], "whatToSee": ["A hidrogén színképvonalainak pontos magyarázata"]}, {"id": "th_debroglie_hullam", "track": "theory", "start": 1924, "end": 1926, "yearLabel": "1924", "title": "Anyaghullámok és a hullám-részecske dualizmus", "place": "Párizs", "summary": "Louis de Broglie általánosította a dualizmust minden anyagra (λ = h/p), megnyitva az utat a hullámmechanika megszületése előtt.", "figures": ["Louis de Broglie"], "whatToSee": ["Elektronmikroszkóp működési elve"]}, {"id": "th_kvantummechanika_formalizmus", "track": "theory", "start": 1925, "end": 1927, "yearLabel": "1925–1927", "title": "Mátrixmechanika, Schrödinger-egyenlet és határozatlansági reláció", "place": "Göttingen, Zürich, Koppenhága", "summary": "Három év alatt felépült a teljes kvantummechanika: Heisenberg, Born és Jordan mátrixmechanikája (1925), Schrödinger hullámegyenlete (1926), Born valószínűségi értelmezése és Heisenberg határozatlansági relációja (1927).", "figures": ["Werner Heisenberg", "Erwin Schrödinger", "Max Born", "Wolfgang Pauli"], "whatToSee": ["1927-es Solvay-konferencia (Brüsszel)"]}, {"id": "th_dirac_antianyag", "track": "theory", "start": 1928, "end": 1931, "yearLabel": "1928", "title": "A Dirac-egyenlet és az antianyag megjóslása", "place": "Cambridge", "summary": "Paul Dirac relativisztikus elektronegyenlete természetes módon magyarázta meg az elektron spinjét, és megjósolta a pozitív töltésű antielektron (pozitron) létezését.", "figures": ["Paul Dirac"], "whatToSee": ["Az antianyag fogalmának születése"]}, {"id": "th_epr_paradoxon", "track": "theory", "start": 1935, "end": 1938, "yearLabel": "1935", "title": "EPR-paradoxon, kvantum-összefonódás és Schrödinger macskája", "place": "Princeton & Oxford", "summary": "Einstein, Podolsky és Rosen (EPR) rámutatott a távoli részecskék közötti azonnali kapcsolatra („kísérteties távolhatás”), Schrödinger pedig megalkotta a kvantum-összefonódás fogalmát és a macskás gondolatkísérletet.", "figures": ["Albert Einstein", "Boris Podolsky", "Nathan Rosen", "Erwin Schrödinger"], "whatToSee": ["A mai kvantumszámítógépek és kvantumtitkosítás alapja"]}, {"id": "th_qed", "track": "theory", "start": 1948, "end": 1952, "yearLabel": "1948–1950", "title": "Kvantum-elektrodinamika (QED) és a Feynman-diagramok", "place": "USA & Japán", "summary": "Feynman, Schwinger és Tomonaga kidolgozta a fény és az anyag kölcsönhatásának legpontosabb kvantumtérelméletét (QED), amelyet Dyson egységesített.", "figures": ["Richard Feynman", "Julian Schwinger", "Tomonaga Sinicsiró", "Freeman Dyson"], "whatToSee": ["Feynman-diagramok a részecskefizikában"]}, {"id": "exp_rutherford_atommag", "track": "experiment", "start": 1909, "end": 1912, "yearLabel": "1909–1911", "title": "Az atommag felfedezése (aranyfólia-kísérlet)", "place": "Manchester", "summary": "Ernest Rutherford, Hans Geiger és Ernest Marsden alfa-részecskék szórásával kimutatta, hogy az atom tömegének szinte egésze egy parányi, pozitív töltésű atommagban összpontosul.", "figures": ["Ernest Rutherford", "Hans Geiger", "Ernest Marsden"], "whatToSee": ["Rutherford-szórás"]}, {"id": "exp_compton_stern_gerlach", "track": "experiment", "start": 1922, "end": 1924, "yearLabel": "1922–1923", "title": "Stern–Gerlach-kísérlet (spin) és a Compton-szórás", "place": "Frankfurt & St. Louis", "summary": "Otto Stern és Walther Gerlach ezüstatomok mágneses térben való eltérítésével igazolta az iránykvantálást (spint), Arthur Compton pedig a fotonok impulzusát bizonyította.", "figures": ["Otto Stern", "Walther Gerlach", "Arthur Compton"], "whatToSee": ["Kvantum-spin kísérleti igazolása"]}, {"id": "exp_davisson_germer", "track": "experiment", "start": 1927, "end": 1929, "yearLabel": "1927", "title": "Elektrondiffrakció: az anyaghullámok igazolása", "place": "New York & Aberdeen", "summary": "Davisson és Germer (valamint G. P. Thomson) nikkelkristályon szóródó elektronok interferenciájával kísérletileg igazolta de Broglie anyaghullám-elméletét.", "figures": ["Clinton Davisson", "Lester Germer", "George Paget Thomson"], "whatToSee": ["1937-es fizikai Nobel-díj"]}, {"id": "exp_pozitron_neutron", "track": "experiment", "start": 1932, "end": 1934, "yearLabel": "1932", "title": "A neutron és a pozitron (antianyag) felfedezése", "place": "Cambridge & Pasadena", "summary": "James Chadwick felfedezte a semleges töltésű neutront, Carl Anderson pedig kozmikus sugárzásban azonosította a Dirac által megjósolt pozitront.", "figures": ["James Chadwick", "Carl David Anderson"], "whatToSee": ["A magfizika csodás éve (1932)"]}, {"id": "exp_maghasadas", "track": "experiment", "start": 1938, "end": 1942, "yearLabel": "1938–1942", "title": "A maghasadás felfedezése és az első atomreaktor", "place": "Berlin, Stockholm, Chicago", "summary": "Otto Hahn és Fritz Strassmann kísérleteit Lise Meitner és Otto Frisch értelmezte maghasadásként (1938), majd Enrico Fermi 1942-ben Chicagóban elindította az első önfenntartó láncreakciót.", "figures": ["Lise Meitner", "Otto Hahn", "Enrico Fermi", "Szilárd Leó"], "whatToSee": ["Chicago Pile-1"]}, {"id": "exp_tranzisztor", "track": "experiment", "start": 1947, "end": 1950, "yearLabel": "1947", "title": "A tranzisztor feltalálása (a félvezető-forradalom)", "place": "Bell Labs (New Jersey)", "summary": "John Bardeen, Walter Brattain és William Shockley a kvantummechanikai sávelméletre építve megalkotta az első tranzisztort, elindítva a modern számítástechnika korát.", "figures": ["John Bardeen", "Walter Brattain", "William Shockley"], "whatToSee": ["1956-os fizikai Nobel-díj"]}, {"id": "exp_lezer", "track": "experiment", "start": 1954, "end": 1961, "yearLabel": "1954–1960", "title": "A mézer és az első működő lézer megépítése", "place": "New York, Moszkva, Malibu", "summary": "Einstein 1917-es indukált emissziós elméletére építve Townes, Baszov és Prohorov megalkotta a mézert (1954), Theodore Maiman pedig 1960-ban felvillantotta az első rubinlézert.", "figures": ["Charles Townes", "Nyikolaj Baszov", "Alekszandr Prohorov", "Theodore Maiman"], "whatToSee": ["A koherens lézerfény születése"]}]};
+var appData = JSON.parse(JSON.stringify(defaultData));
+var pxPerYear = 26.0;
+
+function init() {
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      var p = JSON.parse(saved);
+      if (p && p.events) appData = p;
+    }
+  } catch(e) {}
+  render();
+}
+
+function saveLocal() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch(e) {}
+}
+
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(function() { t.style.display = 'none'; }, 3000);
+}
+
+function changeZoom(delta) {
+  pxPerYear = Math.max(14.0, Math.min(50.0, pxPerYear + delta));
+  document.getElementById('zoom-label').textContent = Math.round((pxPerYear / 26.0) * 100) + '%';
+  render();
+}
+
+function render() {
+  var canvas = document.getElementById('canvas');
+  var totalYears = appData.endYear - appData.startYear;
+  var trackWidth = Math.max(1400, totalYears * pxPerYear);
+  canvas.style.width = (175 + trackWidth) + 'px';
+
+  var html = '<div class="ruler-row"><div class="corner-box">Sávok / Évszám →</div><div class="ruler-track">';
+  for (var y = appData.startYear; y <= appData.endYear; y += appData.stepYears) {
+    var leftPx = (y - appData.startYear) * pxPerYear;
+    html += '<div class="tick-mark" style="left:' + leftPx + 'px;">' + y + '</div>';
+  }
+  html += '</div></div>';
+
+  for (var i = 0; i < appData.tracks.length; i++) {
+    var tr = appData.tracks[i];
+    var laneEvents = appData.events.filter(function(e) { return e.track === tr.id; });
+    laneEvents.sort(function(a, b) { return a.start - b.start; });
+
+    var rowEnds = [];
+    var positioned = [];
+    for (var j = 0; j < laneEvents.length; j++) {
+      var ev = laneEvents[j];
+      var clampedStart = Math.max(appData.startYear, ev.start);
+      var startX = (clampedStart - appData.startYear) * pxPerYear;
+      var effectiveEnd = Math.min(appData.endYear, Math.max(clampedStart + 1, ev.end || clampedStart));
+      var durationYears = effectiveEnd - clampedStart;
+      var widthPx = Math.max(140, durationYears * pxPerYear);
+      var endX = startX + widthPx + 8;
+
+      var rowIndex = 0;
+      while (rowEnds[rowIndex] !== undefined && rowEnds[rowIndex] > startX) {
+        rowIndex++;
+      }
+      rowEnds[rowIndex] = endX;
+      positioned.push({ ev: ev, startX: startX, widthPx: widthPx, topPx: 8 + rowIndex * 45 });
+    }
+
+    var neededHeight = Math.max(145, 16 + rowEnds.length * 45);
+
+    html += '<div class="track-row" style="min-height:' + neededHeight + 'px;">';
+    html += '<div class="track-header"><div class="track-title"><span class="dot" style="background:' + tr.color + ';"></span>' + tr.name + '</div><div class="track-desc">' + tr.desc + '</div></div>';
+    html += '<div class="track-lane" ondblclick="handleLaneDblClick(event, \'' + tr.id + '\')">';
+
+    for (var gy = appData.startYear; gy <= appData.endYear; gy += appData.stepYears) {
+      var gLeft = (gy - appData.startYear) * pxPerYear;
+      html += '<div class="grid-line" style="left:' + gLeft + 'px;"></div>';
+    }
+
+    for (var k = 0; k < positioned.length; k++) {
+      var p = positioned[k];
+      html += '<div class="ev-bar ' + p.ev.track + '" style="left:' + p.startX + 'px; width:' + p.widthPx + 'px; top:' + p.topPx + 'px;" onclick="openRead(\'' + p.ev.id + '\')" title="' + p.ev.yearLabel + ' – ' + p.ev.title + '">' +
+        '<div class="ev-top">' + p.ev.yearLabel + ' • ' + p.ev.place + '</div>' +
+        '<div class="ev-name">' + p.ev.title + '</div>' +
+      '</div>';
+    }
+
+    html += '</div></div>';
+  }
+
+  canvas.innerHTML = html;
+}
+
+function handleLaneDblClick(e, trackId) {
+  var rect = e.currentTarget.getBoundingClientRect();
+  var clickX = e.clientX - rect.left;
+  var clickedYear = Math.round(appData.startYear + (clickX / pxPerYear));
+  openEdit(null, trackId, clickedYear);
+}
+
+function openRead(id) {
+  var ev = appData.events.find(function(x) { return x.id === id; });
+  if (!ev) return;
+  var tr = appData.tracks.find(function(t) { return t.id === ev.track; });
+  var body = document.getElementById('modal-body');
+
+  var figHtml = (ev.figures && ev.figures.length) ? '<p><strong>Kulcsszemélyek:</strong> ' + ev.figures.join(', ') + '</p>' : '';
+  var sightsHtml = '';
+  if (ev.whatToSee && ev.whatToSee.length) {
+    sightsHtml = '<div class="sights-box"><strong>🔬 Kulcsfogalmak, mérföldkövek:</strong><ul>' +
+      ev.whatToSee.map(function(s) { return '<li>' + s + '</li>'; }).join('') + '</ul></div>';
+  }
+
+  body.innerHTML =
+    '<div><span class="badge ' + ev.track + '">' + (tr ? tr.name : '') + '</span> <strong>' + ev.yearLabel + '</strong> • 📍 ' + ev.place + '</div>' +
+    '<h2>' + ev.title + '</h2>' +
+    '<p style="line-height:1.6; white-space:pre-line;">' + (ev.summary || '') + '</p>' +
+    figHtml + sightsHtml +
+    '<div class="modal-actions">' +
+      '<button class="btn btn-gold" onclick="openEdit(\'' + ev.id + '\')">✏️ Szerkesztés</button>' +
+      '<button class="btn btn-muted" style="color:#222;" onclick="closeModal()">Bezárás</button>' +
+    '</div>';
+  document.getElementById('modal-bg').classList.add('open');
+}
+
+function openEdit(id, defaultTrack, defaultStart) {
+  var ev = id ? appData.events.find(function(x) { return x.id === id; }) : null;
+  var isNew = !ev;
+  var d = ev || {
+    id: 'ev_' + Date.now(),
+    track: defaultTrack || 'theory',
+    start: defaultStart !== undefined ? defaultStart : 1925,
+    end: (defaultStart !== undefined ? defaultStart : 1925) + 5,
+    yearLabel: '',
+    title: '',
+    place: '',
+    summary: '',
+    figures: [],
+    whatToSee: []
+  };
+
+  var trOpts = appData.tracks.map(function(t) {
+    return '<option value="' + t.id + '"' + (t.id === d.track ? ' selected' : '') + '>' + t.name + '</option>';
+  }).join('');
+
+  var body = document.getElementById('modal-body');
+  body.innerHTML =
+    '<h2>' + (isNew ? '➕ Új kártya beszúrása' : '✏️ Kártya szerkesztése') + '</h2>' +
+    '<form id="ev-form" class="form-grid">' +
+      '<div class="fg"><label>Sáv</label><select id="f-track">' + trOpts + '</select></div>' +
+      '<div class="fg"><label>Megjelenő évszám felirat</label><input id="f-ylabel" value="' + d.yearLabel + '" placeholder="pl. 1927 vagy 1901–1976" required></div>' +
+      '<div class="fg"><label>Kezdő év (számmal)</label><input type="number" id="f-start" value="' + d.start + '" required></div>' +
+      '<div class="fg"><label>Befejező év (sáv hosszához)</label><input type="number" id="f-end" value="' + d.end + '" required></div>' +
+      '<div class="fg"><label>Helyszín / Intézet</label><input id="f-place" value="' + d.place + '" required></div>' +
+      '<div class="fg"><label>Fizikus neve vagy felfedezés címe</label><input id="f-title" value="' + d.title + '" required></div>' +
+      '<div class="fg full"><label>Részletes leírás</label><textarea id="f-sum">' + (d.summary || '') + '</textarea></div>' +
+      '<div class="fg"><label>Kapcsolódó fizikusok (vesszővel)</label><input id="f-fig" value="' + (d.figures || []).join(', ') + '"></div>' +
+      '<div class="fg"><label>Kulcsfogalmak, díjak (pontosvesszővel)</label><input id="f-see" value="' + (d.whatToSee || []).join('; ') + '"></div>' +
+      '<div class="modal-actions full">' +
+        '<div>' + (!isNew ? '<button type="button" class="btn btn-danger" onclick="delEv(\'' + d.id + '\')">🗑️ Törlés</button>' : '') + '</div>' +
+        '<div style="display:flex; gap:8px;">' +
+          '<button type="button" class="btn btn-muted" style="color:#222;" onclick="closeModal()">Mégse</button>' +
+          '<button type="submit" class="btn">✔️ Mentés</button>' +
+        '</div>' +
+      '</div>' +
+    '</form>';
+  document.getElementById('modal-bg').classList.add('open');
+
+  document.getElementById('ev-form').onsubmit = function(e) {
+    e.preventDefault();
+    var obj = {
+      id: d.id,
+      track: document.getElementById('f-track').value,
+      start: parseInt(document.getElementById('f-start').value, 10),
+      end: parseInt(document.getElementById('f-end').value, 10),
+      yearLabel: document.getElementById('f-ylabel').value.trim(),
+      place: document.getElementById('f-place').value.trim(),
+      title: document.getElementById('f-title').value.trim(),
+      summary: document.getElementById('f-sum').value.trim(),
+      figures: document.getElementById('f-fig').value.split(',').map(function(s){return s.trim();}).filter(Boolean),
+      whatToSee: document.getElementById('f-see').value.split(';').map(function(s){return s.trim();}).filter(Boolean)
+    };
+    if (isNew) appData.events.push(obj);
+    else {
+      var idx = appData.events.findIndex(function(x){return x.id === d.id;});
+      if (idx !== -1) appData.events[idx] = obj;
+    }
+    saveLocal(); render(); openRead(obj.id); toast('Mentve!');
+  };
+}
+
+function delEv(id) {
+  if (confirm('Törlöd ezt a kártyát?')) {
+    appData.events = appData.events.filter(function(x){return x.id !== id;});
+    saveLocal(); render(); closeModal(); toast('Törölve.');
+  }
+}
+
+function closeModal() { document.getElementById('modal-bg').classList.remove('open'); }
+
+function exportHtml() {
+  var clone = document.documentElement.cloneNode(true);
+  clone.querySelector('#canvas').innerHTML = '';
+  clone.querySelector('#modal-body').innerHTML = '';
+  clone.querySelector('#modal-bg').classList.remove('open');
+  clone.querySelector('#toast').style.display = 'none';
+  var str = '<!DOCTYPE html>\n' + clone.outerHTML;
+  var ser = JSON.stringify(appData).replace(/<\//g, '<\\/');
+  str = str.replace(/var defaultData = \{[\s\S]*?\};\nvar appData/, 'var defaultData = ' + ser + ';\nvar appData');
+  var blob = new Blob([str], {type: 'text/html;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'fizika_kvantummechanika_mentett.html';
+  a.click();
+  toast('HTML fájl letöltve!');
+}
+
+function resetData() {
+  if (confirm('Visszaállítod az alapértelmezett adatokat?')) {
+    localStorage.removeItem(STORAGE_KEY);
+    appData = JSON.parse(JSON.stringify(defaultData));
+    render(); toast('Alapállapot visszaállítva.');
+  }
+}
+
+document.getElementById('scroll-area').addEventListener('wheel', function(e) {
+  if (e.deltaY !== 0) {
+    e.preventDefault();
+    this.scrollLeft += e.deltaY;
+  }
+}, {passive: false});
+
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
+init();
+</script>
+</body>
+</html>
